@@ -49,9 +49,10 @@ async function postPoll(db, track, channel, featured) {
  * its own poll, each with its own 3/day cap.
  */
 export async function runDailyChannelPostJob(db) {
-    // While a collection is being promoted, two of the day's three polls come from
-    // it. Set TELEGRAM_FEATURED_SOURCE to an empty string to turn this off.
-    const featured = process.env.TELEGRAM_FEATURED_SOURCE ?? 'MedicalOctoberRecall';
+    // While a collection is being promoted, set TELEGRAM_FEATURED_SOURCE and two of
+    // the day's three medical polls come from it. Off by default. A recall set
+    // named here is ignored: the picker never returns one (config/sources.js).
+    const featured = process.env.TELEGRAM_FEATURED_SOURCE || '';
 
     if (hasSeparateChannels()) {
         const results = [];

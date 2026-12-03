@@ -8,6 +8,7 @@
  */
 
 import { MEDICAL, NURSING, DENTAL, TRACKS } from '../config/tracks.js';
+import { BOT_ALLOWED_SOURCES } from '../config/sources.js';
 
 /** English label for a question_type — tracks.js only exports the Arabic one (specialtyLabel). */
 function specialtyLabelEn(questionType) {
@@ -40,6 +41,28 @@ export const NO_PLACEHOLDER_OPTIONS = ['option1', 'option2', 'option3', 'option4
     .map((c) => `LOWER(TRIM(q.${c})) <> '${PLACEHOLDER_OPTION.replace(/'/g, "''")}'`)
     .join(' AND ');
 
+const ALLOWED_SQL = `ARRAY[${BOT_ALLOWED_SOURCES.map((s) => `'${s}'`).join(', ')}]::text[]`;
+const sameTextKey = (alias) => `regexp_replace(lower(${alias}.question_text), '[^[:alnum:]]+', '', 'g')`;
+
+/**
+ * True only for a question that is not in any recall set:
+ *   - every collection it belongs to (questions.sources) is allowed for the bot,
+ *     so one recall membership is enough to exclude it, and a row with no
+ *     collection at all is excluded too;
+ *   - no other row of the same track with the same text (ignoring case, spaces
+ *     and punctuation) is in a disallowed collection. Older imports stored the
+ *     same question twice, once per collection.
+ */
+export const NOT_RECALL = `cardinality(q.sources) > 0 AND q.sources::text[] <@ ${ALLOWED_SQL}
+    AND NOT EXISTS (
+        SELECT 1 FROM questions r
+        WHERE r.track = q.track AND NOT (r.sources::text[] <@ ${ALLOWED_SQL})
+          AND ${sameTextKey('r')} = ${sameTextKey('q')}
+    )`;
+
+/** Every question the bot sends, in a channel or a DM, must pass this. */
+export const BOT_SAFE_QUESTION = `${NO_PLACEHOLDER_OPTIONS} AND ${NOT_RECALL}`;
+
 /**
  * One pass of the channel picker: not posted in the last 90 days first, then the
  * least-recently-posted. `featuredSource` (optional) restricts the pass to one
@@ -55,7 +78,7 @@ async function pickChannelQuestionFrom(db, featuredSource, { fallbackToOldest = 
     }
     const fresh = await db.query(`
         SELECT ${QUESTION_COLUMNS} FROM questions q
-        WHERE track = $1 AND ${NO_PLACEHOLDER_OPTIONS} ${sourceCond} ${explCond}
+        WHERE track = $1 AND ${BOT_SAFE_QUESTION} ${sourceCond} ${explCond}
           AND NOT EXISTS (
               SELECT 1 FROM telegram_sent_questions tsq
               WHERE tsq.question_id = q.id AND tsq.context = 'channel'
@@ -68,7 +91,7 @@ async function pickChannelQuestionFrom(db, featuredSource, { fallbackToOldest = 
 
     const oldest = await db.query(`
         SELECT ${QUESTION_COLUMNS} FROM questions q
-        WHERE track = $1 AND ${NO_PLACEHOLDER_OPTIONS} ${sourceCond} ${explCond}
+        WHERE track = $1 AND ${BOT_SAFE_QUESTION} ${sourceCond} ${explCond}
         ORDER BY (
             SELECT MAX(sent_at) FROM telegram_sent_questions tsq
             WHERE tsq.question_id = q.id AND tsq.context = 'channel'
@@ -81,7 +104,7 @@ async function pickChannelQuestionFrom(db, featuredSource, { fallbackToOldest = 
 
 /**
  * Pick a question for the daily channel post. Questions with placeholder
- * options are never picked. When `featuredSource` is given, a question from that
+ * options and questions from recall sets are never picked. When `featuredSource` is given, a question from that
  * collection is preferred and the general bank is only the fallback.
  */
 export async function pickChannelQuestion(db, { featuredSource = null, track = MEDICAL } = {}) {
@@ -107,7 +130,7 @@ async function pickWithFeatured(db, featuredSource, track, requireExplanation) {
 export async function pickDmQuizQuestion(db, chatId) {
     const { rows } = await db.query(`
         SELECT ${QUESTION_COLUMNS} FROM questions q
-        WHERE track = $1 AND ${NO_PLACEHOLDER_OPTIONS}
+        WHERE track = $1 AND ${BOT_SAFE_QUESTION}
           AND q.id NOT IN (
               SELECT question_id FROM telegram_quiz_attempts
               WHERE chat_id = $2
@@ -119,7 +142,7 @@ export async function pickDmQuizQuestion(db, chatId) {
 
     // This user has seen everything recently — just give them a random one.
     const { rows: any } = await db.query(
-        `SELECT ${QUESTION_COLUMNS} FROM questions q WHERE track = $1 AND ${NO_PLACEHOLDER_OPTIONS} ORDER BY RANDOM() LIMIT 1`,
+        `SELECT ${QUESTION_COLUMNS} FROM questions q WHERE track = $1 AND ${BOT_SAFE_QUESTION} ORDER BY RANDOM() LIMIT 1`,
         [MEDICAL]
     );
     return any[0] ? { ...any[0], ...toPollShape(any[0]) } : null;
@@ -278,7 +301,7 @@ export async function channelPostsTodayFor(db, context) {
 export async function pickExplainedQuestion(db, track) {
     const base = `
         FROM questions q
-        WHERE q.track = $1 AND ${NO_PLACEHOLDER_OPTIONS} AND ${HAS_EXPLANATION}
+        WHERE q.track = $1 AND ${BOT_SAFE_QUESTION} AND ${HAS_EXPLANATION}
           AND NOT EXISTS (
               SELECT 1 FROM telegram_sent_questions tsq
               WHERE tsq.question_id = q.id AND tsq.context = 'channel_explained'
