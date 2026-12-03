@@ -45,15 +45,16 @@ test('the filter requires ALL of a question\'s collections to be allowed and che
     for (const s of RECALL_SOURCES) assert.ok(!NOT_RECALL.includes(s), s);
 });
 
-test('channel polls: every pass for every track is filtered, also with a recall set featured', async () => {
+test('channel question: filtered for every track, newest upload first, label room reserved', async () => {
     for (const track of CHANNEL_TRACKS) {
-        const plain = emptyDb();
-        assert.equal(await pickChannelQuestion(plain, { track }), null);
-        assertAllFiltered(plain.seen, 3);
-
-        const featured = emptyDb();
-        assert.equal(await pickChannelQuestion(featured, { track, featuredSource: 'MedicalOctoberRecall' }), null);
-        assertAllFiltered(featured.seen, 5);
+        const db = emptyDb();
+        assert.equal(await pickChannelQuestion(db, { track, maxLength: 260 }), null);
+        assertAllFiltered(db.seen, 1);
+        const [{ sql, params }] = db.seen;
+        assert.deepEqual(params, [track, 260]);
+        assert.ok(sql.includes('char_length(q.question_text) <= $2'));
+        const order = sql.slice(sql.lastIndexOf('ORDER BY'));
+        assert.ok(order.indexOf('NULLS FIRST') < order.indexOf('q.created_at::date DESC NULLS LAST'), 'never posted first, then newest');
     }
 });
 
@@ -69,20 +70,3 @@ test('the explained post is filtered', async () => {
     assertAllFiltered(db.seen, 2);
 });
 
-test('the daily channel job features no collection unless TELEGRAM_FEATURED_SOURCE names one', async () => {
-    const { runDailyChannelPostJob } = await import('./telegramJobs.js');
-    const saved = process.env.TELEGRAM_FEATURED_SOURCE;
-    delete process.env.TELEGRAM_FEATURED_SOURCE;
-    try {
-        const db = { seen: [], query: async (sql, params) => { db.seen.push({ sql, params }); return { rows: /COUNT/.test(sql) ? [{ c: 0 }] : [] }; } };
-        await runDailyChannelPostJob(db);
-        const picks = db.seen.filter((q) => q.sql.includes('FROM questions q') && !q.sql.includes('COUNT'));
-        assert.ok(picks.length > 0);
-        for (const { sql, params } of picks) {
-            assert.ok(sql.includes(BOT_SAFE_QUESTION));
-            assert.equal(params.length, 1, 'only the track: no featured source');
-        }
-    } finally {
-        if (saved !== undefined) process.env.TELEGRAM_FEATURED_SOURCE = saved;
-    }
-});

@@ -18,19 +18,27 @@ import {
 import { channelFor, hasSeparateChannels, mainChannel, tracksOn } from './telegramChannels.js';
 
 const CHANNEL = () => mainChannel();
-const DAILY_CHANNEL_CAP = 3;
+// One question of the day per channel (owner, 2026-12-03).
+const DAILY_CHANNEL_CAP = 1;
+// Nothing before 09:00 Riyadh: GitHub often starts a late run just after midnight
+// UTC, which would otherwise use up the day's post at about 04:00 in Riyadh.
+const FIRST_POST_HOUR_UTC = 6;
+const TRACK_LABEL = { medical: 'SMLE', nursing: 'SNLE', dental: 'SDLE' };
+const POLL_QUESTION_LIMIT = 300; // Telegram's limit for a poll question
+const questionOfTheDayLabel = (track) => `📌 Question of the day · ${TRACK_LABEL[track]}\n\n`;
 // Everything the bot posts to the channel is cleared after 14 days, so the
 // channel never becomes a free copy of the question bank (owner, 2026-11-22).
 const CHANNEL_QUESTION_TTL_DAYS = 14;
 const CHANNEL_SUMMARY_TTL_DAYS = 14;
 const CHANNEL_EXPLAINED_TTL_DAYS = 14;
 
-/** One poll for `track` into `channel`, and its bookkeeping (14-day clearing included). */
-async function postPoll(db, track, channel, featured) {
-    const q = await pickChannelQuestion(db, { featuredSource: track === 'medical' && featured ? featured : null, track });
+/** The question of the day for `track` into `channel`, and its bookkeeping (14-day clearing included). */
+async function postPoll(db, track, channel) {
+    const label = questionOfTheDayLabel(track);
+    const q = await pickChannelQuestion(db, { track, maxLength: POLL_QUESTION_LIMIT - label.length });
     if (!q) return { sent: false, track, reason: `no questions in the bank for ${track}` };
     const message = await sendQuizPoll(channel, {
-        question: q.question_text,
+        question: label + q.question_text,
         options: q.options,
         correctOptionIndex: q.correctOptionIndex,
         explanation: q.explanation || undefined,
@@ -43,16 +51,16 @@ async function postPoll(db, track, channel, featured) {
 }
 
 /**
- * Channel polls, up to 3/day (the cron calls this 3x/day; the cap makes it safe to over-call).
- * One channel for everything (default): one poll per call, the track rotating SMLE, SNLE, SDLE.
- * Separate track channels (TELEGRAM_CHANNEL_SNLE / _SDLE set): every call gives each channel
- * its own poll, each with its own 3/day cap.
+ * The question of the day: one quiz poll per channel per day (UTC), from 09:00
+ * Riyadh on. The crons call this several times a day; the cap makes that safe.
+ * Separate track channels (TELEGRAM_CHANNEL_SNLE / _SDLE set): each channel gets
+ * its own. One channel for everything: one a day, the track rotating by day.
+ * `anyHour` is for the admin's manual trigger.
  */
-export async function runDailyChannelPostJob(db) {
-    // While a collection is being promoted, set TELEGRAM_FEATURED_SOURCE and two of
-    // the day's three medical polls come from it. Off by default. A recall set
-    // named here is ignored: the picker never returns one (config/sources.js).
-    const featured = process.env.TELEGRAM_FEATURED_SOURCE || '';
+export async function runDailyChannelPostJob(db, { now = new Date(), anyHour = false } = {}) {
+    if (!anyHour && now.getUTCHours() < FIRST_POST_HOUR_UTC) {
+        return { sent: false, reason: `too early: the question of the day goes out from ${FIRST_POST_HOUR_UTC}:00 UTC` };
+    }
 
     if (hasSeparateChannels()) {
         const results = [];
@@ -60,7 +68,7 @@ export async function runDailyChannelPostJob(db) {
             const channel = channelFor(track);
             const done = await channelPostsTodayForTracks(db, 'channel', tracksOn(channel));
             if (done >= DAILY_CHANNEL_CAP) { results.push({ sent: false, track, reason: `daily cap reached (${done}/${DAILY_CHANNEL_CAP})` }); continue; }
-            try { results.push(await postPoll(db, track, channel, track === 'medical' && done < 2 ? featured : null)); }
+            try { results.push(await postPoll(db, track, channel)); }
             catch (err) { results.push({ sent: false, track, error: err.message }); }
         }
         return { sent: results.some((r) => r.sent), results };
@@ -70,19 +78,21 @@ export async function runDailyChannelPostJob(db) {
     if (postedToday >= DAILY_CHANNEL_CAP) {
         return { sent: false, reason: `daily cap reached (${postedToday}/${DAILY_CHANNEL_CAP})` };
     }
-    const track = CHANNEL_TRACKS[postedToday % CHANNEL_TRACKS.length];
-    const out = await postPoll(db, track, CHANNEL(), postedToday < 2 ? featured : null);
+    const track = CHANNEL_TRACKS[Math.floor(now.getTime() / 86400000) % CHANNEL_TRACKS.length];
+    const out = await postPoll(db, track, CHANNEL());
     return { ...out, postedToday: postedToday + 1 };
 }
 
 const escapeHtml = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const TRACK_LABEL = { medical: 'SMLE', nursing: 'SNLE', dental: 'SDLE' };
-
 /**
+ * Not scheduled since 3 Dec 2026 (the bot posts one question of the day only).
+ * To bring it back, call it from /api/cron/telegram-daily and restore the
+ * "explained questions" lines in the website's Telegram copy.
+ *
  * One "explained question" a day: the question and options, with the answer and
  * the FULL explanation behind a spoiler (a poll's own explanation is cut at 200
  * characters). The track rotates by day (SMLE, SNLE, SDLE), so every exam gets
- * the same effort. At most one per day: the cron calls this three times a day.
+ * the same effort. At most one per day.
  */
 export async function runDailyExplainedPostJob(db, { now = new Date() } = {}) {
     if (hasSeparateChannels()) {

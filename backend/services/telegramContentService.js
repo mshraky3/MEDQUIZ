@@ -64,66 +64,31 @@ export const NOT_RECALL = `cardinality(q.sources) > 0 AND q.sources::text[] <@ $
 export const BOT_SAFE_QUESTION = `${NO_PLACEHOLDER_OPTIONS} AND ${NOT_RECALL}`;
 
 /**
- * One pass of the channel picker: not posted in the last 90 days first, then the
- * least-recently-posted. `featuredSource` (optional) restricts the pass to one
- * collection a question belongs to (questions.sources).
+ * The channel's question of the day. Never a question from a recall set (see
+ * NOT_RECALL), never one with placeholder options, and only one whose text is at
+ * most `maxLength` characters, so the poll can carry its label without cutting
+ * the question off.
+ *
+ * Order: explained questions first (the poll shows the explanation after the
+ * vote); never posted before ever posted, then least recently posted; the newest
+ * upload day first (rows older than the created_at column come last); random
+ * within one upload.
  */
-async function pickChannelQuestionFrom(db, featuredSource, { fallbackToOldest = true, track = MEDICAL, requireExplanation = false } = {}) {
-    const params = [track];
-    const explCond = requireExplanation ? `AND ${HAS_EXPLANATION}` : '';
-    let sourceCond = '';
-    if (featuredSource) {
-        params.push(featuredSource);
-        sourceCond = `AND $${params.length} = ANY(q.sources)`;
-    }
-    const fresh = await db.query(`
+export async function pickChannelQuestion(db, { track = MEDICAL, maxLength = 300 } = {}) {
+    const { rows } = await db.query(`
         SELECT ${QUESTION_COLUMNS} FROM questions q
-        WHERE track = $1 AND ${BOT_SAFE_QUESTION} ${sourceCond} ${explCond}
-          AND NOT EXISTS (
-              SELECT 1 FROM telegram_sent_questions tsq
-              WHERE tsq.question_id = q.id AND tsq.context = 'channel'
-                AND tsq.sent_at > NOW() - INTERVAL '90 days'
-          )
-        ORDER BY RANDOM() LIMIT 1
-    `, params);
-    if (fresh.rows[0]) return { ...fresh.rows[0], ...toPollShape(fresh.rows[0]) };
-    if (!fallbackToOldest) return null;
-
-    const oldest = await db.query(`
-        SELECT ${QUESTION_COLUMNS} FROM questions q
-        WHERE track = $1 AND ${BOT_SAFE_QUESTION} ${sourceCond} ${explCond}
-        ORDER BY (
-            SELECT MAX(sent_at) FROM telegram_sent_questions tsq
-            WHERE tsq.question_id = q.id AND tsq.context = 'channel'
-        ) NULLS FIRST
+        WHERE track = $1 AND ${BOT_SAFE_QUESTION} AND char_length(q.question_text) <= $2
+        ORDER BY
+            (${HAS_EXPLANATION}) IS TRUE DESC,
+            (
+                SELECT MAX(sent_at) FROM telegram_sent_questions tsq
+                WHERE tsq.question_id = q.id AND tsq.context IN ('channel', 'channel_explained')
+            ) NULLS FIRST,
+            q.created_at::date DESC NULLS LAST,
+            RANDOM()
         LIMIT 1
-    `, params);
-    if (!oldest.rows[0]) return null;
-    return { ...oldest.rows[0], ...toPollShape(oldest.rows[0]) };
-}
-
-/**
- * Pick a question for the daily channel post. Questions with placeholder
- * options and questions from recall sets are never picked. When `featuredSource` is given, a question from that
- * collection is preferred and the general bank is only the fallback.
- */
-export async function pickChannelQuestion(db, { featuredSource = null, track = MEDICAL } = {}) {
-    // Questions WITH an explanation come first (the poll shows it after the vote);
-    // an unexplained question is only used when none is left for the track.
-    const explained = await pickWithFeatured(db, featuredSource, track, true);
-    if (explained) return explained;
-    return pickWithFeatured(db, featuredSource, track, false);
-}
-
-async function pickWithFeatured(db, featuredSource, track, requireExplanation) {
-    if (featuredSource) {
-        // Fresh featured questions only: once those are used up the general bank
-        // (fresh first, then least-recently-posted) takes over, instead of the
-        // channel re-posting the featured set.
-        const featured = await pickChannelQuestionFrom(db, featuredSource, { fallbackToOldest: false, track, requireExplanation });
-        if (featured) return featured;
-    }
-    return pickChannelQuestionFrom(db, null, { track, requireExplanation, fallbackToOldest: !requireExplanation });
+    `, [track, maxLength]);
+    return rows[0] ? { ...rows[0], ...toPollShape(rows[0]) } : null;
 }
 
 /** Random question for a /quiz DM — light dedupe against that user's last 20 answers. */
@@ -260,7 +225,7 @@ export async function stampWeeklyDigestSent(db, chatId) {
     await db.query(`UPDATE telegram_users SET weak_topics_sent_at = NOW() WHERE chat_id = $1`, [chatId]);
 }
 
-/** How many channel questions have already gone out today (UTC)? Caps the daily cron at 3/day. */
+/** How many channel questions have already gone out today (UTC)? Caps the daily cron when one channel carries every track. */
 export async function channelPostsToday(db) {
     const { rows } = await db.query(
         `SELECT COUNT(*)::int AS c FROM telegram_sent_questions WHERE context = 'channel' AND sent_at::date = CURRENT_DATE`
