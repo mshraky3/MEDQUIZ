@@ -4,7 +4,7 @@ import AndroidTestersSection from './AndroidTestersSection.jsx';
 import useAndroidOffer from './useAndroidOffer.js';
 import { useCopy, useLang } from '../../i18n';
 import androidTestersCopy from '../../i18n/copy/androidTesters.js';
-import { hubCardView, hubDismissKey } from '../../utils/androidTesters.js';
+import { hubCardView, hubDismissKey, dismissStillActive, currentDevice } from '../../utils/androidTesters.js';
 import { trackFunnel } from '../../utils/analytics.js';
 import { safeGetItem, safeSetItem, safeGetSessionItem, safeSetSessionItem } from '../../utils/safeStorage.js';
 import './AndroidTestersSection.css';
@@ -22,14 +22,14 @@ const HubOffer = ({ onDismiss }) => {
         const key = `sqb_android_seen_hub_${view}`;
         if (safeGetSessionItem(key)) return;
         safeSetSessionItem(key, '1');
-        trackFunnel('android_offer_view', { state: view, placement: 'hub' });
+        trackFunnel('android_offer_view', { state: view, placement: 'hub', device: currentDevice() });
     }, [view]);
 
     if (!view) return null;
     const joined = view === 'joined';
 
     const toggle = () => {
-        if (!open) trackFunnel('android_offer_click', { button: 'hub_open', placement: 'hub' });
+        if (!open) trackFunnel('android_offer_click', { button: 'hub_open', placement: 'hub', device: currentDevice() });
         setOpen(!open);
     };
 
@@ -56,15 +56,15 @@ const HubOffer = ({ onDismiss }) => {
 
 /**
  * The Android testers card on the study home (/quizs), for signed-in accounts
- * the server says can join or have joined. Closing it is remembered on this
- * device, per account; the landing page section stays where it is.
+ * the server says can join or have joined. Closing it hides it for 7 days on
+ * this device, per account; the landing page section stays where it is.
  */
 const AndroidTestersHubCard = ({ accountId }) => {
-    const [dismissed, setDismissed] = useState(() => !!safeGetItem(hubDismissKey(accountId)));
+    const [dismissed, setDismissed] = useState(() => dismissStillActive(safeGetItem(hubDismissKey(accountId))));
     if (!accountId || dismissed) return null;
     const dismiss = () => {
-        safeSetItem(hubDismissKey(accountId), '1');
-        trackFunnel('android_offer_click', { button: 'hub_dismiss', placement: 'hub' });
+        safeSetItem(hubDismissKey(accountId), String(Date.now()));
+        trackFunnel('android_offer_click', { button: 'hub_dismiss', placement: 'hub', device: currentDevice() });
         setDismissed(true);
     };
     return <HubOffer onDismiss={dismiss} />;

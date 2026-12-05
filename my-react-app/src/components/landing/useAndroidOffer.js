@@ -19,11 +19,14 @@ export default function useAndroidOffer() {
     const username = signedIn ? user.username : '';
     const [publicState, setPublicState] = useState(null);
     const [status, setStatus] = useState(null);
+    // True once the API has answered (or failed): until then 'hidden' means "not known yet".
+    const [settled, setSettled] = useState(false);
 
     useEffect(() => {
         if (!authReady) return undefined;
         const controller = new AbortController();
         setStatus(null);
+        setSettled(false);
         const request = signedIn
             ? fetch(`${Globals.URL}/api/android-testers/status?username=${encodeURIComponent(username)}`, {
                 headers: { Authorization: `Bearer ${sessionToken}` },
@@ -36,12 +39,14 @@ export default function useAndroidOffer() {
                 if (controller.signal.aborted || !data) return;
                 if (signedIn) setStatus(data); else setPublicState(data);
             })
-            .catch(() => { /* off, not ready or offline: the offer stays hidden */ });
+            .catch(() => { /* off, not ready or offline: the offer stays hidden */ })
+            .finally(() => { if (!controller.signal.aborted) setSettled(true); });
         return () => controller.abort();
     }, [authReady, signedIn, username, sessionToken]);
 
     return {
         view: landingView({ authReady, signedIn, publicState, status }),
+        settled,
         status,
         setStatus,
         username,
