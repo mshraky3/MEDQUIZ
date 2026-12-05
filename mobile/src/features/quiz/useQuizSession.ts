@@ -12,6 +12,8 @@ import {
   buildAttemptPayloads,
   buildSessionPayload,
   buildTopicPayloads,
+  canFinishEarly,
+  countAnswered,
   firstUnanswered,
   isValidQuestion,
   parseSnapshot,
@@ -19,6 +21,7 @@ import {
   settleWithRetry,
   saveAttempts,
   snapshotSlot,
+  submittedSet,
 } from './quizLogic';
 
 export type Phase = 'loading' | 'resume' | 'paywalled' | 'categoryDone' | 'error' | 'question' | 'finished';
@@ -55,6 +58,8 @@ export function useQuizSession(params: QuizParams) {
 
   const [finished, setFinished] = useState(false);
   const [finalDuration, setFinalDuration] = useState<number | null>(null);
+  // "Finish now and see my result": the quiz ended with only what was answered.
+  const [finishedEarly, setFinishedEarly] = useState(false);
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
   const [completedTopics, setCompletedTopics] = useState<{ type: string; source: string }[]>([]);
 
@@ -156,6 +161,7 @@ export function useQuizSession(params: QuizParams) {
             setRevealed(new Set());
             setIndex(0);
             setFinished(false);
+            setFinishedEarly(false);
             setFinalDuration(null);
             setSubmitState('idle');
             sendingRef.current = false;
@@ -280,6 +286,12 @@ export function useQuizSession(params: QuizParams) {
     finishNow();
   }, [questions, answers, finishNow]);
 
+  const finishEarly = useCallback(() => {
+    if (countAnswered(questions.length, answers) === 0) return;
+    setFinishedEarly(true);
+    finishNow();
+  }, [questions, answers, finishNow]);
+
   const next = useCallback(() => {
     if (index + 1 < questions.length) setIndex(index + 1);
     else finish();
@@ -332,6 +344,7 @@ export function useQuizSession(params: QuizParams) {
     setRevealed(new Set());
     setIndex(0);
     setFinished(false);
+    setFinishedEarly(false);
     setFinalDuration(null);
     setCompletedTopics([]);
     setSubmitState('idle');
@@ -343,7 +356,9 @@ export function useQuizSession(params: QuizParams) {
   // ── Derived ──────────────────────────────────────────────────────────────
 
   const validQuestions = useMemo(() => questions.filter(isValidQuestion), [questions]);
-  const answerRecords: AnswerRecord[] = useMemo(() => buildAnswers(validQuestions, answers), [validQuestions, answers]);
+  // What is scored and saved: everything, or only the answered ones after an early finish.
+  const submitted = useMemo(() => submittedSet(validQuestions, answers, finishedEarly), [validQuestions, answers, finishedEarly]);
+  const answerRecords: AnswerRecord[] = useMemo(() => buildAnswers(submitted.questions, submitted.answers), [submitted]);
   const score = useMemo(() => scoreOf(answerRecords), [answerRecords]);
   const duration = finalDuration ?? Math.floor((Date.now() - startedAtRef.current) / 1000);
 
@@ -351,7 +366,7 @@ export function useQuizSession(params: QuizParams) {
   // submission) and is separate from `submitState`, which only says 'sent' once
   // the server has acknowledged the session, so a failed submit can be retried.
   const submit = useCallback(async () => {
-    if (!userId || finalDuration === null || validQuestions.length === 0) return;
+    if (!userId || finalDuration === null || submitted.questions.length === 0) return;
     if (sendingRef.current) return;
     sendingRef.current = true;
     setSubmitState('sending');
@@ -361,7 +376,7 @@ export function useQuizSession(params: QuizParams) {
       const sessionData = buildSessionPayload({
         userId,
         params,
-        validQuestions,
+        validQuestions: submitted.questions,
         answers: answerRecords,
         durationSeconds,
         device: { platform: Platform.OS === 'web' ? 'web' : 'android', timestamp: new Date().toISOString() },
@@ -396,9 +411,9 @@ export function useQuizSession(params: QuizParams) {
 
       if (!isFinalQuiz) {
         const sessionId = sessionRes.id as number;
-        const attempts = buildAttemptPayloads({ userId, sessionId, validQuestions, answers: answerRecords, durationSeconds });
+        const attempts = buildAttemptPayloads({ userId, sessionId, validQuestions: submitted.questions, answers: answerRecords, durationSeconds });
         await saveAttempts((path, body) => api.post(path, body), attempts, { sessionId, userId });
-        const topics = buildTopicPayloads({ userId, validQuestions, answers: answerRecords, durationSeconds });
+        const topics = buildTopicPayloads({ userId, validQuestions: submitted.questions, answers: answerRecords, durationSeconds });
         await settleWithRetry(topics.map((body) => () => api.post('/topic-analysis', body)));
       }
     } catch {
@@ -406,7 +421,7 @@ export function useQuizSession(params: QuizParams) {
       sendingRef.current = false;
       if (alive.current) setSubmitState('failed');
     }
-  }, [userId, finalDuration, validQuestions, answerRecords, isFinalQuiz, params]);
+  }, [userId, finalDuration, submitted, answerRecords, isFinalQuiz, params]);
 
   useEffect(() => {
     if (finished && finalDuration !== null && submitState === 'idle') void submit();
@@ -443,6 +458,9 @@ export function useQuizSession(params: QuizParams) {
     previous,
     goTo,
     finish,
+    finishEarly,
+    canFinishEarly: canFinishEarly(validQuestions.length, answers, index, isFinalQuiz),
+    answeredCount: countAnswered(validQuestions.length, answers),
     retryFetch,
     resetCategory,
     startAnother,

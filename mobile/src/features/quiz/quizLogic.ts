@@ -297,7 +297,6 @@ export function parseSnapshot(raw: string | null, now: number = Date.now()): Qui
   }
 }
 
-/** Index of the first question without an answer, or -1. */
 export type PaletteCell = 'current' | 'answered' | 'open';
 
 /** State of one number in the question palette (wide screens). Never shows right/wrong. */
@@ -306,9 +305,47 @@ export function paletteCell(i: number, current: number, answers: Record<number, 
   return answers[i] ? 'answered' : 'open';
 }
 
+/** Index of the first question without an answer, or -1. */
 export function firstUnanswered(count: number, questionAnswers: Record<number, string>): number {
   for (let i = 0; i < count; i += 1) if (!questionAnswers[i]) return i;
   return -1;
+}
+
+// ── Finish now and see my result (website: utils/finishEarly.js) ────────────
+
+export const countAnswered = (count: number, answers: Record<number, string>) => {
+  let n = 0;
+  for (let i = 0; i < count; i += 1) if (answers[i]) n += 1;
+  return n;
+};
+
+/**
+ * What a quiz that ends early is made of: the answered questions only. Answers are
+ * keyed by position, so both are cut down together and re-numbered in one pass.
+ * Score, the saved session, the attempts and the free-question charge are all built
+ * from this, so an unanswered question reaches none of them.
+ */
+export function submittedSet(questions: Question[], answers: Record<number, string>, finishedEarly: boolean) {
+  if (!finishedEarly) return { questions, answers };
+  const keptQuestions: Question[] = [];
+  const keptAnswers: Record<number, string> = {};
+  questions.forEach((question, index) => {
+    if (!answers[index]) return;
+    keptAnswers[keptQuestions.length] = answers[index];
+    keptQuestions.push(question);
+  });
+  return { questions: keptQuestions, answers: keptAnswers };
+}
+
+/**
+ * Offered once something is answered. Not on the final-review exam, and not where
+ * the ordinary finish button already does the same thing.
+ */
+export function canFinishEarly(count: number, answers: Record<number, string>, index: number, isFinalQuiz: boolean) {
+  if (isFinalQuiz) return false;
+  const answered = countAnswered(count, answers);
+  if (answered === 0) return false;
+  return !(answered === count && index === count - 1);
 }
 
 /** Normalises route params (always strings) into typed quiz params. */
