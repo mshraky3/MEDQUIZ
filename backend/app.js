@@ -68,7 +68,7 @@ import { runRecallImport } from './services/recallImportService.js';
 import { markQuestionsSeen, MAX_SEEN_IDS } from './services/seenService.js';
 import { recordAttemptsBatch } from './services/attemptsBatch.js';
 import { spendFreeAllowance } from './services/quizCharge.js';
-import { quizUsage } from './services/quizUsage.js';
+import { quizUsage, withUnansweredCount } from './services/quizUsage.js';
 import { insertFinalQuizAttempts, jsonBodyParser, FINAL_QUIZ_JSON_LIMIT } from './services/finalQuizAttempts.js';
 import { ensureQuestionImagesTables, attachQuestionImages } from './services/questionImagesService.js';
 import { isDisposableEmail, DISPOSABLE_EMAIL_MESSAGE } from './utils/disposableEmail.js';
@@ -4827,7 +4827,11 @@ app.post('/quiz-sessions', requireSession, async (req, res) => {
                 device_type,
                 clampSeconds(fastest_question_time),
                 clampSeconds(slowest_question_time),
-                JSON.stringify(session_metadata),
+                JSON.stringify(withUnansweredCount(session_metadata, {
+                    questionIds: question_ids,
+                    answeredQuestionIds: answered_question_ids,
+                    totalQuestions: total_questions,
+                })),
                 endTime
             ]
         );
