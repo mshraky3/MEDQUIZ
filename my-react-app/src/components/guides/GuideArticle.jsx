@@ -1,5 +1,6 @@
 import React from 'react';
 import GoogleAd from '../common/GoogleAd.jsx';
+import AndroidTesterStrip from '../landing/AndroidTesterStrip.jsx';
 import { useLang, useLocalePath } from '../../i18n';
 import './Guides.css';
 
@@ -64,6 +65,9 @@ const GuideArticle = ({ guide }) => {
                         </section>
                     )
             ))}
+
+            {/* Guides and, through ExamPage, every /exams page. Android only. */}
+            <AndroidTesterStrip />
         </article>
     );
 };

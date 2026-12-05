@@ -41,6 +41,31 @@ export function landingView({ authReady, signedIn, publicState, status }) {
     return publicState?.success === true && publicState.open === true ? 'guest' : 'hidden';
 }
 
+/** 'android' | 'ios' | 'other', from the user agent. Sent with the offer events. */
+export function deviceKind(userAgent) {
+    const ua = String(userAgent || '');
+    if (/Android/i.test(ua)) return 'android';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    return 'other';
+}
+
+export const currentDevice = () => deviceKind(typeof navigator === 'undefined' ? '' : navigator.userAgent);
+
+/** How long a closed offer card stays away. */
+export const DISMISS_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Is a stored "closed at" time still fresh? Anything else (nothing, junk, or the
+ * old permanent '1') is long past, so the card comes back.
+ */
+export function dismissStillActive(stored, now = Date.now()) {
+    const at = Number(stored);
+    return at > 0 && now - at >= 0 && now - at < DISMISS_SNOOZE_MS;
+}
+
+/** localStorage key of "I closed the offer on a quiz result", per account. */
+export const resultDismissKey = (username) => `sqb_android_result_dismissed_${username || 'guest'}`;
+
 /** localStorage key of "I closed the study home card", per account (no e-mail in it). */
 export const hubDismissKey = (accountId) => `sqb_android_hub_dismissed_${accountId}`;
 

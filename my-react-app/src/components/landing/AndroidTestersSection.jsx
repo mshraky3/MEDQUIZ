@@ -6,7 +6,7 @@ import { useCopy, LocaleLink as Link } from '../../i18n';
 import androidTestersCopy from '../../i18n/copy/androidTesters.js';
 import { androidAppConfig, testerSteps, guideSteps } from '../../utils/androidApp.js';
 import AndroidTesterGuide from './AndroidTesterGuide.jsx';
-import { looksLikeEmail, joinErrorKey } from '../../utils/androidTesters.js';
+import { looksLikeEmail, joinErrorKey, currentDevice } from '../../utils/androidTesters.js';
 import { ANDROID_ANCHOR, ANDROID_SIGNUP_PATH, rememberAndroidReturn, clearAndroidReturn } from '../../utils/androidReturn.js';
 import { trackFunnel } from '../../utils/analytics.js';
 import { safeGetSessionItem, safeSetSessionItem } from '../../utils/safeStorage.js';
@@ -68,13 +68,19 @@ const AndroidTestersSection = ({ offer, placement = 'landing' }) => {
             observer.disconnect();
             if (safeGetSessionItem(key)) return;
             safeSetSessionItem(key, '1');
-            trackFunnel('android_offer_view', { state: view });
+            trackFunnel('android_offer_view', { state: view, device: currentDevice() });
         }, { threshold: 0.35 });
         observer.observe(node);
         return () => observer.disconnect();
     }, [visible, view, placement]);
 
-    const clicked = (button) => trackFunnel('android_offer_click', { button, placement });
+    const clicked = (button) => trackFunnel('android_offer_click', { button, placement, device: currentDevice() });
+
+    // Back here after logging in, the same as after signing up.
+    const startLogin = () => {
+        rememberAndroidReturn(ANDROID_ANCHOR);
+        clicked('login');
+    };
 
     const startSignup = () => {
         // Set here as well as on /signup, so the "already have an account? log in"
@@ -106,7 +112,7 @@ const AndroidTestersSection = ({ offer, placement = 'landing' }) => {
                 setError(t.errors[joinErrorKey(data.reason)] || t.errors.generic);
                 return;
             }
-            trackFunnel('android_offer_joined', { placement });
+            trackFunnel('android_offer_joined', { placement, device: currentDevice() });
             setStatus((prev) => ({
                 ...prev, joined: true, playEmail: data.playEmail, left: data.left, redeemed: false,
             }));
@@ -142,6 +148,9 @@ const AndroidTestersSection = ({ offer, placement = 'landing' }) => {
                     {showOffer ? <p className="atl-body">{t.body}</p> : null}
                     {showOffer ? <p className="atl-terms">{t.terms}</p> : null}
                     <p className="atl-saudi"><Icon name="alert-triangle" size={15} aria-hidden="true" /> {t.saudi}</p>
+                    {(view === 'guest' || view === 'join') && currentDevice() !== 'android'
+                        ? <p className="atl-hint">{t.androidOnly}</p>
+                        : null}
                 </div>
 
                 <div className="atl-action">
@@ -152,6 +161,9 @@ const AndroidTestersSection = ({ offer, placement = 'landing' }) => {
                             </ol>
                             <Link className="btn primary atl-btn" to={ANDROID_SIGNUP_PATH} onClick={startSignup}>
                                 {t.guestCta}
+                            </Link>
+                            <Link className="atl-textbtn" to="/login" onClick={startLogin}>
+                                {t.guestLogin}
                             </Link>
                             <p className="atl-hint">{t.spots()}</p>
                         </>

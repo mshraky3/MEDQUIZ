@@ -24,6 +24,7 @@ import AndroidTestersSection from './AndroidTestersSection.jsx';
 import AndroidTestersTeaser from './AndroidTestersTeaser.jsx';
 import useAndroidOffer from './useAndroidOffer.js';
 import { clearAndroidReturn } from '../../utils/androidReturn.js';
+import { currentDevice } from '../../utils/androidTesters.js';
 import { useGoldenMonths } from '../../utils/goldenMonths.js';
 import { SHOW_GROUP_PLANS } from '../../config/features.js';
 import './Landing.css';
@@ -87,6 +88,8 @@ const Landing = () => {
   const gm = useGoldenMonths();
   // Android testers offer: one request, drawn as a hero line and a section.
   const androidOffer = useAndroidOffer();
+  // The hero line is only for phones that can install the app.
+  const onAndroid = currentDevice() === 'android';
 
   /**
    * The two student populations the platform serves. `ready` reflects whether
@@ -269,6 +272,7 @@ const Landing = () => {
                   : t.heroReturning.title}
               </h1>
               <p>{t.heroReturning.body}</p>
+              {onAndroid ? <AndroidTestersTeaser view={androidOffer.view} /> : null}
               <div className="cta-row">
                 <button className="btn primary" onClick={handleContinue}>
                   {t.heroReturning.primary}
@@ -277,7 +281,6 @@ const Landing = () => {
                   {t.heroReturning.secondary}
                 </button>
               </div>
-              <AndroidTestersTeaser view={androidOffer.view} />
             </>
           ) : (
             <>
@@ -289,6 +292,8 @@ const Landing = () => {
               <h1>{t.hero.title}</h1>
               <p>{t.hero.body}</p>
               <ExamCountdown copy={t.hero.examCountdown} />
+              {/* Above the buttons on Android, where students can act on it. */}
+              {onAndroid ? <AndroidTestersTeaser view={androidOffer.view} /> : null}
               <div className="cta-row">
                 <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('hero')}>
                   {t.hero.primary}
@@ -297,8 +302,6 @@ const Landing = () => {
                   {t.hero.secondary}
                 </button>
               </div>
-              {/* Below the signup button, so it never moves it down. */}
-              <AndroidTestersTeaser view={androidOffer.view} />
               <ul className="hero-trust">
                 {t.hero.trust.map((item) => <li key={item}>{item}</li>)}
               </ul>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { LocaleLink as Link } from '../../i18n';
 import { QUESTIONS_ROOT } from '../../seo/publicQuestions.js';
+import AndroidTesterStrip from '../landing/AndroidTesterStrip.jsx';
 
 /**
  * Pieces shared by the three public-question routes.
@@ -25,12 +26,15 @@ export const Breadcrumb = ({ t, trail = [] }) => (
 export const signupPath = (track) => (track ? `/signup?track=${track}` : '/signup');
 
 export const SignupCta = ({ t, track }) => (
-    <section className="pq-cta">
-        <h2>{t.cta.title}</h2>
-        <p>{t.cta.body}</p>
-        <Link className="pq-cta-btn" to={signupPath(track)}>{t.cta.button}</Link>
-        <p className="pq-cta-note">{t.cta.note}</p>
-    </section>
+    <>
+        <section className="pq-cta">
+            <h2>{t.cta.title}</h2>
+            <p>{t.cta.body}</p>
+            <Link className="pq-cta-btn" to={signupPath(track)}>{t.cta.button}</Link>
+            <p className="pq-cta-note">{t.cta.note}</p>
+        </section>
+        <AndroidTesterStrip />
+    </>
 );
 
 export const PublicQuestionsError = ({ t }) => (
