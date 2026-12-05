@@ -19,7 +19,7 @@ import {
     recordQuizAnswer, computeWeakTopics,
 } from '../services/telegramContentService.js';
 import {
-    runDailyChannelPostJob, runDailyExplainedPostJob, runWeeklyWeakTopicsJob, runWeeklyChannelSummaryJob, runMessageCleanupJob,
+    runDailyChannelPostJob, runWeeklyWeakTopicsJob, runWeeklyChannelSummaryJob, runMessageCleanupJob,
     postChannelAnnouncement,
 } from '../services/telegramJobs.js';
 
@@ -155,10 +155,7 @@ router.post('/api/telegram/webhook', verifyTelegramSecret, async (req, res) => {
 
 router.get('/api/cron/telegram-daily', cronAuth, async (req, res) => {
     try {
-        const result = await runDailyChannelPostJob(req.db);
-        // Rides along on the same schedule: one explained question a day (capped inside).
-        const explained = await runDailyExplainedPostJob(req.db).catch((err) => ({ sent: false, error: err.message }));
-        res.json({ success: true, ...result, explained });
+        res.json({ success: true, ...(await runDailyChannelPostJob(req.db)) });
     } catch (err) {
         logger.error('cron/telegram-daily error:', err);
         res.status(500).json({ success: false, error: err.message });
@@ -224,7 +221,7 @@ router.get('/api/telegram-test/webhook-info', adminAuth, async (req, res) => {
 
 router.get('/api/telegram-test/daily-post', adminAuth, async (req, res) => {
     try {
-        res.json({ success: true, ...(await runDailyChannelPostJob(req.db)) });
+        res.json({ success: true, ...(await runDailyChannelPostJob(req.db, { anyHour: true })) });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }

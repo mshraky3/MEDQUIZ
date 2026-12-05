@@ -126,6 +126,28 @@ export const SOURCE_PRIORITY = {
 };
 
 /**
+ * What the Telegram bot may post or send (owner decision, 3 Dec 2026): no
+ * question from a recall set, i.e. a collection of exam questions that
+ * candidates remembered or reported. This changes only the bot; the website
+ * still serves every collection.
+ *
+ * BOT_ALLOWED_SOURCES is an allowlist on purpose: a new collection (next
+ * month's recall, say) stays off the bot until somebody adds it here. Every
+ * live collection must be in exactly one of the two lists (a test checks it).
+ */
+export const BOT_ALLOWED_SOURCES = [
+    'MedicalGameBoy', 'MedicalConfirmed', 'MedicalMidgard',
+    'NursingConfirmed', 'NursingMostRepeated',
+    'DentalExplained',
+];
+
+export const RECALL_SOURCES = [
+    'MedicalNovemberRecall', 'MedicalOctoberRecall', 'MedicalSeptemberRecall', 'MedicalMonthlyRecall',
+    'NursingRecall',
+    'DentalRecall2026', 'DentalRecall2025', 'DentalRecall2024',
+];
+
+/**
  * Resolve a requested `source` query param to the set of sources to query.
  *
  * Returns an array to constrain to, or `null` meaning "add no source
