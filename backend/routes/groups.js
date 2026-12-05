@@ -16,6 +16,7 @@
  * (POST /api/signup/group-seat) because it needs the shared account-creation
  * code; only the read/validate endpoints are here.
  */
+import { SESSION_USABLE_SQL } from '../services/sessionLifecycle.js';
 import express from 'express';
 import { listPlansForDisplay, getOfferInfo, getCurrency } from '../services/paymentService.js';
 import { logger } from '../utils/observability.js';
@@ -33,7 +34,7 @@ async function resolveSession(req, res, next) {
     }
     try {
         const r = await req.db.query(
-            'SELECT id, session_token FROM accounts WHERE username = $1',
+            `SELECT id, session_token FROM accounts WHERE username = $1 AND ${SESSION_USABLE_SQL}`,
             [username]
         );
         if (!r.rows.length || r.rows[0].session_token !== sessionToken) {

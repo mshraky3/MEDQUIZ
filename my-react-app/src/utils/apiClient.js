@@ -7,7 +7,8 @@ import axios from 'axios';
 import Globals from '../global.js';
 import { setupAxiosInterceptor, reportApiError } from './errorTracking';
 import { markNavigatingAway } from './navigationState.js';
-import { safeRemoveItem } from './safeStorage.js';
+import { safeGetItem, safeRemoveItem } from './safeStorage.js';
+import { isAboutStoredSession } from './sessionExpiry.js';
 
 // Create axios instance with base configuration
 const apiClient = axios.create({
@@ -96,6 +97,7 @@ function handleSubscriptionRequired(error) {
 function handleSessionExpired(error) {
     if (error.response?.status !== 401) return;
     if (typeof window === 'undefined') return;
+    if (!isAboutStoredSession(error.config?.headers, safeGetItem('sessionToken'))) return;
     safeRemoveItem('user');
     safeRemoveItem('sessionToken');
     if (!window.location.pathname.startsWith('/login')) {

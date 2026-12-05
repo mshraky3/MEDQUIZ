@@ -62,6 +62,7 @@ import {
     DEFAULT_TRACK, TRACK_KEYS, TRACKS, isValidTrack, normalizeTrack,
     specialtyKeys, trackLabelAr, trackLabelEn, trackForSpecialty,
 } from './config/tracks.js';
+import { SESSION_USABLE_SQL, isSessionValid, revokeSession, setPasswordAndEndSession } from './services/sessionLifecycle.js';
 import { PICKABLE_SOURCES, SOURCE_PRIORITY, SELECTABLE_SOURCES, resolveSources, ALL_SESSION_SOURCES } from './config/sources.js';
 import { makeCheckCompletionHandler } from './services/completionCheck.js';
 import { runRecallImport } from './services/recallImportService.js';
@@ -2740,28 +2741,13 @@ app.post('/session-validate', async (req, res) => {
     // token from the Authorization header (preferred) or the body.
     const { sessionToken } = getSessionCredentials(req);
     try {
-        // username === email for every account, so the old
-        // `(username = $1 OR email = $1)` pair matched the same row twice.
-        // The client still labels this field `username` in its stored session
-        // object; the value it holds is the email.
-        const user = await db.query(
-            "SELECT id, logged, logged_date, session_token FROM accounts WHERE email = $1",
-            [username]
-        );
-        const userRow = user.rows[0];
-        if (!userRow) {
-            return res.status(401).json({ valid: false, message: 'User not found' });
-        }
-        const now = new Date();
-        const lastLogin = new Date(userRow.logged_date);
-        const fresh = userRow.logged && (now - lastLogin < SESSION_TIMEOUT_MS);
-        const tokenMatches = !!sessionToken && userRow.session_token === sessionToken;
-        if (fresh && tokenMatches) {
+        // username === email for every account. The client still labels this
+        // field `username` in its stored session object.
+        if (await isSessionValid(db, username, sessionToken)) {
             return res.status(200).json({ valid: true });
         }
-        // Don't clear `logged` here: a token mismatch means THIS token is stale
-        // (another device may hold the live session) — flipping logged=false would
-        // disrupt the valid session. Simply report this session as invalid.
+        // Don't clear anything here: a token mismatch means THIS token is stale
+        // (another device may hold the live session). Simply report it invalid.
         return res.status(200).json({ valid: false, message: 'Session expired' });
     } catch (error) {
         console.error(error);
@@ -2777,15 +2763,12 @@ app.post('/logout', async (req, res) => {
         return res.status(400).json({ message: 'Username is required' });
     }
     try {
-        // Only clear `logged` when the caller presents the account's current
+        // Only end the session when the caller presents the account's current
         // session token — otherwise anyone who knows a username could force-log
         // that account out without ever being signed in as them. Always report
         // success either way so the client can clear its local session freely.
         if (sessionToken) {
-            await db.query(
-                "UPDATE accounts SET logged = false WHERE username = $1 AND session_token = $2",
-                [username, sessionToken]
-            );
+            await revokeSession(db, username, sessionToken);
             invalidateSessionCache(username); // drop cached session so it can't be reused
         }
         res.status(200).json({ message: 'Logout successful' });
@@ -6371,7 +6354,7 @@ function requireSession(req, res, next) {
         return next();
     }
 
-    db.query('SELECT id, session_token, track FROM accounts WHERE username = $1', [username])
+    db.query(`SELECT id, session_token, track FROM accounts WHERE username = $1 AND ${SESSION_USABLE_SQL}`, [username])
         .then(result => {
             if (!result.rows.length || result.rows[0].session_token !== sessionToken) {
                 sessionCache.delete(username); // evict any stale entry
@@ -7188,11 +7171,9 @@ app.post('/api/auth/reset-password', rateLimit(db, 'reset-password', { windowMs:
         // Mark OTP used
         await db.query('UPDATE signup_otps SET used = TRUE WHERE id = $1', [otpCheck.id]);
 
-        // Update password
-        await db.query(
-            'UPDATE accounts SET password = $1 WHERE email = $2',
-            [lowerPassword, lowerEmail]
-        );
+        // Update password, and end whatever sign-in the old one opened.
+        await setPasswordAndEndSession(db, lowerEmail, lowerPassword);
+        invalidateSessionCache(lowerEmail);
 
         logger.info('Password reset successful', { email: lowerEmail });
         return res.status(200).json({ success: true, message: 'Password reset successfully' });

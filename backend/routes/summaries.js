@@ -10,6 +10,7 @@
  * Slide-deck pages are streamed through this server from private R2 storage, so
  * no public URL or downloadable PDF is ever exposed to the browser.
  */
+import { SESSION_USABLE_SQL } from '../services/sessionLifecycle.js';
 import express from 'express';
 import { getObject, isR2Configured } from '../services/r2Service.js';
 import { isPaymentEnforcementEnabled, checkSubscriptionAccess } from '../services/paymentService.js';
@@ -31,7 +32,7 @@ async function requireSession(req, res, next) {
     }
     try {
         const r = await req.db.query(
-            'SELECT id, session_token, track FROM accounts WHERE username = $1',
+            `SELECT id, session_token, track FROM accounts WHERE username = $1 AND ${SESSION_USABLE_SQL}`,
             [username]
         );
         if (!r.rows.length || r.rows[0].session_token !== sessionToken) {

@@ -22,6 +22,7 @@
  * not adding a second. An edit drops the row back to `pending`, because the
  * approved text and the new text are not the same words.
  */
+import { SESSION_USABLE_SQL } from '../services/sessionLifecycle.js';
 import express from 'express';
 import { adminAuth } from '../middleware/adminAuth.js';
 import { logger } from '../utils/observability.js';
@@ -53,7 +54,7 @@ async function requireSession(req, res, next) {
     }
     try {
         const r = await req.db.query(
-            'SELECT id, session_token, track FROM accounts WHERE username = $1',
+            `SELECT id, session_token, track FROM accounts WHERE username = $1 AND ${SESSION_USABLE_SQL}`,
             [username]
         );
         if (!r.rows.length || r.rows[0].session_token !== sessionToken) {
