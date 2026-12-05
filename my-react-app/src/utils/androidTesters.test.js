@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { looksLikeEmail, offerView, landingView, joinErrorKey, hubCardView, hubDismissKey } from './androidTesters.js';
+import { looksLikeEmail, offerView, landingView, joinErrorKey, hubCardView, hubDismissKey, deviceKind, dismissStillActive, DISMISS_SNOOZE_MS } from './androidTesters.js';
 import copy from '../i18n/copy/androidTesters.js';
 
 test('email shape', () => {
@@ -59,4 +59,19 @@ test('study home card: only for an account that can join or has joined', () => {
     // A paid account is answered "has_paid" by the server, so nothing is drawn.
     assert.equal(hubCardView(offerView({ success: true, left: 5, joined: false, reason: 'has_paid' })), null);
     assert.equal(hubDismissKey(7), 'sqb_android_hub_dismissed_7');
+});
+
+test('device kind comes from the user agent', () => {
+    assert.equal(deviceKind('Mozilla/5.0 (Linux; Android 14; SM-S911B) Chrome/130 Mobile'), 'android');
+    assert.equal(deviceKind('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'), 'ios');
+    assert.equal(deviceKind('Mozilla/5.0 (Windows NT 10.0; Win64; x64)'), 'other');
+    assert.equal(deviceKind(undefined), 'other');
+});
+
+test('a closed card comes back after 7 days', () => {
+    const now = 1_800_000_000_000;
+    assert.equal(dismissStillActive(String(now - 1000), now), true);
+    assert.equal(dismissStillActive(String(now - DISMISS_SNOOZE_MS), now), false);
+    // Nothing stored, junk, and the old permanent '1' do not hide it.
+    for (const stored of [null, '', 'x', '1']) assert.equal(dismissStillActive(stored, now), false, String(stored));
 });

@@ -10,6 +10,7 @@ import { formatDuration } from '../../utils/formatDuration';
 import { UserContext } from '../../UserContext';
 import StoryPrompt, { useStoryPrompt } from '../successStories/StoryPrompt.jsx';
 import ResultTelegramNudge from './ResultTelegramNudge.jsx';
+import ResultAndroidNudge from './ResultAndroidNudge.jsx';
 
 const Result = ({
   correctAnswers,
@@ -20,7 +21,8 @@ const Result = ({
   isFinalQuiz,
   onRetry,
   userId,
-  completedTopics = []
+  completedTopics = [],
+  shownTotal = totalQuestions
 }) => {
   const navigate = useNavigate();
   const t = useCopy(quizCopy).result;
@@ -73,6 +75,9 @@ const Result = ({
       )}
       <h2>{t.title}</h2>
       <p>{t.score(correctAnswers, totalQuestions)}</p>
+      {shownTotal > totalQuestions && (
+        <p className="result-early-note">{t.earlyNote(totalQuestions, shownTotal)}</p>
+      )}
       <p>{t.accuracy} <strong>{accuracy}%</strong></p>
       <p>{t.duration} <strong>{formatDuration(duration)}</strong></p>
 
@@ -95,7 +100,10 @@ const Result = ({
 
       {/* Under the actions so it never moves them, and not beside the story
           request: one ask per screen. */}
-      <ResultTelegramNudge user={user} blocked={showStoryPrompt} />
+      {/* On Android the testers offer takes the Telegram card's place. */}
+      <ResultAndroidNudge blocked={showStoryPrompt}>
+        <ResultTelegramNudge user={user} blocked={showStoryPrompt} />
+      </ResultAndroidNudge>
 
       {answers.length > 0 && (
         <section className="result-review">
