@@ -8,6 +8,7 @@
  * `req.db` (the pg Pool) is attached by a small middleware at mount time.
  */
 
+import { SESSION_USABLE_SQL } from '../services/sessionLifecycle.js';
 import express from 'express';
 import { logger } from '../utils/observability.js';
 import { getGoldenInfo } from '../services/goldenMonths.js';
@@ -40,7 +41,7 @@ async function resolveSession(req, res, next) {
     }
     try {
         const r = await req.db.query(
-            'SELECT id, session_token FROM accounts WHERE username = $1',
+            `SELECT id, session_token FROM accounts WHERE username = $1 AND ${SESSION_USABLE_SQL}`,
             [username]
         );
         if (!r.rows.length || r.rows[0].session_token !== sessionToken) {
