@@ -23,10 +23,16 @@
     justify-content: flex-start;
     gap: 18px;
     width: 100%;
-    /* Was 1080px, which left very wide empty gutters on a normal desktop. */
-    max-width: 1400px;
-    margin-inline: auto;
-    padding: 20px 14px 88px;
+    /* One content width for every block on the page. The root itself stays
+       full-bleed (it carries the page gradient, so a capped root drew a visible
+       box with strips either side on a wide monitor); the inline padding is
+       what centres and limits the content. Was a 1400px root with an 860px
+       column inside it, which is what made the blocks line up with nothing. */
+    --hubx-max: 1180px;
+    --hubx-gutter: 14px;
+    max-width: none;
+    margin-inline: 0;
+    padding: 20px max(var(--hubx-gutter), calc((100% - var(--hubx-max)) / 2)) 88px;
     text-align: start;
 }
 
@@ -523,13 +529,6 @@
 .hubx .hubx-qtile:focus-visible,
 .hubx .hubx-side-card:focus-visible { outline: 3px solid var(--primary-light, #3b82f6); outline-offset: 2px; }
 
-/* Phone: the two buttons take a full row each, the hint sits under the label
-   instead of squeezing it onto two lines. */
-@media (max-width: 719px) {
-    .hubx .hubx-qpanel-actions .hubx-qbtn { flex: 1 1 100%; flex-wrap: wrap; row-gap: 0; }
-    .hubx .hubx-qbtn--primary small { flex-basis: 100%; text-align: center; margin-top: -2px; }
-}
-
 /* Collections: start straight from one. */
 .hubx .hubx-qsources { padding: 18px 20px 20px; border-top: 1px solid var(--hubx-line); }
 
@@ -738,7 +737,7 @@
 /* ----------------------------------------------------------- responsive -- */
 
 @media (min-width: 720px) {
-    .quiz-selection.hubx { padding: 26px 24px 88px; }
+    .quiz-selection.hubx { --hubx-gutter: 24px; padding-block: 26px 88px; }
 
     .hubx .hubx-top { padding: 26px 28px; }
 
@@ -750,44 +749,7 @@
 
     .hubx .hubx-mastery { padding: 22px; }
 
-    .hubx .hubx-qpanel-head {
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 20px;
-        padding: 24px 26px;
-    }
-
     .hubx .hubx-qsources { padding: 20px 26px 24px; }
-
-    /* Name | meter | accuracy | button, with the meter taking the slack so the
-       track is long enough for "you are at the start of it" to be the message. */
-    .hubx .hubx-spec {
-        grid-template-columns: minmax(160px, auto) minmax(140px, 1fr) 92px auto;
-        gap: 18px;
-    }
-
-    .hubx .hubx-spec-name,
-    .hubx .hubx-spec-acc,
-    .hubx .hubx-spec-meter,
-    .hubx .hubx-practise {
-        grid-column: auto;
-        grid-row: auto;
-    }
-
-    .hubx .hubx-practise { width: auto; }
-}
-
-/* Questions on the left (the wide column), the two other destinations beside it. */
-@media (min-width: 980px) {
-    .hubx .hubx-grid {
-        grid-template-columns: minmax(0, 1fr) 340px;
-        gap: 22px;
-    }
-
-    .hubx .hubx-col-side {
-        position: sticky;
-        top: calc(var(--navbar-h, 72px) + 20px);
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -865,17 +827,6 @@
    Appended last on purpose: these rules replace the old two-column layout, the
    four stat tiles, the segmented meters and the side cards. */
 
-.hubx .hubx-grid,
-.hubx .hubx-grid {
-    display: block;
-    max-width: 860px;
-    margin-inline: auto;
-}
-
-@media (min-width: 980px) {
-    .hubx .hubx-grid { display: block; grid-template-columns: none; }
-}
-
 .hubx .hubx-progress {
     display: flex;
     flex-wrap: wrap;
@@ -927,3 +878,103 @@
 .hubx .hubx-link:hover { border-color: var(--primary-color, #2563eb); background: var(--surface-tint, #e1eafb); }
 .hubx .hubx-link:focus-visible { outline: 3px solid var(--primary-light, #3b82f6); outline-offset: 2px; }
 .hubx .hubx-link.is-next { border-color: var(--primary-color, #2563eb); }
+
+/* ------------------------------------------------ layout (Dec 2026) ---------
+   One content width (--hubx-max, set on the root). Wide screens: the Questions
+   launcher sits beside the specialties; tablets and phones get one column.
+   Rows and the launcher header adapt to the width of THEIR OWN box (container
+   queries), so the same markup is right in a 560px column, a 700px one, or a
+   full-width phone card. The page-level split is the only media query. */
+
+.hubx .hubx-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    max-width: none;
+    margin: 0;
+}
+
+.hubx .hubx-col-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.hubx .hubx-links { grid-column: 1 / -1; }
+
+@media (min-width: 1024px) {
+    .hubx .hubx-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 22px;
+    }
+    /* A short specialty list shouldn't leave the launcher stretched or the
+       other way round: both columns start at the top and size to content. */
+    .hubx .hubx-col-main { position: sticky; top: calc(var(--navbar-h, 72px) + 20px); }
+}
+
+/* Header: greeting and the progress line share one row once there is room. */
+@media (min-width: 900px) {
+    .hubx .hubx-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        padding: 30px 36px;
+    }
+    .hubx .hubx-top .hubx-progress { margin: 0; justify-content: flex-end; }
+    .hubx .hubx-greet h1 { font-size: 2rem; }
+    .hubx .hubx-greet p { font-size: var(--text-base, 1rem); }
+}
+
+/* Launcher panel. */
+.hubx .hubx-qpanel { container: hubx-q / inline-size; }
+.hubx .hubx-qpanel-actions .hubx-qbtn { flex: 1 1 100%; flex-wrap: wrap; row-gap: 0; }
+.hubx .hubx-qbtn--primary small { flex-basis: 100%; text-align: center; margin-top: -2px; }
+
+@container hubx-q (min-width: 480px) {
+    .hubx .hubx-qpanel-actions .hubx-qbtn { flex: 1 1 0; }
+}
+
+@container hubx-q (min-width: 640px) {
+    .hubx .hubx-qpanel-head {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 24px;
+        padding: 24px 26px;
+    }
+    .hubx .hubx-qpanel-actions .hubx-qbtn { flex: 0 0 auto; }
+    .hubx .hubx-qbtn--primary small { flex-basis: auto; margin-top: 0; }
+}
+
+/* Specialty rows. Phone: name + accuracy on top, coverage + button below. */
+.hubx .hubx-mastery { container: hubx-m / inline-size; }
+
+.hubx .hubx-spec {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 14px;
+    padding: 14px 12px;
+}
+.hubx .hubx-spec-name { grid-column: 1; grid-row: 1; font-size: var(--text-base, 1rem); }
+.hubx .hubx-spec-acc { grid-column: 2; grid-row: 1; align-items: flex-end; }
+.hubx .hubx-spec-meter { grid-column: 1; grid-row: 2; align-self: center; }
+.hubx .hubx-practise { grid-column: 2; grid-row: 2; width: auto; min-width: 96px; min-height: 44px; }
+.hubx .hubx-spec-sub { font-size: var(--text-sm, 0.875rem); }
+.hubx .hubx-spec-acc b { font-size: 1.2rem; }
+.hubx .hubx-spec-acc span { font-size: 0.72rem; }
+
+@container hubx-m (min-width: 560px) {
+    /* Name | coverage | accuracy | action: fixed shares so the figures line up
+       from row to row and no column is left to absorb dead space. */
+    .hubx .hubx-spec {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 128px 96px;
+        gap: 16px;
+        align-items: center;
+    }
+    .hubx .hubx-spec-name,
+    .hubx .hubx-spec-meter,
+    .hubx .hubx-spec-acc,
+    .hubx .hubx-practise { grid-column: auto; grid-row: auto; }
+    .hubx .hubx-spec-acc { align-items: center; text-align: center; }
+    .hubx .hubx-practise { width: 100%; min-width: 0; }
+}
+
+/* Touch: every button at least 44px. */
+.hubx .hubx-retry { min-height: 44px; }
+.hubx .hubx-review { min-height: 64px; }
+.hubx .hubx-spec-acc span { white-space: normal; }
