@@ -51,7 +51,7 @@ async function postPoll(db, track, channel, featured) {
 export async function runDailyChannelPostJob(db) {
     // While a collection is being promoted, two of the day's three polls come from
     // it. Set TELEGRAM_FEATURED_SOURCE to an empty string to turn this off.
-    const featured = process.env.TELEGRAM_FEATURED_SOURCE ?? 'MedicalOctoberRecall';
+    const featured = process.env.TELEGRAM_FEATURED_SOURCE ?? 'MedicalDecemberRecall';
 
     if (hasSeparateChannels()) {
         const results = [];

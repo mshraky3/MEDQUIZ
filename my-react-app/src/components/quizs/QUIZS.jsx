@@ -22,7 +22,7 @@ import quizCopy from '../../i18n/copy/quiz.js';
 const SOURCE = 'MidgardGameBoy';
 
 // The collection promoted on the Questions panel while it is the freshest.
-const FEATURED_SOURCE = 'MedicalNovemberRecall';
+const FEATURED_SOURCE = 'MedicalDecemberRecall';
 
 // Below this many answered questions, an accuracy figure is noise: 100% off
 // eight questions is not a strength and 0% off two is not a weakness. Under
