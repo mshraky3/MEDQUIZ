@@ -2087,7 +2087,9 @@ const ensureOAuthColumns = async () => {
 // 15: question_images + question_image_links (additive, ensureQuestionImagesSchema).
 // 16: check_valid_quiz_source rebuilt again to accept MedicalNovemberRecall, DentalRecall2025 and NursingRecall
 //     (the 16 Nov 2026 batch; the code imports no data, see docs/CONTENT_INTAKE.md).
-const SCHEMA_BOOTSTRAP_VERSION = 17;
+// 18: check_valid_quiz_source rebuilt again to accept MedicalDecemberRecall (NOT VALID, so existing rows are never
+//     rejected; the collection stays empty and hidden until rows carry the key).
+const SCHEMA_BOOTSTRAP_VERSION = 18;
 const _versionGuard = newGuardState();
 async function bootstrapAll() {
     // A failed or slow version check must NEVER start the full DDL list (7 Nov 2026: 25 instances x ~100 statements
@@ -4063,7 +4065,9 @@ app.get('/api/track-content-status', requireSession, async (req, res) => {
         bySource.rows.forEach((r) => { countBySource[r.source] = r.total; });
         const completedCountBySource = {};
         completedBySource.rows.forEach((r) => { completedCountBySource[r.source] = r.completed; });
-        const priorityOrder = SOURCE_PRIORITY[track] || [];
+        // Rank only collections that actually have questions, so an empty one (a new month before its rows are attached)
+        // never shifts the badge numbers of the others.
+        const priorityOrder = (SOURCE_PRIORITY[track] || []).filter((s) => (countBySource[s] || 0) > 0);
         const selectableSources = (PICKABLE_SOURCES[track] || [])
             .filter((s) => (countBySource[s] || 0) > 0)
             .map((s) => {

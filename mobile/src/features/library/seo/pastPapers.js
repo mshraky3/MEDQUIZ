@@ -68,6 +68,13 @@ const COLLECTION_META = {
         blurbAr: 'أسئلة SMLE التي نقلها المتقدمون بعد اختبارات أكتوبر 2026.',
         blurbEn: 'SMLE questions candidates reported after the October 2026 sittings.',
     },
+    MedicalDecemberRecall: {
+        slug: 'smle-december-recall',
+        labelAr: 'تجميعة ديسمبر 2026 للطب البشري',
+        labelEn: 'December 2026 Recall (SMLE)',
+        blurbAr: 'أسئلة SMLE جديدة مجمّعة من ذاكرة المتقدمين بعد اختبارات ديسمبر 2026.',
+        blurbEn: 'New SMLE questions compiled from candidates’ memory after the December 2026 sittings.',
+    },
     MedicalNovemberRecall: {
         slug: 'smle-november-recall',
         labelAr: 'تجميعة نوفمبر 2026 للطب البشري',

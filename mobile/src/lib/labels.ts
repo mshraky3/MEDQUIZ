@@ -26,6 +26,7 @@ export function getTypeLabel(type: string | null | undefined, lang: Lang = 'ar')
 
 export const SOURCE_LABELS: Record<Lang, Record<string, string>> = {
   ar: {
+    MedicalDecemberRecall: 'تجميعة ديسمبر 2026',
     MedicalNovemberRecall: 'تجميعة نوفمبر 2026',
     MedicalOctoberRecall: 'تجميعة أكتوبر 2026',
     MedicalSeptemberRecall: 'تجميعة سبتمبر 2026',
@@ -54,6 +55,7 @@ export const SOURCE_LABELS: Record<Lang, Record<string, string>> = {
     GameBoy: 'GameBoy',
   },
   en: {
+    MedicalDecemberRecall: 'December 2026 Recalls',
     MedicalNovemberRecall: 'November 2026 Recalls',
     MedicalOctoberRecall: 'October 2026 Recalls',
     MedicalSeptemberRecall: 'September 2026 Recalls',
