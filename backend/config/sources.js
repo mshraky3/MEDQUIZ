@@ -55,7 +55,7 @@ export const KEPT_SOURCES = ['MidgardGameBoy', 'January25', 'FebMarApr25', 'May2
  * then September), then the older Monthly Recalls, GameBoy, Confirmed,
  * Midgard last.
  */
-export const MEDICAL_SOURCES = ['MedicalNovemberRecall', 'MedicalOctoberRecall', 'MedicalSeptemberRecall', 'MedicalMonthlyRecall', 'MedicalGameBoy', 'MedicalConfirmed', 'MedicalMidgard'];
+export const MEDICAL_SOURCES = ['MedicalDecemberRecall', 'MedicalNovemberRecall', 'MedicalOctoberRecall', 'MedicalSeptemberRecall', 'MedicalMonthlyRecall', 'MedicalGameBoy', 'MedicalConfirmed', 'MedicalMidgard'];
 
 /**
  * Every value user_quiz_sessions.source may hold (the CHECK constraint
@@ -67,7 +67,7 @@ export const ALL_SESSION_SOURCES = [
     'general', 'Midgard', 'GameBoy', 'October25', 'November25', 'December25', 'January25',
     'FebMarApr25', 'MidgardGameBoy', 'May26', 'June26', 'NursingEMS', 'NursingMostRepeated',
     'NursingConfirmed', 'MedicalGameBoy', 'MedicalConfirmed', 'MedicalMidgard',
-    'MedicalMonthlyRecall', 'MedicalSeptemberRecall', 'MedicalOctoberRecall', 'MedicalNovemberRecall',
+    'MedicalMonthlyRecall', 'MedicalSeptemberRecall', 'MedicalOctoberRecall', 'MedicalNovemberRecall', 'MedicalDecemberRecall',
     'DentalExplained', 'DentalRecall2026', 'DentalRecall2024', 'DentalRecall2025', 'NursingRecall',
 ];
 
