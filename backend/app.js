@@ -4065,7 +4065,9 @@ app.get('/api/track-content-status', requireSession, async (req, res) => {
         bySource.rows.forEach((r) => { countBySource[r.source] = r.total; });
         const completedCountBySource = {};
         completedBySource.rows.forEach((r) => { completedCountBySource[r.source] = r.completed; });
-        const priorityOrder = SOURCE_PRIORITY[track] || [];
+        // Rank only collections that actually have questions, so an empty one (a new month before its rows are attached)
+        // never shifts the badge numbers of the others.
+        const priorityOrder = (SOURCE_PRIORITY[track] || []).filter((s) => (countBySource[s] || 0) > 0);
         const selectableSources = (PICKABLE_SOURCES[track] || [])
             .filter((s) => (countBySource[s] || 0) > 0)
             .map((s) => {
