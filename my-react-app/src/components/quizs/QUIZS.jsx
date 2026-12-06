@@ -13,7 +13,7 @@ import { getTypeLabel } from '../../utils/typeLabels';
 import { getSourceLabel } from '../../utils/sourceLabels';
 import { telegramUrl } from '../../utils/telegramChannels.js';
 import { trackTelegramClick } from '../../utils/telegramClick.js';
-import { specialtiesOf, userTrack, examLabel, bankLabel, trackLabel, normalizeTrack } from '../../utils/tracks.js';
+import { featuredSourceFor, featuredIsDecember, specialtiesOf, userTrack, examLabel, bankLabel, trackLabel, normalizeTrack } from '../../utils/tracks.js';
 import { readQuizMode } from '../../utils/quizMode.js';
 import { useCopy, useLang, formatNumber } from '../../i18n';
 import quizCopy from '../../i18n/copy/quiz.js';
@@ -22,7 +22,6 @@ import quizCopy from '../../i18n/copy/quiz.js';
 const SOURCE = 'MidgardGameBoy';
 
 // The collection promoted on the Questions panel while it is the freshest.
-const FEATURED_SOURCE = 'MedicalDecemberRecall';
 
 // Below this many answered questions, an accuracy figure is noise: 100% off
 // eight questions is not a strength and 0% off two is not a weakness. Under
@@ -309,7 +308,7 @@ const QUIZS = () => {
 
     // The collections this track can practise from, straight from the server.
     const sources = Array.isArray(content?.selectableSources) ? content.selectableSources : [];
-    const featuredSource = sources.find((x) => x.key === FEATURED_SOURCE) || null;
+    const featuredSource = sources.find((x) => x.key === featuredSourceFor(myTrack)) || null;
     const quizStep = steps.find((x) => x.key === 'quiz');
     const sideSteps = steps.filter((x) => x.key !== 'quiz');
     const pctOf = (x) => Math.min(100, Math.max(0, x.completedPct || 0));
@@ -404,7 +403,7 @@ const QUIZS = () => {
                                             <strong><bdi>{getSourceLabel(featuredSource.key, lang)}</bdi></strong>
                                             <span className="hubx-qnew">{t.newTag}</span>
                                         </span>
-                                        <span className="hubx-qfeature-desc">{t.featuredDesc}</span>
+                                        <span className="hubx-qfeature-desc">{featuredIsDecember(myTrack) ? t.featuredDesc : t.featuredDescNov}</span>
                                         <span className="hubx-qfeature-meta">
                                             <span><bdi>{fmt(featuredSource.total)}</bdi> {t.questionsUnit} · {t.doneShort(pctOf(featuredSource))}</span>
                                             <b>{t.startShort} <Icon name={arrow} size={15} /></b>

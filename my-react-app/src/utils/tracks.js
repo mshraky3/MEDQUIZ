@@ -84,6 +84,18 @@ export const TRACKS = {
     },
 };
 
+// The newest collection each track promotes on the hub and the launcher. A key a
+// track's bank does not hold is simply never found, so medical's December set can
+// never show for nursing or dental. Mirror: mobile/src/lib/tracks.ts.
+export const FEATURED_SOURCE_BY_TRACK = {
+    [MEDICAL]: 'MedicalDecemberRecall',
+    [NURSING]: 'NursingRecall',
+    [DENTAL]: 'DentalRecall2025',
+};
+export const featuredSourceFor = (track) => FEATURED_SOURCE_BY_TRACK[normalizeTrack(track)];
+// Medical's featured set is December; nursing and dental feature their November sets.
+export const featuredIsDecember = (track) => normalizeTrack(track) === MEDICAL;
+
 export const TRACK_KEYS = Object.keys(TRACKS);
 
 /** Picks a language out of an `{ ar, en }` label, defaulting to Arabic. */

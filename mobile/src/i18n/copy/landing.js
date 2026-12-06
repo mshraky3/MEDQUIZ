@@ -27,9 +27,9 @@ const landingCopy = {
             secondary: 'تسجيل الخروج',
         },
         hero: {
-            // New-collection notice above the pill, shown while the November sets are the freshest addition.
+            // New-collection notice above the pill, shown while the December SMLE set is the freshest addition.
             newTag: 'جديد',
-            newSet: 'تجميعات نوفمبر 2026 الجديدة لاختبارات SMLE وSNLE وSDLE',
+            newSet: 'تجميعة ديسمبر 2026 الجديدة لاختبار SMLE، وتجميعات نوفمبر لاختباري SNLE وSDLE',
             pill: 'ثلاثة مسارات: طب بشري وتمريض وأسنان · ابدأ بـ 10 أسئلة مجانية',
             title: 'تدرّب بذكاء، واجتَز اختبار الترخيص بثقة',
             body: 'بنك أسئلة محدّث على نمط البرومترك، مع تفسير واضح لكل إجابة وتحليل فوري يكشف نقاط ضعفك ويرتّب أولويات مراجعتك — كل ما تحتاجه للوصول إلى درجتك المستهدفة في مكان واحد.',
@@ -217,7 +217,7 @@ const landingCopy = {
         },
         hero: {
             newTag: 'New',
-            newSet: 'New November 2026 recall sets for the SMLE, SNLE and SDLE',
+            newSet: 'New December 2026 recall set for the SMLE, plus the November sets for the SNLE and SDLE',
             pill: 'Three tracks: medicine, nursing and dental · Start with 10 free questions',
             title: 'Practise smarter, and walk into your licensing exam confident',
             body: 'A question bank updated to the Prometric style, a clear explanation for every answer, and instant analytics that expose your weak spots and tell you what to revise next — everything you need to hit your target score, in one place.',

@@ -113,6 +113,17 @@ export const TRACKS: Record<TrackKey, TrackDef> = {
   },
 };
 
+// The newest collection each track promotes on the hub and the launcher (mirror of
+// the website's utils/tracks.js). A key a track's bank does not hold is never found.
+export const FEATURED_SOURCE_BY_TRACK: Record<TrackKey, string> = {
+  [MEDICAL]: 'MedicalDecemberRecall',
+  [NURSING]: 'NursingRecall',
+  [DENTAL]: 'DentalRecall2025',
+};
+export const featuredSourceFor = (track: unknown): string => FEATURED_SOURCE_BY_TRACK[normalizeTrack(track)];
+// Medical's featured set is December; nursing and dental feature their November sets.
+export const featuredIsDecember = (track: unknown): boolean => normalizeTrack(track) === MEDICAL;
+
 export const TRACK_KEYS = Object.keys(TRACKS) as TrackKey[];
 
 /** Picks a language out of an `{ ar, en }` label, defaulting to Arabic. */

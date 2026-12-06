@@ -128,3 +128,17 @@
     font-size: 18px;
   }
 }
+
+.ra-more {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-medium);
+}
+
+.ra-more a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

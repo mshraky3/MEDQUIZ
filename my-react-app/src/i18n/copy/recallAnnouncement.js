@@ -1,5 +1,5 @@
 /**
- * "New: November 2026 recall sets" — the small announcement card on the landing page.
+ * "New: December 2026 recall set (SMLE)" — the small announcement card on the landing page.
  * Same pattern as themeAnnouncement.js.
  *
  * TO REMOVE: this file, components/landing/RecallAnnouncement.* and the one
@@ -8,31 +8,39 @@
  *
  * Honest wording only: these sets are compiled from candidates’ memory, have no
  * written explanations, are never described as verified or reviewed (the nursing
- * answers in particular are not), may lack a picture on some questions, and no
- * question count is used as the pitch (the live total is on the landing page).
+ * answers in particular are not), and may lack a picture on some questions.
+ * The December set (191 questions, medical only; nursing and dental have no
+ * December set) states its approximate size once, as the owner asked on 6 Dec 2026;
+ * the November SNLE/SDLE sets stay linked as the newest for those two tracks.
  */
 const recallAnnouncementCopy = {
     ar: {
-        sectionLabel: 'إعلان: تجميعات نوفمبر 2026',
+        sectionLabel: 'إعلان: تجميعة ديسمبر 2026',
         tag: 'جديد',
-        from: 'طب بشري · تمريض · أسنان',
-        title: 'تجميعات نوفمبر 2026 وصلت',
-        body: 'تجميعات جديدة لاختبارات SMLE وSNLE وSDLE مجمّعة من ذاكرة المتقدمين. بعض الأسئلة قد تفتقد الصورة.',
-        cta: 'ابدأ بالتجميعات الجديدة',
-        monthShort: 'نوفمبر',
+        from: 'طب بشري · SMLE',
+        title: 'تجميعة ديسمبر 2026 وصلت',
+        body: 'نحو 191 سؤالاً لاختبار SMLE مجمّعة من ذاكرة المتقدمين بعد اختبارات 1 إلى 3 ديسمبر 2026. بعض الأسئلة قد تفتقد الصورة.',
+        cta: 'ابدأ بتجميعة ديسمبر',
+        more: 'التمريض وطب الأسنان: تجميعات نوفمبر ما زالت الأحدث',
+        moreSnle: 'تجميعات SNLE',
+        moreSdle: 'تجميعات SDLE',
+        monthShort: 'ديسمبر',
         range: '2026',
-        previewLabel: 'تجميعات نوفمبر 2026',
+        previewLabel: 'تجميعة ديسمبر 2026',
     },
     en: {
-        sectionLabel: 'Announcement: November 2026 recall sets',
+        sectionLabel: 'Announcement: December 2026 recall set',
         tag: 'New',
-        from: 'Medicine · Nursing · Dentistry',
-        title: 'November 2026 recall sets are here',
-        body: 'New recall sets for the SMLE, SNLE and SDLE, compiled from candidates’ memory. A few questions may be missing their picture.',
-        cta: 'Start the new sets',
-        monthShort: 'Nov',
+        from: 'Medicine · SMLE',
+        title: 'The December 2026 recall set is here',
+        body: 'About 191 SMLE questions compiled from candidates’ memory after the 1 to 3 December 2026 sittings. A few questions may be missing their picture.',
+        cta: 'Start the December set',
+        more: 'Nursing and dentistry: the November sets are still the newest',
+        moreSnle: 'SNLE sets',
+        moreSdle: 'SDLE sets',
+        monthShort: 'Dec',
         range: '2026',
-        previewLabel: 'November 2026 recall sets',
+        previewLabel: 'December 2026 recall set',
     },
 };
 
