@@ -8,7 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { getSourceLabel, getTypeLabel } from '@/lib/labels';
 import { useLayout } from '@/lib/layout';
 import { EXAM, STUDY, useQuizMode } from '@/lib/quizMode';
-import { examLabel, specialtyKeys, trackLabel, userTrack } from '@/lib/tracks';
+import { examLabel, featuredIsDecember, featuredSourceFor, specialtyKeys, trackLabel, userTrack } from '@/lib/tracks';
 import { useLoad } from '@/lib/useLoad';
 import { useColors, radius } from '@/theme';
 import { Button, Card, Chip, Chevron, Dialog, Icon, Input, ProgressBar, Row, Screen, ScreenHeader, Spinner, T } from '@/ui';
@@ -16,7 +16,6 @@ import { WHOLE_BANK } from './HubScreen';
 
 const COUNT_PRESETS = [10, 25, 50];
 const MAX_QUESTIONS = 500;
-const FEATURED_SOURCE = 'MedicalDecemberRecall';
 
 type SourceInfo = { key: string; total: number; priority?: number; completedPct?: number };
 type ContentStatus = {
@@ -169,7 +168,7 @@ export default function LauncherScreen() {
     });
   };
 
-  const featured = sources.find((s) => s.key === FEATURED_SOURCE) || null;
+  const featured = sources.find((s) => s.key === featuredSourceFor(myTrack)) || null;
   const rest = sources.filter((s) => s !== featured);
 
   const summaryRows = [
@@ -250,7 +249,7 @@ export default function LauncherScreen() {
                   </View>
                 </Row>
                 <T size={12} color={colors.textMedium}>
-                  {t.featuredDesc}
+                  {featuredIsDecember(myTrack) ? t.featuredDesc : t.featuredDescNov}
                 </T>
                 <Row justify="space-between">
                   <T size={12} color={colors.textMedium}>

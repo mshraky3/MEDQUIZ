@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { getSourceLabel, getTypeLabel } from '@/lib/labels';
 import { readQuizMode } from '@/lib/quizMode';
 import { accuracyTone } from '@/lib/stats';
-import { bankLabel, examLabel, normalizeTrack, specialtiesOf, trackLabel, userTrack } from '@/lib/tracks';
+import { bankLabel, examLabel, featuredIsDecember, featuredSourceFor, normalizeTrack, specialtiesOf, trackLabel, userTrack } from '@/lib/tracks';
 import { useLayout } from '@/lib/layout';
 import { useColors, useTones, radius } from '@/theme';
 import { Button, Card, Chevron, Icon, Notice, Row, T } from '@/ui';
@@ -19,8 +19,7 @@ import { AchievementBadges } from './AchievementBadges';
 // Single unified bank: the backend resolves this sentinel to the whole of the
 // account's own track.
 export const WHOLE_BANK = 'MidgardGameBoy';
-// The collection promoted on the Questions panel while it is the freshest.
-const FEATURED_SOURCE = 'MedicalDecemberRecall';
+// The collection promoted on the Questions panel is per track: featuredSourceFor().
 // Ten discrete blocks always light at least one, so "barely started" looks
 // deliberate rather than like a broken sliver of a progress bar.
 const METER_BLOCKS = 10;
@@ -187,7 +186,7 @@ export default function HubScreen() {
   ];
 
   const sources = Array.isArray(content?.selectableSources) ? content!.selectableSources! : [];
-  const featured = sources.find((s) => s.key === FEATURED_SOURCE) || null;
+  const featured = sources.find((s) => s.key === featuredSourceFor(myTrack)) || null;
   const otherSources = sources.filter((s) => s !== featured);
   const pctOf = (s: SourceInfo) => Math.min(100, Math.max(0, s.completedPct || 0));
 
@@ -297,7 +296,7 @@ export default function HubScreen() {
                     </View>
                   </Row>
                   <T size={12} color={colors.textMedium}>
-                    {t.featuredDesc}
+                    {featuredIsDecember(myTrack) ? t.featuredDesc : t.featuredDescNov}
                   </T>
                   <Row justify="space-between">
                     <T size={12} color={colors.textMedium}>

@@ -28,7 +28,7 @@ export const TRACKS = {
         // Display name of the track's question bank, shown on the launcher.
         // Names all three 2026H2 collections, same convention as nursing's
         // bank label below — proper names, identical in both languages.
-        bank: { ar: 'تجميعات نوفمبر وأكتوبر وسبتمبر والتجميعات الشهرية وGameBoy وConfirmed وMidgard', en: 'November, October, September & Monthly Recalls, GameBoy, Confirmed & Midgard questions' },
+        bank: { ar: 'تجميعات ديسمبر ونوفمبر وأكتوبر وسبتمبر والتجميعات الشهرية وGameBoy وConfirmed وMidgard', en: 'December, November, October, September & Monthly Recalls, GameBoy, Confirmed & Midgard questions' },
         icon: 'stethoscope',
         specialties: [
             { key: 'medicine', label: { ar: 'الباطنة', en: 'Internal Medicine' }, icon: 'stethoscope' },
@@ -83,6 +83,18 @@ export const TRACKS = {
         ],
     },
 };
+
+// The newest collection each track promotes on the hub and the launcher. A key a
+// track's bank does not hold is simply never found, so medical's December set can
+// never show for nursing or dental. Mirror: mobile/src/lib/tracks.ts.
+export const FEATURED_SOURCE_BY_TRACK = {
+    [MEDICAL]: 'MedicalDecemberRecall',
+    [NURSING]: 'NursingRecall',
+    [DENTAL]: 'DentalRecall2025',
+};
+export const featuredSourceFor = (track) => FEATURED_SOURCE_BY_TRACK[normalizeTrack(track)];
+// Medical's featured set is December; nursing and dental feature their November sets.
+export const featuredIsDecember = (track) => normalizeTrack(track) === MEDICAL;
 
 export const TRACK_KEYS = Object.keys(TRACKS);
 
