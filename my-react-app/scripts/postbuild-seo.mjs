@@ -9,8 +9,9 @@
  * React replaces that content on hydrate, so runtime behaviour is unchanged —
  * this only improves what crawlers and no-JS clients see in the initial HTML.
  *
- * It also regenerates dist/sitemap.xml from the indexable routes with a fresh
- * `lastmod`, so the sitemap never goes stale.
+ * It also regenerates dist/sitemap.xml from the indexable routes. No `lastmod`
+ * is written: stamping every URL with the build date on every deploy is a
+ * signal Google learns to ignore, and we have no per-page change date to give.
  */
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -196,7 +197,6 @@ function buildSitemap(routes) {
       return [
         '  <url>',
         `    <loc>${seo.url}</loc>`,
-        `    <lastmod>${BUILD_DATE}</lastmod>`,
         `    <changefreq>${hint.changefreq}</changefreq>`,
         `    <priority>${hint.priority}</priority>`,
         '  </url>'
@@ -355,6 +355,6 @@ if (!fs.existsSync(templatePath)) {
   fs.writeFileSync(sitemapPath, buildSitemap(routes), 'utf8');
   fs.writeFileSync(path.join(distDir, 'llms.txt'), buildLlmsTxt(routes), 'utf8');
   console.log(
-    `[postbuild-seo] Prerendered ${count} route(s) across ${SUPPORTED_LANGS.length} languages — ${questionRoutes.length} question pages, ${pastPaperRoutes.length} collection pages — and regenerated sitemap.xml and llms.txt (lastmod ${BUILD_DATE}). Origin: ${SITE_ORIGIN}`
+    `[postbuild-seo] Prerendered ${count} route(s) across ${SUPPORTED_LANGS.length} languages — ${questionRoutes.length} question pages, ${pastPaperRoutes.length} collection pages — and regenerated sitemap.xml and llms.txt. Origin: ${SITE_ORIGIN}`
   );
 }
