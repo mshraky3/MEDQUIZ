@@ -420,6 +420,18 @@ const QUIZS = () => {
                 what this page is for, and duplicated navigation weight right
                 above the panel that actually matters. */}
 
+            {wrongCount > 0 && (
+                <button type="button" className="hubx-review" onClick={() => navigate('/wrong-questions')}>
+                    <span className="hubx-review-icon" aria-hidden="true"><Icon name="alert-triangle" size={19} /></span>
+                    <span className="hubx-review-text">
+                        <strong>{t.reviewTitle}</strong>
+                        <span>{t.reviewBody(fmt(wrongCount))}</span>
+                    </span>
+                    <span className="hubx-review-go" aria-hidden="true"><Icon name={arrow} size={18} /></span>
+                </button>
+            )}
+                </div>
+
             {/* The specialty list. Was four cards, each with a ring showing
                 ACCURACY — which every reader took for completion, so a student
                 who had answered 8 of 765 obstetrics questions correctly saw a
@@ -500,18 +512,7 @@ const QUIZS = () => {
                     <p className="hubx-empty">{t.noHistory}</p>
                 )}
             </section>
-                </div>
 
-            {wrongCount > 0 && (
-                <button type="button" className="hubx-review" onClick={() => navigate('/wrong-questions')}>
-                    <span className="hubx-review-icon" aria-hidden="true"><Icon name="alert-triangle" size={19} /></span>
-                    <span className="hubx-review-text">
-                        <strong>{t.reviewTitle}</strong>
-                        <span>{t.reviewBody(fmt(wrongCount))}</span>
-                    </span>
-                    <span className="hubx-review-go" aria-hidden="true"><Icon name={arrow} size={18} /></span>
-                </button>
-            )}
                 <nav className="hubx-links">
                     {sideSteps.map((x) => (
                         <button type="button" key={x.key} className={`hubx-link${x.key === nextStep ? ' is-next' : ''}`} onClick={x.onClick}>
