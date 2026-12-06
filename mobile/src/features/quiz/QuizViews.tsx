@@ -262,6 +262,8 @@ export function PaywallView({ backlog, onBack }: { backlog: boolean; onBack: () 
 type ResultProps = {
   correctAnswers: number;
   totalQuestions: number;
+  /** How many the quiz showed; more than totalQuestions after an early finish. */
+  shownTotal?: number;
   accuracy: string;
   duration: number;
   answers: AnswerRecord[];
@@ -277,6 +279,7 @@ type ResultProps = {
 export function ResultView({
   correctAnswers,
   totalQuestions,
+  shownTotal = totalQuestions,
   accuracy,
   duration,
   answers,
@@ -327,6 +330,11 @@ export function ResultView({
           {Math.round(pct)}%
         </T>
         <T color={colors.textMedium}>{t.score(correctAnswers, totalQuestions)}</T>
+        {shownTotal > totalQuestions ? (
+          <T size={14} color={colors.textLight} style={{ textAlign: 'center' }}>
+            {t.earlyNote(totalQuestions, shownTotal)}
+          </T>
+        ) : null}
         <Row gap={6}>
           <T size={14} color={colors.textLight}>
             {t.accuracy}

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  canFinishEarly,
+  submittedSet,
   DEFAULT_SOURCE,
   SNAPSHOT_MAX_AGE_MS,
   buildAnswers,
@@ -312,5 +314,23 @@ describe('parseQuizParams', () => {
     expect(parseQuizParams({ mode: 'study' }).mode).toBe('study');
     expect(parseQuizParams({ mode: 'whatever' }).mode).toBe('exam');
     expect(parseQuizParams({ mode: 'study', final: '1' })).toMatchObject({ mode: 'exam', isFinalQuiz: true });
+  });
+});
+
+describe('finish now', () => {
+  const qs = [1, 2, 3, 4].map((id) => ({ id, question_text: `q${id}`, correct_option: 'a', question_type: 't' }));
+
+  it('keeps only answered questions, each still paired with its own answer', () => {
+    const out = submittedSet(qs, { 1: 'a', 3: 'b' }, true);
+    expect(out.questions.map((q) => q.id)).toEqual([2, 4]);
+    expect(out.answers).toEqual({ 0: 'a', 1: 'b' });
+    expect(submittedSet(qs, { 1: 'a' }, false).questions).toBe(qs);
+  });
+
+  it('is offered only when it differs from the ordinary finish', () => {
+    expect(canFinishEarly(4, {}, 0, false)).toBe(false);
+    expect(canFinishEarly(4, { 0: 'a' }, 0, false)).toBe(true);
+    expect(canFinishEarly(4, { 0: 'a' }, 0, true)).toBe(false);
+    expect(canFinishEarly(2, { 0: 'a', 1: 'a' }, 1, false)).toBe(false);
   });
 });
