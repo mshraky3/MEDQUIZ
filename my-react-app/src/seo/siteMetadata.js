@@ -130,7 +130,7 @@ const organizationSchema = {
     image: DEFAULT_IMAGE,
     email: 'alshraky3@gmail.com',
     areaServed: 'Saudi Arabia',
-    sameAs: [SITE_ORIGIN],
+    sameAs: [SITE_ORIGIN, 'https://www.tiktok.com/@sqb987'],
     address: {
         '@type': 'PostalAddress',
         addressCountry: 'SA'
@@ -149,7 +149,7 @@ const webSiteSchema = {
 
 const routeMap = {
     '/': {
-        title: 'اس كيو بي | بنك أسئلة SMLE وSNLE وSDLE وبرومترك',
+        title: 'بنك أسئلة SMLE وSNLE وSDLE وبرومترك | اس كيو بي SQB',
         description: 'منصة SQB للتحضير لاختبار SMLE للطب البشري وSNLE للتمريض وSDLE لطب الأسنان والبرومترك: بنك أسئلة عربي، تحليلات أداء، واختبارات تدريبية.',
         keywords: 'SMLE, SNLE, SDLE, Saudi Dental Licensing Examination, Prometric, Saudi Medical Licensing Examination, Saudi Nursing Licensure Examination, بنك أسئلة SMLE, بنك اسئلة تمريض, اسئلة SNLE, اسئلة برومترك, اسئلة الهيئة السعودية للتخصصات الصحية, تحضير SMLE, تحضير اختبار التمريض, منصة طبية, بنك اسئلة طبية, Saudi Prometric questions, nursing MCQ, medical MCQ',
         alternates: ['ar-SA', 'ar', 'x-default'],
@@ -187,6 +187,23 @@ const routeMap = {
           <p>نشرنا عيّنة من بنك الأسئلة مفتوحة للجميع: أسئلة بنمط الاختبار في الطب البشري والتمريض، كل سؤال بخياراته الأربعة وشرح مكتوب يوضّح سبب صحة الإجابة. لا تحتاج حساباً ولا بطاقة دفع لقراءتها.</p>
           <p><a href="/questions">تصفّح الأسئلة التدريبية المجانية</a></p>
         </section>
+        <section>
+          <h2>أسئلة تدريبية مجانية حسب التخصص</h2>
+          <p>اختر تخصصك وتصفّح أسئلة بخياراتها وشرح الإجابة، بدون حساب:</p>
+          <ul>
+            <li><a href="/questions/medicine">أسئلة الباطنة</a></li>
+            <li><a href="/questions/surgery">أسئلة الجراحة</a></li>
+            <li><a href="/questions/pediatric">أسئلة الأطفال</a></li>
+            <li><a href="/questions/obstetrics-and-gynecology">أسئلة النساء والولادة</a></li>
+            <li><a href="/questions/nursing-fundamentals">أسئلة أساسيات التمريض</a></li>
+            <li><a href="/questions/medical-surgical-nursing">أسئلة التمريض الباطني والجراحي</a></li>
+            <li><a href="/questions/maternal-and-newborn-nursing">أسئلة تمريض الأمومة والمواليد</a></li>
+            <li><a href="/questions/pediatric-nursing">أسئلة تمريض الأطفال</a></li>
+            <li><a href="/questions/mental-health-nursing">أسئلة تمريض الصحة النفسية</a></li>
+            <li><a href="/questions/nursing-pharmacology">أسئلة الأدوية في التمريض</a></li>
+          </ul>
+          <p><a href="/exams">شكل اختبارات الهيئة وتوزيعها ودرجة النجاح</a> · <a href="/past-papers">تجميعات الأسئلة</a></p>
+        </section>
 ${guidesTeaserHtml(guidesCopy.ar.hub, {
         heading: 'أدلة التحضير لاختبارات SMLE وSNLE والبرومترك',
         intro: 'أدلة مكتوبة بالكامل ومتاحة للجميع بدون حساب: التوزيع الرسمي لاختبار التمريض SNLE، وكيف تستخدم بنك الأسئلة، وخطة مذاكرة من 12 أسبوعاً، ومراجعة الأخطاء، والفرق بين SMLE وبرومترك، والمواضيع عالية العائد.'
@@ -205,7 +222,7 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
     `
     },
     '/about': {
-        title: 'من نحن | SQB',
+        title: 'من نحن: بنك أسئلة SQB لاختبارات الهيئة السعودية | SQB',
         description: 'تعرف على منصة SQB ورسالتها في مساعدة الأطباء وطلاب الطب على التحضير لاختبار SMLE والبرومترك في السعودية عبر بنك أسئلة وتحليلات عملية.',
         keywords: 'من نحن SQB, منصة SQB, تحضير SMLE, بنك أسئلة برومترك',
         alternates: ['ar-SA', 'ar', 'x-default'],
@@ -235,7 +252,7 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
     `
     },
     '/faq': {
-        title: 'الأسئلة الشائعة | SQB',
+        title: 'الأسئلة الشائعة عن بنك أسئلة SQB واختبارات SMLE وSNLE | SQB',
         description: 'إجابات واضحة على أكثر الأسئلة شيوعاً حول منصة SQB، الاشتراك، بنك الأسئلة، التحضير لاختبار SMLE، والتواصل مع الدعم.',
         keywords: 'الأسئلة الشائعة SQB, FAQ SMLE, FAQ Prometric, أسئلة منصة طبية, تحضير SMLE',
         alternates: ['ar-SA', 'ar', 'x-default'],
@@ -472,7 +489,7 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
         prerenderHtml: guideArticleHtml(guidesCopy.ar.howToUseBank, { hub: guidesCopy.ar.hub, currentPath: '/guides/how-to-use-a-question-bank' })
     },
     '/guides/smle-study-plan': {
-        title: 'خطة SMLE من 12 أسبوع | SQB',
+        title: 'خطة مذاكرة SMLE من 12 أسبوعاً: جدول أسبوعي كامل | SQB',
         description: 'دليل عملي لبناء خطة مذاكرة 12 أسبوع لاختبار SMLE: تقسيم المراحل، إدارة الوقت، ومؤشرات الجاهزية قبل يوم الاختبار.',
         keywords: 'خطة SMLE, study plan SMLE, جدول مذاكرة SMLE, التحضير لاختبار الهيئة السعودية',
         alternates: ['ar-SA', 'ar', 'x-default'],
@@ -489,7 +506,7 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
         prerenderHtml: guideArticleHtml(guidesCopy.ar.studyPlan, { hub: guidesCopy.ar.hub, currentPath: '/guides/smle-study-plan' })
     },
     '/guides/wrong-questions-method': {
-        title: 'طريقة مراجعة الأسئلة الخاطئة | SQB',
+        title: 'طريقة مراجعة الأسئلة الخاطئة في SMLE وSNLE | SQB',
         description: 'طريقة عملية لتحويل أخطاء أسئلة SMLE إلى قواعد قرار ثابتة: تصنيف الخطأ، التكرار المتباعد، وبناء قائمة أخطاء عالية العائد.',
         keywords: 'مراجعة الأخطاء SMLE, wrong questions method, أخطاء اختبار SMLE, تحسين دقة الإجابة',
         alternates: ['ar-SA', 'ar', 'x-default'],
@@ -506,7 +523,7 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
         prerenderHtml: guideArticleHtml(guidesCopy.ar.wrongQuestions, { hub: guidesCopy.ar.hub, currentPath: '/guides/wrong-questions-method' })
     },
     '/guides/smle-vs-prometric-differences': {
-        title: 'الفرق بين SMLE وPrometric | SQB',
+        title: 'الفرق بين SMLE وبرومترك (Prometric) في المذاكرة | SQB',
         description: 'مقارنة عملية بين SMLE وPrometric من حيث نمط الأسئلة وإدارة الوقت واستراتيجية المذاكرة لتحسين الأداء قبل الاختبار.',
         keywords: 'الفرق بين SMLE وPrometric, SMLE vs Prometric, اختبار الهيئة السعودية, طريقة مذاكرة البرومترك',
         alternates: ['ar-SA', 'ar', 'x-default'],
@@ -523,7 +540,7 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
         prerenderHtml: guideArticleHtml(guidesCopy.ar.vsPrometric, { hub: guidesCopy.ar.hub, currentPath: '/guides/smle-vs-prometric-differences' })
     },
     '/guides/smle-high-yield-topics': {
-        title: 'أهم مواضيع SMLE عالية العائد | SQB',
+        title: 'أهم مواضيع SMLE عالية العائد وكيف توزّع وقتك | SQB',
         description: 'دليل لتحديد مواضيع SMLE الأكثر تأثيرا على الدرجة مع نموذج عملي لتوزيع وقت المذاكرة وفق الأولويات.',
         keywords: 'مواضيع SMLE عالية العائد, high yield SMLE topics, أولويات مذاكرة SMLE, توزيع وقت SMLE',
         alternates: ['ar-SA', 'ar', 'x-default'],
@@ -552,7 +569,7 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
     // moment before the collection data resolves, with the real per-page
     // metadata rendered by the page from src/seo/pastPapers.js.
     '/past-papers': {
-        title: 'تجميعات أسئلة SMLE وSNLE | SQB',
+        title: 'تجميعات أسئلة SMLE وSNLE وبنك أسئلة الهيئة | SQB',
         description: 'دليل تجميعات أسئلة اختبار الهيئة السعودية للتخصصات الصحية للطب والتمريض، مع أسئلة مفتوحة من كل تجميعة بدون حساب.',
         keywords: 'smle past papers, تجميعات سملي, تجميعات SMLE, تجميعات SNLE, اسئلة سملي سابقة',
         alternates: ['ar-SA', 'ar', 'x-default']
