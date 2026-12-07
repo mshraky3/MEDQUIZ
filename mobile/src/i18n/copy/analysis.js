@@ -224,12 +224,12 @@ const analysisCopy = {
             modalTitle: 'إعادة تعيين التحليل',
             lead: 'سيُحذف نهائياً، ولا يمكن استرجاعه:',
             items: [
-                'كل الاختبارات السابقة وسجلّ إجاباتك',
+                'كل الاختبارات والامتحانات التجريبية السابقة وسجلّ إجاباتك',
                 'الدقة والإحصائيات وتحليل التخصصات',
                 'تقدّمك في الأسئلة (ستعود الأسئلة التي حللتها للظهور)',
                 'سلسلة الأيام المتتالية',
             ],
-            keep: 'إنجازاتك المكتسبة ستبقى محفوظة.',
+            keep: 'اشتراكك وحسابك وإنجازاتك المكتسبة ستبقى كما هي.',
             // The word the user must type to confirm. Localised so an English
             // reader is not asked to type an Arabic word they cannot input.
             confirmWord: 'حذف',
@@ -586,12 +586,12 @@ const analysisCopy = {
             modalTitle: 'Reset your analytics',
             lead: 'This is permanently deleted and cannot be recovered:',
             items: [
-                'Every past quiz and your whole answer history',
+                'Every past quiz and mock exam, and your whole answer history',
                 'Your accuracy, statistics and specialty analysis',
                 'Your question progress (questions you have answered come back)',
                 'Your day streak',
             ],
-            keep: 'The achievements you have earned are kept.',
+            keep: 'Your subscription, account and earned achievements stay as they are.',
             confirmWord: 'DELETE',
             confirmLabelBefore: 'Type',
             confirmLabelAfter: 'to confirm',
