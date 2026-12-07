@@ -479,6 +479,8 @@ const examGuidesCopy = {
                 hub: {
                     kicker: 'SNLE',
                     title: 'اختبار SNLE للتمريض: الدليل الكامل للتوزيع ودرجة النجاح',
+                    // Search snippet only (the intro below is too long and is cut mid-sentence).
+                    metaDescription: 'اختبار الرخصة السعودية للتمريض SNLE: 200 سؤال في جزأين، درجة النجاح 500 من 800، أربعة أقسام بنسب معلنة، وشروط التقديم وعدد المحاولات.',
                     intro: 'اختبار الرخصة السعودية للتمريض (SNLE) يقيس جاهزيتك للممارسة أو للانتقال إلى الدراسات العليا. هذه الصفحة تجمع ما تحتاج معرفته قبل التقديم، وكل تفصيل منها مشروح في صفحته الخاصة.',
                     sections: [
                         {
@@ -1108,6 +1110,8 @@ const examGuidesCopy = {
                 hub: {
                     kicker: 'SNLE',
                     title: 'The SNLE: blueprint, pass mark, eligibility and attempts',
+                    // Search snippet only (the intro below is too short to tell a searcher what is on the page).
+                    metaDescription: 'The Saudi Nursing Licensure Examination (SNLE): 200 questions in two parts, pass mark 500 of 800, four weighted sections, eligibility and attempts.',
                     intro: 'The Saudi Nursing Licensure Examination assesses your readiness to practise and to move on to postgraduate study. This page gathers what you need before applying; each detail has a page of its own.',
                     sections: [
                         {

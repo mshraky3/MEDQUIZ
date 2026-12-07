@@ -232,7 +232,8 @@ export function examSeo(path, lang = 'ar') {
     const t = copyFor(lang);
     const { kind, exam, page } = resolved;
     const url = absoluteUrl(localizedPath(path, lang));
-    const description = describe(page.intro);
+    // A page may carry a hand-written snippet; the rest derive it from the intro.
+    const description = page.metaDescription || describe(page.intro);
 
     const kindKey = kind === 'root' ? 'root'
         : kind === 'shared' ? path.slice(EXAMS_ROOT.length + 1)

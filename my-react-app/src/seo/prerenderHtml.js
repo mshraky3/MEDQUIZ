@@ -181,6 +181,7 @@ const FOOTER_NAV_LINKS = [
     { href: '/about', ar: 'من نحن', en: 'About SQB' },
     { href: '/guides', ar: 'أدلة التحضير لاختباري SMLE وSNLE', en: 'SMLE & SNLE study guides' },
     { href: '/exams', ar: 'اختبارات الهيئة: الشكل والتوزيع ودرجة النجاح', en: 'The exams: format, blueprint and pass mark' },
+    { href: '/exams/snle', ar: 'اختبار SNLE للتمريض: التوزيع ودرجة النجاح والمحاولات', en: 'The SNLE (nursing): blueprint, pass mark and attempts' },
     { href: '/questions', ar: 'أسئلة تدريبية مجانية', en: 'Free practice questions' },
     { href: '/past-papers', ar: 'تجميعات أسئلة SMLE وSNLE', en: 'SMLE & SNLE question collections' },
     { href: '/telegram', ar: 'قنوات SQB على تلجرام', en: 'SQB Telegram channels' },
