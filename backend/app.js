@@ -43,6 +43,7 @@ import {
 import summaryContent from './content/summaryHtml/index.js';
 import { notifyBackendError, configureAlertThrottle } from './services/errorNotificationService.js';
 import { deleteAccountData, DELETION_OUTCOME } from './services/accountDeletionService.js';
+import { resetUserProgress } from './services/progressResetService.js';
 // Shared logging + the "no silent 500" interceptor. logger and
 // isTransientConnectionError used to be defined locally in this file; they now
 // live in one module so the route files can use the same ones.
@@ -3707,7 +3708,9 @@ app.get('/user-analysis/:userId', requireSession, requireOwnUser('userId'), asyn
 
 
 /**
- * Wipe one user's performance history so they can start over.
+ * Wipe one user's performance history so they can start over: quizzes, mock/final
+ * exams, answers, statistics, question progress and streak (the table list lives
+ * in services/progressResetService.js and has a test).
  *
  * DESTRUCTIVE AND IRREVERSIBLE — there is no undo and no backup taken.
  * Ownership is enforced by requireOwnUser — without it, any signed-in user
@@ -3725,32 +3728,14 @@ app.get('/user-analysis/:userId', requireSession, requireOwnUser('userId'), asyn
  * allowance. Same rule as POST /api/reset-progress.
  */
 app.post('/user-analysis/:userId/reset', requireSession, requireOwnUser('userId'), subscriberOnly, async (req, res) => {
-    const { userId } = req.params;
-
-    const TABLES = [
-        'user_question_attempts',
-        'user_quiz_sessions',
-        'user_topic_analysis',
-        'user_question_progress',
-        'user_streaks',
-        'user_analysis',
-    ];
+    // The id comes from the validated session (requireOwnUser already proved the
+    // URL id matches it), never from the URL text itself.
+    const userId = req.accountId;
 
     const client = await db.connect();
     try {
         await client.query('BEGIN');
-        const deleted = {};
-        for (const t of TABLES) {
-            try {
-                const r = await client.query(`DELETE FROM ${t} WHERE user_id = $1`, [userId]);
-                deleted[t] = r.rowCount;
-            } catch (e) {
-                // A table that does not exist on this deployment must not abort
-                // the whole reset — record it and carry on.
-                if (e.code === '42P01') { deleted[t] = null; continue; }
-                throw e;
-            }
-        }
+        const deleted = await resetUserProgress(client, userId);
         await client.query('COMMIT');
         logger.info('Analytics reset', { userId, deleted });
         res.json({ success: true, deleted });
