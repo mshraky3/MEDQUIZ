@@ -6,6 +6,37 @@
  * clinical content is English on the real exam, and rendering an Arabic
  * mock-up of it would promise something the product does not do.
  */
+/**
+ * Hand-written search copy for single specialty pages, keyed by URL slug.
+ *
+ * The generic specialty templates below fit every specialty, but one page
+ * (nursing fundamentals) is shown for Arabic queries that ask for "questions
+ * with answers" and "بالعربي", so it carries its own title, description, H1
+ * and intro. Search Console, 8 Nov to 5 Dec 2026: 97 impressions, 1 click at
+ * position 7.4 for the Arabic query. Both languages live here side by side so
+ * the pair cannot drift; every other specialty keeps the generic templates.
+ * Honest wording only: the page chrome is Arabic, the question text and the
+ * explanations are English, exactly as on the real exam.
+ */
+const SPECIALTY_OVERRIDES = {
+    'nursing-fundamentals': {
+        ar: {
+            title: 'أسئلة أساسيات التمريض مع الإجابات والشرح، مجانية | SQB',
+            description: (n) => `أسئلة أساسيات التمريض بنمط اختبار الهيئة السعودية: ${n} سؤالاً بالإجابة الصحيحة وشرح مكتوب لكل سؤال. الصفحة بالعربي والأسئلة بالإنجليزية. بدون حساب.`,
+            h1: 'أسئلة أساسيات التمريض مع الإجابات، مجانية وبدون حساب',
+            intro: (n) => `${n} سؤالاً في أساسيات التمريض بنمط الاختبار، لكل سؤال أربعة خيارات وإجابة صحيحة وشرح مكتوب يوضّح السبب. الصفحة بالعربي، ونص الأسئلة والشرح بالإنجليزية كما في اختبار الهيئة. مفتوحة للجميع بدون تسجيل.`,
+        },
+        en: {
+            title: 'Nursing Fundamentals questions with answers, free | SQB',
+            description: (n) => `${n} exam-style Nursing Fundamentals questions in the Saudi Commission format, each with the correct answer and a written explanation. Free, no account.`,
+            h1: 'Nursing Fundamentals questions with answers, free and no account',
+            intro: (n) => `${n} exam-style questions in Nursing Fundamentals, each with its four options, the correct answer and a written explanation of why it is right. Open to everyone, no sign-up.`,
+        },
+    },
+};
+
+const override = (slug, lang) => (slug && SPECIALTY_OVERRIDES[slug] ? SPECIALTY_OVERRIDES[slug][lang] : null);
+
 const publicQuestionsCopy = {
     ar: {
         breadcrumbHome: 'الرئيسية',
@@ -20,8 +51,8 @@ const publicQuestionsCopy = {
             hubDescription: (n) => `${n} سؤالاً بنمط اختبار الهيئة السعودية للتخصصات الصحية في الطب والتمريض، مع الإجابة الصحيحة وشرح مكتوب لكل سؤال. مفتوحة للجميع بدون حساب وبدون بطاقة دفع.`,
             hubKeywords: 'أسئلة SMLE مجانية, اسئلة SNLE, اسئلة برومترك مجانية, SMLE practice questions free, SNLE MCQ, بنك أسئلة مجاني, smle past papers',
             hubCollectionName: 'أسئلة تدريبية مجانية لاختبار SMLE وSNLE',
-            specialtyTitle: (labelAr, labelEn) => `أسئلة ${labelAr} مجانية — ${labelEn} MCQs | SQB`,
-            specialtyDescription: (n, labelAr) => `${n} سؤالاً تدريبياً في ${labelAr} بنمط اختبار الهيئة السعودية، مع الإجابة الصحيحة وشرح مكتوب لكل سؤال. مفتوحة بدون حساب.`,
+            specialtyTitle: (labelAr, labelEn, slug) => override(slug, 'ar')?.title || `أسئلة ${labelAr} مجانية — ${labelEn} MCQs | SQB`,
+            specialtyDescription: (n, labelAr, labelEn, slug) => override(slug, 'ar')?.description(n) || `${n} سؤالاً تدريبياً في ${labelAr} بنمط اختبار الهيئة السعودية، مع الإجابة الصحيحة وشرح مكتوب لكل سؤال. مفتوحة بدون حساب.`,
             specialtyKeywords: (labelAr, labelEn) => `أسئلة ${labelAr}, ${labelEn} MCQ, ${labelEn} questions, اسئلة SMLE, اسئلة SNLE, اسئلة برومترك`,
             specialtyCollectionName: (labelAr) => `أسئلة ${labelAr}`,
             questionTitle: (headline, labelEn) => `${headline} | ${labelEn} | SQB`,
@@ -41,8 +72,8 @@ const publicQuestionsCopy = {
         },
 
         specialty: {
-            title: (label) => `أسئلة ${label} — تدريب مجاني بدون حساب`,
-            intro: (n, label) => `${n} سؤالاً بنمط الاختبار في ${label}، كل سؤال بخياراته الأربعة وشرح مكتوب يوضّح سبب صحة الإجابة. مفتوحة للجميع بدون تسجيل.`,
+            title: (label, slug) => override(slug, 'ar')?.h1 || `أسئلة ${label} — تدريب مجاني بدون حساب`,
+            intro: (n, label, slug) => override(slug, 'ar')?.intro(n) || `${n} سؤالاً بنمط الاختبار في ${label}، كل سؤال بخياراته الأربعة وشرح مكتوب يوضّح سبب صحة الإجابة. مفتوحة للجميع بدون تسجيل.`,
             listTitle: 'الأسئلة',
             siblingsTitle: 'تخصصات أخرى',
         },
@@ -101,8 +132,8 @@ const publicQuestionsCopy = {
             hubDescription: (n) => `${n} exam-style questions for the Saudi Commission for Health Specialties exams in medicine and nursing, each with the correct answer and a written explanation. Open to everyone, no account and no payment card.`,
             hubKeywords: 'free SMLE questions, SNLE MCQ, free Prometric questions, SMLE practice questions free, Saudi medical licensing exam questions, smle past papers',
             hubCollectionName: 'Free SMLE and SNLE practice questions',
-            specialtyTitle: (labelAr, labelEn) => `Free ${labelEn} practice questions — SMLE & SNLE MCQs | SQB`,
-            specialtyDescription: (n, labelAr, labelEn) => `${n} exam-style ${labelEn} questions in the Saudi Commission format, each with the correct answer and a written explanation. Open without an account.`,
+            specialtyTitle: (labelAr, labelEn, slug) => override(slug, 'en')?.title || `Free ${labelEn} practice questions — SMLE & SNLE MCQs | SQB`,
+            specialtyDescription: (n, labelAr, labelEn, slug) => override(slug, 'en')?.description(n) || `${n} exam-style ${labelEn} questions in the Saudi Commission format, each with the correct answer and a written explanation. Open without an account.`,
             specialtyKeywords: (labelAr, labelEn) => `${labelEn} MCQ, ${labelEn} practice questions, ${labelEn} SMLE questions, SNLE questions, Prometric questions`,
             specialtyCollectionName: (labelAr, labelEn) => `${labelEn} practice questions`,
             questionTitle: (headline, labelEn) => `${headline} | ${labelEn} | SQB`,
@@ -122,8 +153,8 @@ const publicQuestionsCopy = {
         },
 
         specialty: {
-            title: (label) => `${label} practice questions — free, no account`,
-            intro: (n, label) => `${n} exam-style questions in ${label}, each with its four options and a written explanation of why the answer is right. Open to everyone, no sign-up.`,
+            title: (label, slug) => override(slug, 'en')?.h1 || `${label} practice questions — free, no account`,
+            intro: (n, label, slug) => override(slug, 'en')?.intro(n) || `${n} exam-style questions in ${label}, each with its four options and a written explanation of why the answer is right. Open to everyone, no sign-up.`,
             listTitle: 'Questions',
             siblingsTitle: 'Other specialties',
         },
