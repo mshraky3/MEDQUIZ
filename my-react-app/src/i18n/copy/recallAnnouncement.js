@@ -9,7 +9,7 @@
  * Honest wording only: these sets are compiled from candidates’ memory, have no
  * written explanations, are never described as verified or reviewed (the nursing
  * answers in particular are not), and may lack a picture on some questions.
- * The December set (191 questions, medical only; nursing and dental have no
+ * The December set (235 questions on 8 Dec, days 1 to 5, medical only; nursing and dental have no
  * December set) states its approximate size once, as the owner asked on 6 Dec 2026;
  * the November SNLE/SDLE sets stay linked as the newest for those two tracks.
  */
@@ -18,29 +18,29 @@ const recallAnnouncementCopy = {
         sectionLabel: 'إعلان: تجميعة ديسمبر 2026',
         tag: 'جديد',
         from: 'طب بشري · SMLE',
-        title: 'تجميعة ديسمبر 2026 وصلت',
-        body: 'نحو 191 سؤالاً لاختبار SMLE مجمّعة من ذاكرة المتقدمين بعد اختبارات 1 إلى 3 ديسمبر 2026. بعض الأسئلة قد تفتقد الصورة.',
+        title: 'تجميعة ديسمبر 2026: أسئلة الأيام 1 إلى 5 وصلت',
+        body: 'نحو 235 سؤالاً لاختبار SMLE مجمّعة من ذاكرة المتقدمين بعد اختبارات 1 إلى 5 ديسمبر 2026 (أي الأيام الخمسة الأولى من الشهر). بعض الأسئلة قد تفتقد الصورة.',
         cta: 'ابدأ بتجميعة ديسمبر',
         more: 'التمريض وطب الأسنان: تجميعات نوفمبر ما زالت الأحدث',
         moreSnle: 'تجميعات SNLE',
         moreSdle: 'تجميعات SDLE',
         monthShort: 'ديسمبر',
-        range: '2026',
-        previewLabel: 'تجميعة ديسمبر 2026',
+        range: '1–5',
+        previewLabel: 'تجميعة ديسمبر 2026، من 1 إلى 5 ديسمبر',
     },
     en: {
         sectionLabel: 'Announcement: December 2026 recall set',
         tag: 'New',
         from: 'Medicine · SMLE',
-        title: 'The December 2026 recall set is here',
-        body: 'About 191 SMLE questions compiled from candidates’ memory after the 1 to 3 December 2026 sittings. A few questions may be missing their picture.',
+        title: 'December 2026 recall set: days 1 to 5 are here',
+        body: 'About 235 SMLE questions compiled from candidates’ memory after the 1 to 5 December 2026 sittings (the first five days of the month). A few questions may be missing their picture.',
         cta: 'Start the December set',
         more: 'Nursing and dentistry: the November sets are still the newest',
         moreSnle: 'SNLE sets',
         moreSdle: 'SDLE sets',
         monthShort: 'Dec',
-        range: '2026',
-        previewLabel: 'December 2026 recall set',
+        range: '1–5',
+        previewLabel: 'December 2026 recall set, 1 to 5 December',
     },
 };
 
