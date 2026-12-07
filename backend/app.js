@@ -49,7 +49,7 @@ import { recomputeSessionSummary } from './services/sessionSummary.js';
 import { saveFinalQuiz } from './services/finalQuizSave.js';
 import { validationMode, judgeAttempts, judgeAnswer, loadQuestionsById, summarizeJudgements } from './services/attemptValidation.js';
 import { deleteAccountData, DELETION_OUTCOME } from './services/accountDeletionService.js';
-import { resetUserProgress } from './services/progressResetService.js';
+import { resetUserProgress, recordProgressReset, ensureProgressResetLogTable } from './services/progressResetService.js';
 // Shared logging + the "no silent 500" interceptor. logger and
 // isTransientConnectionError used to be defined locally in this file; they now
 // live in one module so the route files can use the same ones.
@@ -1756,6 +1756,17 @@ const ensureQuestionImagesSchema = async () => {
 };
 // Kicked off from bootstrapAll() below.
 
+// progress_reset_log: one audit row per committed "reset my progress" (see services/progressResetService.js).
+// The table is created behind an advisory lock so concurrent cold starts cannot collide on the catalog.
+const ensureProgressResetLogSchema = async () => {
+    try {
+        await ensureProgressResetLogTable(db);
+        logger.info('progress_reset_log ensured');
+    } catch (err) {
+        reportBootstrapFailure('ensureProgressResetLogSchema', err);
+    }
+};
+
 const ensureSummariesTables = async () => {
     try {
         await db.query(`
@@ -2090,7 +2101,9 @@ const ensureOAuthColumns = async () => {
 //     (the 16 Nov 2026 batch; the code imports no data, see docs/CONTENT_INTAKE.md).
 // 18: check_valid_quiz_source rebuilt again to accept MedicalDecemberRecall (NOT VALID, so existing rows are never
 //     rejected; the collection stays empty and hidden until rows carry the key).
-const SCHEMA_BOOTSTRAP_VERSION = 18;
+// 19: progress_reset_log + idx_progress_reset_log_user_reset_at (additive, ensureProgressResetLogSchema; audit rows
+//     for "reset my progress", written inside the reset transaction). Reset works with or without the table.
+const SCHEMA_BOOTSTRAP_VERSION = 19;
 const _versionGuard = newGuardState();
 async function bootstrapAll() {
     // A failed or slow version check must NEVER start the full DDL list (7 Nov 2026: 25 instances x ~100 statements
@@ -2119,6 +2132,7 @@ async function bootstrapAll() {
     await ensureSuggestionsTable();
     await ensureSummariesTables();
     await ensureQuestionImagesSchema();
+    await ensureProgressResetLogSchema();
     await ensureTelegramSchema();
     await ensureOAuthColumns();
     try {
@@ -3760,6 +3774,8 @@ app.post('/user-analysis/:userId/reset', requireSession, requireOwnUser('userId'
     try {
         await client.query('BEGIN');
         const deleted = await resetUserProgress(client, userId);
+        // Audit row in the same transaction (own savepoint: a failure here never blocks the reset).
+        await recordProgressReset(client, { userId, source: 'POST /user-analysis/:userId/reset', deleted, log: logger });
         await client.query('COMMIT');
         logger.info('Analytics reset', { userId, deleted });
         res.json({ success: true, deleted });
@@ -5654,16 +5670,30 @@ app.post('/api/reset-progress', requireSession, subscriberOnly, async (req, res)
         values.push(typeList);
     }
 
+    // One transaction so the audit row (progress_reset_log) exists if and only if the delete committed.
+    let client;
     try {
-        const del = await db.query(
+        client = await db.connect();
+        await client.query('BEGIN');
+        const del = await client.query(
             `DELETE FROM user_question_progress WHERE ${conditions.join(' AND ')}`,
             values
         );
+        await recordProgressReset(client, {
+            userId,
+            source: 'POST /api/reset-progress',
+            deleted: { user_question_progress: del.rowCount },
+            log: logger,
+        });
+        await client.query('COMMIT');
 
         res.json({ success: true, cleared: del.rowCount, message: 'Progress reset successfully' });
     } catch (err) {
+        if (client) await client.query('ROLLBACK').catch(() => {});
         console.error('Error resetting progress:', err);
         res.status(500).json({ message: 'Failed to reset progress' });
+    } finally {
+        if (client) client.release();
     }
 });
 
@@ -6126,7 +6156,17 @@ app.delete('/users/:userId', adminAuth, async (req, res) => {
                 [userId]
             );
 
-            // 6. Finally, delete the user account from accounts table
+            // 6. Reset-audit rows (no foreign key; own savepoint so a missing table cannot abort the delete)
+            await client.query('SAVEPOINT sp_reset_log_del');
+            try {
+                await client.query('DELETE FROM progress_reset_log WHERE user_id = $1', [userId]);
+                await client.query('RELEASE SAVEPOINT sp_reset_log_del');
+            } catch (_e) {
+                await client.query('ROLLBACK TO SAVEPOINT sp_reset_log_del');
+                await client.query('RELEASE SAVEPOINT sp_reset_log_del');
+            }
+
+            // 7. Finally, delete the user account from accounts table
             const result = await client.query(
                 'DELETE FROM accounts WHERE id = $1 RETURNING username',
                 [userId]

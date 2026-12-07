@@ -51,6 +51,7 @@ const PERSONAL_TABLES = [
     ['success_stories', 'user_id'],
     ['question_reports', 'user_id'],
     ['android_testers', 'account_id'], // Play e-mail of the tester offer (table may not exist yet: skipped)
+    ['progress_reset_log', 'user_id'], // audit rows of "reset my progress" (no FK; table may not exist yet: skipped)
 ];
 
 /**
