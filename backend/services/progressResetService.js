@@ -61,3 +61,88 @@ export async function resetUserProgress(client, accountId) {
     }
     return deleted;
 }
+
+// ---------------------------------------------------------------------------
+// Audit trail: who reset and when ("keep records of resets", owner, 7 Dec 2026).
+//
+// One row per committed reset in progress_reset_log, written by the SAME
+// transaction as the reset, so a row exists if and only if the reset committed.
+// The insert runs in its own SAVEPOINT: if it fails for any reason (table not
+// created yet, a type error, anything) it is rolled back to the savepoint, a
+// warning is logged and the reset carries on. The audit can never break a reset.
+//
+// No foreign key to accounts on purpose: it would take a lock on accounts at
+// boot, and the account-deletion service removes these rows itself.
+// ---------------------------------------------------------------------------
+
+export const RESET_LOG_TABLE = 'progress_reset_log';
+
+export const RESET_LOG_DDL = Object.freeze([
+    `CREATE TABLE IF NOT EXISTS progress_reset_log (
+        id       BIGSERIAL PRIMARY KEY,
+        user_id  INTEGER NOT NULL,
+        reset_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        deleted  JSONB NOT NULL DEFAULT '{}'::jsonb,
+        source   TEXT NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_progress_reset_log_user_reset_at ON progress_reset_log (user_id, reset_at)`,
+]);
+
+// First (and only) key of pg_advisory_xact_lock for this DDL. Arbitrary constant.
+export const RESET_LOG_DDL_LOCK_KEY = 7_731_0042;
+
+/**
+ * Creates the table and index (idempotent). Called from bootstrapAll() after a
+ * SCHEMA_BOOTSTRAP_VERSION bump. Several cold instances can reach this at the
+ * same moment, and concurrent CREATE ... IF NOT EXISTS can collide on the system
+ * catalogs ("tuple concurrently updated", 6 Dec 2026), so the statements run in
+ * one transaction behind a transaction-scoped advisory lock: the instances take
+ * turns and the later ones find everything already there.
+ *
+ * @param {{connect: Function}} pool  a pg Pool (needs one dedicated connection)
+ */
+export async function ensureProgressResetLogTable(pool) {
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        await client.query('SELECT pg_advisory_xact_lock($1)', [RESET_LOG_DDL_LOCK_KEY]);
+        for (const sql of RESET_LOG_DDL) await client.query(sql);
+        await client.query('COMMIT');
+    } catch (err) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw err;
+    } finally {
+        client.release();
+    }
+}
+
+/**
+ * Writes one audit row inside the caller's open transaction. Never throws for a
+ * failed insert (returns false); call it after the reset statements and before
+ * COMMIT.
+ *
+ * @param {{query: Function}} client  a client inside an open transaction
+ * @param {{userId: number|string, source: string, deleted: object, log?: {warn: Function}}} entry
+ * @returns {Promise<boolean>} true if the row was written
+ */
+export async function recordProgressReset(client, { userId, source, deleted, log = console }) {
+    const sp = 'sp_reset_log';
+    try {
+        await client.query(`SAVEPOINT ${sp}`);
+        await client.query(
+            `INSERT INTO progress_reset_log (user_id, source, deleted) VALUES ($1, $2, $3::jsonb)`,
+            [userId, String(source), JSON.stringify(deleted ?? {})]
+        );
+        await client.query(`RELEASE SAVEPOINT ${sp}`);
+        return true;
+    } catch (err) {
+        try {
+            await client.query(`ROLLBACK TO SAVEPOINT ${sp}`);
+            await client.query(`RELEASE SAVEPOINT ${sp}`);
+        } catch { /* connection is gone: the caller's COMMIT will fail and roll the reset back */ }
+        try {
+            log.warn('Progress reset log not written (the reset itself carries on)', { userId, source, error: err?.message });
+        } catch { /* logging must not throw either */ }
+        return false;
+    }
+}
