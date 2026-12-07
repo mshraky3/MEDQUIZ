@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-06",
+  "generatedAt": "2026-12-07",
   "perSpecialty": 24,
   "minExplanation": 500,
   "count": 240,
-  "bankTotal": 16851,
+  "bankTotal": 16854,
   "collections": [
     {
       "source": "DentalExplained",
@@ -74,7 +74,7 @@
     {
       "source": "MedicalDecemberRecall",
       "track": "medical",
-      "total": 191,
+      "total": 235,
       "published": 0
     },
     {
