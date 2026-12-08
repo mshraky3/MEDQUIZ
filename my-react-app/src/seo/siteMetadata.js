@@ -205,8 +205,8 @@ const routeMap = {
           <p><a href="/exams">شكل اختبارات الهيئة وتوزيعها ودرجة النجاح</a> · <a href="/past-papers">تجميعات الأسئلة</a></p>
         </section>
 ${guidesTeaserHtml(guidesCopy.ar.hub, {
-        heading: 'أدلة التحضير لاختبارات SMLE وSNLE والبرومترك',
-        intro: 'أدلة مكتوبة بالكامل ومتاحة للجميع بدون حساب: التوزيع الرسمي لاختبار التمريض SNLE، وكيف تستخدم بنك الأسئلة، وخطة مذاكرة من 12 أسبوعاً، ومراجعة الأخطاء، والفرق بين SMLE وبرومترك، والمواضيع عالية العائد.'
+        heading: 'أدلة التحضير لاختبارات SMLE وSNLE وSDLE',
+        intro: 'تسعة أدلة مكتوبة بالكامل ومتاحة للجميع بدون حساب: التوزيع الرسمي لاختبار التمريض SNLE، وكيف تستخدم بنك الأسئلة، وخطط مذاكرة SMLE وSNLE وSDLE، ومراجعة الأخطاء، والفرق بين SMLE وبرومترك، والمواضيع عالية العائد في SMLE وSNLE.'
     })}
         <nav aria-label="روابط مهمة">
           <a href="/about">من نحن</a>
@@ -458,12 +458,12 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
     `
     },
     '/guides': {
-        title: 'أدلة التحضير لاختباري SMLE وSNLE | SQB',
-        description: 'مكتبة أدلة عملية للتحضير لاختبارات الهيئة: التوزيع الرسمي لاختبار التمريض SNLE، وخطط مذاكرة SMLE، ومراجعة الأخطاء، وإدارة الوقت، ونصائح أداء عالية العائد.',
-        keywords: 'SMLE study guides, دليل SMLE, دليل SNLE, خطة مذاكرة SMLE, مراجعة أخطاء SMLE, برومترك طب, نصائح اختبار الهيئة',
+        title: 'أدلة التحضير لاختبارات SMLE وSNLE وSDLE | SQB',
+        description: 'مكتبة أدلة عملية للتحضير لاختبارات الهيئة: التوزيع الرسمي لاختبار التمريض SNLE، وخطط مذاكرة SMLE وSNLE وSDLE، ومراجعة الأخطاء، وإدارة الوقت، ونصائح أداء عالية العائد.',
+        keywords: 'SMLE study guides, دليل SMLE, دليل SNLE, دليل SDLE, خطة مذاكرة SNLE, خطة مذاكرة SDLE, خطة مذاكرة SMLE, مراجعة أخطاء SMLE, برومترك طب, نصائح اختبار الهيئة',
         alternates: ['ar-SA', 'ar', 'x-default'],
         structuredData: [
-            routePageData('/guides', 'أدلة التحضير لاختباري SMLE وSNLE | SQB', 'أدلة ومقالات تعليمية للتحضير لاختبارات SMLE وSNLE والبرومترك.'),
+            routePageData('/guides', 'أدلة التحضير لاختبارات SMLE وSNLE وSDLE | SQB', 'أدلة ومقالات تعليمية للتحضير لاختبارات SMLE وSNLE والبرومترك.'),
             breadcrumbs([
                 { name: 'الرئيسية', path: '/' },
                 { name: 'الأدلة', path: '/guides' }
@@ -523,18 +523,18 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
         prerenderHtml: guideArticleHtml(guidesCopy.ar.wrongQuestions, { hub: guidesCopy.ar.hub, currentPath: '/guides/wrong-questions-method' })
     },
     '/guides/smle-vs-prometric-differences': {
-        title: 'الفرق بين SMLE وبرومترك (Prometric) في المذاكرة | SQB',
-        description: 'مقارنة عملية بين SMLE وPrometric من حيث نمط الأسئلة وإدارة الوقت واستراتيجية المذاكرة لتحسين الأداء قبل الاختبار.',
-        keywords: 'الفرق بين SMLE وPrometric, SMLE vs Prometric, اختبار الهيئة السعودية, طريقة مذاكرة البرومترك',
+        title: 'الفرق بين SMLE وبرومترك: الاختبار ومركز الاختبار | SQB',
+        description: 'برومترك هو شبكة مراكز الاختبار لا اختبار مستقل. الفرق الحقيقي بين SMLE وSNLE وSDLE وما يهمّك يوم الاختبار وكيف تعدّل مذاكرتك.',
+        keywords: 'الفرق بين SMLE وبرومترك, SMLE وبرومترك, SMLE vs Prometric, مراكز برومترك, اختبار الهيئة السعودية',
         alternates: ['ar-SA', 'ar', 'x-default'],
         structuredData: [
-            routePageData('/guides/smle-vs-prometric-differences', 'الفرق بين SMLE وPrometric | SQB', 'دليل يشرح الفروقات العملية بين اختبار SMLE وبرومترك.'),
-            articleSchema('/guides/smle-vs-prometric-differences', 'الفرق بين SMLE وPrometric | SQB', 'دليل يشرح الفروقات العملية بين اختبار SMLE وبرومترك.', 'الفرق بين SMLE وPrometric, SMLE vs Prometric, اختبار الهيئة السعودية'),
-            courseSchema('/guides/smle-vs-prometric-differences', 'الفرق بين SMLE وPrometric', 'دليل يشرح الفروقات العملية بين اختبار SMLE وبرومترك.', 'الفرق بين SMLE وPrometric, SMLE vs Prometric, اختبار الهيئة السعودية'),
+            routePageData('/guides/smle-vs-prometric-differences', 'الفرق بين SMLE وبرومترك: الاختبار ومركز الاختبار | SQB', 'برومترك هو شبكة مراكز الاختبار لا اختبار مستقل. الفرق الحقيقي بين SMLE وSNLE وSDLE وما يهمّك يوم الاختبار وكيف تعدّل مذاكرتك.'),
+            articleSchema('/guides/smle-vs-prometric-differences', 'الفرق بين SMLE وبرومترك: الاختبار ومركز الاختبار | SQB', 'برومترك هو شبكة مراكز الاختبار لا اختبار مستقل. الفرق الحقيقي بين SMLE وSNLE وSDLE وما يهمّك يوم الاختبار وكيف تعدّل مذاكرتك.', 'الفرق بين SMLE وبرومترك, SMLE وبرومترك, SMLE vs Prometric, مراكز برومترك, اختبار الهيئة السعودية'),
+            courseSchema('/guides/smle-vs-prometric-differences', 'الفرق بين SMLE وبرومترك', 'برومترك هو شبكة مراكز الاختبار لا اختبار مستقل. الفرق الحقيقي بين SMLE وSNLE وSDLE وما يهمّك يوم الاختبار وكيف تعدّل مذاكرتك.', 'الفرق بين SMLE وبرومترك, SMLE وبرومترك, SMLE vs Prometric, مراكز برومترك, اختبار الهيئة السعودية'),
             breadcrumbs([
                 { name: 'الرئيسية', path: '/' },
                 { name: 'الأدلة', path: '/guides' },
-                { name: 'الفرق بين SMLE وPrometric', path: '/guides/smle-vs-prometric-differences' }
+                { name: 'الفرق بين SMLE وبرومترك', path: '/guides/smle-vs-prometric-differences' }
             ])
         ],
         prerenderHtml: guideArticleHtml(guidesCopy.ar.vsPrometric, { hub: guidesCopy.ar.hub, currentPath: '/guides/smle-vs-prometric-differences' })
@@ -555,6 +555,57 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
             ])
         ],
         prerenderHtml: guideArticleHtml(guidesCopy.ar.highYield, { hub: guidesCopy.ar.hub, currentPath: '/guides/smle-high-yield-topics' })
+    },
+    '/guides/snle-study-plan': {
+        title: 'خطة مذاكرة SNLE للتمريض: 8 أسابيع | SQB',
+        description: 'خطة مذاكرة لاختبار الرخصة السعودية للتمريض SNLE على أقسامه الأربعة بنسبها الرسمية، مع جلسات الأسئلة ومراجعة الأخطاء والمحاكاة.',
+        keywords: 'خطة مذاكرة SNLE, جدول مذاكرة اختبار التمريض, SNLE study plan, اختبار الرخصة السعودية للتمريض',
+        alternates: ['ar-SA', 'ar', 'x-default'],
+        structuredData: [
+            routePageData('/guides/snle-study-plan', 'خطة مذاكرة SNLE للتمريض: 8 أسابيع | SQB', 'خطة مذاكرة لاختبار الرخصة السعودية للتمريض SNLE على أقسامه الأربعة بنسبها الرسمية، مع جلسات الأسئلة ومراجعة الأخطاء والمحاكاة.'),
+            articleSchema('/guides/snle-study-plan', 'خطة مذاكرة SNLE للتمريض: 8 أسابيع | SQB', 'خطة مذاكرة لاختبار الرخصة السعودية للتمريض SNLE على أقسامه الأربعة بنسبها الرسمية، مع جلسات الأسئلة ومراجعة الأخطاء والمحاكاة.', 'خطة مذاكرة SNLE, جدول مذاكرة اختبار التمريض, SNLE study plan, اختبار الرخصة السعودية للتمريض'),
+            courseSchema('/guides/snle-study-plan', 'خطة مذاكرة SNLE', 'خطة مذاكرة لاختبار الرخصة السعودية للتمريض SNLE على أقسامه الأربعة بنسبها الرسمية، مع جلسات الأسئلة ومراجعة الأخطاء والمحاكاة.', 'خطة مذاكرة SNLE, جدول مذاكرة اختبار التمريض, SNLE study plan, اختبار الرخصة السعودية للتمريض'),
+            breadcrumbs([
+                { name: 'الرئيسية', path: '/' },
+                { name: 'الأدلة', path: '/guides' },
+                { name: 'خطة مذاكرة SNLE', path: '/guides/snle-study-plan' }
+            ])
+        ],
+        prerenderHtml: guideArticleHtml(guidesCopy.ar.snleStudyPlan, { hub: guidesCopy.ar.hub, currentPath: '/guides/snle-study-plan' })
+    },
+    '/guides/snle-high-yield-topics': {
+        title: 'أهم مواضيع SNLE بحسب التوزيع الرسمي | SQB',
+        description: 'أولويات مذاكرة SNLE على الأقسام الأربعة ونسبها في دليل الهيئة، مع روابط لأسئلة التمريض المفتوحة لكل قسم.',
+        keywords: 'مواضيع SNLE, أهم مواضيع اختبار التمريض, توزيع SNLE, SNLE high yield topics, SNLE blueprint',
+        alternates: ['ar-SA', 'ar', 'x-default'],
+        structuredData: [
+            routePageData('/guides/snle-high-yield-topics', 'أهم مواضيع SNLE بحسب التوزيع الرسمي | SQB', 'أولويات مذاكرة SNLE على الأقسام الأربعة ونسبها في دليل الهيئة، مع روابط لأسئلة التمريض المفتوحة لكل قسم.'),
+            articleSchema('/guides/snle-high-yield-topics', 'أهم مواضيع SNLE بحسب التوزيع الرسمي | SQB', 'أولويات مذاكرة SNLE على الأقسام الأربعة ونسبها في دليل الهيئة، مع روابط لأسئلة التمريض المفتوحة لكل قسم.', 'مواضيع SNLE, أهم مواضيع اختبار التمريض, توزيع SNLE, SNLE high yield topics, SNLE blueprint'),
+            courseSchema('/guides/snle-high-yield-topics', 'مواضيع SNLE بحسب التوزيع الرسمي', 'أولويات مذاكرة SNLE على الأقسام الأربعة ونسبها في دليل الهيئة، مع روابط لأسئلة التمريض المفتوحة لكل قسم.', 'مواضيع SNLE, أهم مواضيع اختبار التمريض, توزيع SNLE, SNLE high yield topics, SNLE blueprint'),
+            breadcrumbs([
+                { name: 'الرئيسية', path: '/' },
+                { name: 'الأدلة', path: '/guides' },
+                { name: 'مواضيع SNLE بحسب التوزيع الرسمي', path: '/guides/snle-high-yield-topics' }
+            ])
+        ],
+        prerenderHtml: guideArticleHtml(guidesCopy.ar.snleHighYield, { hub: guidesCopy.ar.hub, currentPath: '/guides/snle-high-yield-topics' })
+    },
+    '/guides/sdle-study-plan': {
+        title: 'خطة مذاكرة SDLE لطب الأسنان: 10 أسابيع | SQB',
+        description: 'خطة مذاكرة لاختبار SDLE لطب الأسنان على أقسامه الخمسة بحسب دليل الهيئة: الأرقام الرسمية، ونسب الأقسام، وأسابيع المحاكاة.',
+        keywords: 'خطة مذاكرة SDLE, اختبار الرخصة السعودية لطب الأسنان, SDLE study plan, اختبار الهيئة طب الأسنان',
+        alternates: ['ar-SA', 'ar', 'x-default'],
+        structuredData: [
+            routePageData('/guides/sdle-study-plan', 'خطة مذاكرة SDLE لطب الأسنان: 10 أسابيع | SQB', 'خطة مذاكرة لاختبار SDLE لطب الأسنان على أقسامه الخمسة بحسب دليل الهيئة: الأرقام الرسمية، ونسب الأقسام، وأسابيع المحاكاة.'),
+            articleSchema('/guides/sdle-study-plan', 'خطة مذاكرة SDLE لطب الأسنان: 10 أسابيع | SQB', 'خطة مذاكرة لاختبار SDLE لطب الأسنان على أقسامه الخمسة بحسب دليل الهيئة: الأرقام الرسمية، ونسب الأقسام، وأسابيع المحاكاة.', 'خطة مذاكرة SDLE, اختبار الرخصة السعودية لطب الأسنان, SDLE study plan, اختبار الهيئة طب الأسنان'),
+            courseSchema('/guides/sdle-study-plan', 'خطة مذاكرة SDLE', 'خطة مذاكرة لاختبار SDLE لطب الأسنان على أقسامه الخمسة بحسب دليل الهيئة: الأرقام الرسمية، ونسب الأقسام، وأسابيع المحاكاة.', 'خطة مذاكرة SDLE, اختبار الرخصة السعودية لطب الأسنان, SDLE study plan, اختبار الهيئة طب الأسنان'),
+            breadcrumbs([
+                { name: 'الرئيسية', path: '/' },
+                { name: 'الأدلة', path: '/guides' },
+                { name: 'خطة مذاكرة SDLE', path: '/guides/sdle-study-plan' }
+            ])
+        ],
+        prerenderHtml: guideArticleHtml(guidesCopy.ar.sdleStudyPlan, { hub: guidesCopy.ar.hub, currentPath: '/guides/sdle-study-plan' })
     },
     // Runtime placeholder for /questions and everything under it.
     //
@@ -759,13 +810,16 @@ const enOverlay = {
     '/terms': { title: 'Terms of Service | SQB', description: 'The terms that govern your use of the SQB platform.' },
     '/refund-policy': { title: 'Refund Policy | SQB', description: 'When and how you can request a refund for an SQB subscription.' },
     '/groups': { title: 'Group plans | SQB', description: 'Share one SQB subscription with your study group: 3 accounts for SAR 250 or 5 for SAR 299 over four months, one payment, invite links you hand out yourself.' },
-    '/guides': { title: 'SMLE & SNLE study guides | SQB', description: 'Practical guides for the Saudi Commission exams: SMLE study plans, high-yield topics, and how to review your wrong questions.' },
+    '/guides': { title: 'SMLE, SNLE & SDLE study guides | SQB', description: 'Practical guides for the Saudi Commission exams: SMLE, SNLE and SDLE study plans, high-yield topics, and how to review your wrong questions.' },
     '/exams': { title: 'The Saudi licensing exams: SMLE and SNLE | SQB', description: 'Format, blueprint, passing score, eligibility, attempts and test day for the SMLE and SNLE, transcribed from the SCFHS applicant guides.' },
     '/guides/how-to-use-a-question-bank': { title: 'How to Use a Question Bank to Improve Your SMLE & Prometric Performance | SQB', description: 'A practical guide to using a question bank the right way: a diagnostic session, timed practice, reviewing every answer as data, and weighting questions by topic yield.' },
     '/guides/smle-study-plan': { title: 'The 12-week SMLE study plan | SQB', description: 'A week-by-week SMLE study plan you can actually follow, built around question practice and spaced review.' },
     '/guides/wrong-questions-method': { title: 'How to review your wrong questions | SQB', description: 'A repeatable method for turning every wrong answer into a question you will never miss again.' },
-    '/guides/smle-vs-prometric-differences': { title: 'SMLE vs Prometric: the differences | SQB', description: 'What actually differs between the SMLE and Prometric exams, and what it means for how you prepare.' },
+    '/guides/smle-vs-prometric-differences': { title: 'SMLE vs Prometric: the exam vs the test centre | SQB', description: 'Prometric is the network of test centres, not a separate exam. The real differences between the SMLE, SNLE and SDLE, and how to adjust your study.' },
     '/guides/smle-high-yield-topics': { title: 'High-yield SMLE topics | SQB', description: 'The topics that carry the most marks in the SMLE, and how much time each one deserves.' },
+    '/guides/snle-study-plan': { title: 'An 8-week SNLE study plan for nurses | SQB', description: 'A week-by-week SNLE plan built on the four official sections and their weights, with question sessions, mistake review and mock exams.' },
+    '/guides/snle-high-yield-topics': { title: 'SNLE high-yield topics from the blueprint | SQB', description: 'SNLE study priorities across the four official sections and their weights, linked to the open nursing questions for each.' },
+    '/guides/sdle-study-plan': { title: 'A 10-week SDLE study plan for dentistry | SQB', description: 'A ten-week SDLE plan across the five sections in the Commission’s guide: the official numbers, section weights, and simulation weeks.' },
     '/login': { title: 'Log in | SQB', description: 'Log in to your SQB account to continue studying.' },
     '/signup': { title: 'Create a free account | SQB', description: 'Create an SQB account and start practising for the SMLE, SNLE and Prometric exams.' },
     '/quizs': { title: 'Start a quiz | SQB', description: 'Choose how many questions to practise and which mode to use.' },
@@ -869,8 +923,8 @@ function englishPrerenderFor(path) {
             questionsTeaser: enQuestionsTeaserHtml(),
             guidesTeaser: guidesTeaserHtml(guidesCopy.en.hub, {
                 lang: 'en',
-                heading: 'Study guides for the SMLE, SNLE and Prometric exams',
-                intro: 'Six complete guides, open to everyone with no account: the official SNLE nursing blueprint, how to use a question bank in the right order, a twelve-week plan, reviewing your mistakes, SMLE versus Prometric, and the highest-yield topics.'
+                heading: 'Study guides for the SMLE, SNLE and SDLE exams',
+                intro: 'Nine complete guides, open to everyone with no account: the official SNLE nursing blueprint, how to use a question bank in the right order, study plans for the SMLE, SNLE and SDLE, reviewing your mistakes, SMLE versus Prometric, and the high-yield topics for the SMLE and SNLE.'
             })
         });
     }
@@ -894,7 +948,10 @@ const EN_GUIDE_KEYS = {
     '/guides/smle-study-plan': 'studyPlan',
     '/guides/wrong-questions-method': 'wrongQuestions',
     '/guides/smle-vs-prometric-differences': 'vsPrometric',
-    '/guides/smle-high-yield-topics': 'highYield'
+    '/guides/smle-high-yield-topics': 'highYield',
+    '/guides/snle-study-plan': 'snleStudyPlan',
+    '/guides/snle-high-yield-topics': 'snleHighYield',
+    '/guides/sdle-study-plan': 'sdleStudyPlan'
 };
 
 /**
