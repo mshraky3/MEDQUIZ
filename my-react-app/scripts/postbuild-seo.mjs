@@ -24,6 +24,8 @@ import { buildPastPaperRoutes, PAST_PAPERS_ROOT } from '../src/seo/pastPapers.js
 import { buildSuccessStoriesRoutes, SUCCESS_STORIES_ROOT } from '../src/seo/successStories.js';
 import { buildExamRoutes, EXAMS_ROOT } from '../src/seo/examGuides.js';
 import { SUPPORTED_LANGS, dirFor, stripLocale } from '../src/seo/locales.js';
+import { appendRelatedLinks } from '../src/seo/relatedLinks.js';
+import { submitFromBuild } from './indexnow.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(scriptDir, '../dist');
@@ -312,7 +314,7 @@ if (!fs.existsSync(templatePath)) {
   const storiesPayload = readSuccessStories();
   // Every route, in every language. The Arabic tree keeps the bare paths so
   // nothing already indexed moves; English lives under /en.
-  const routes = SUPPORTED_LANGS.flatMap((lang) => {
+  const baseRoutes = SUPPORTED_LANGS.flatMap((lang) => {
     const footerNav = siteFooterNavHtml(lang);
     return [
       ...getPrerenderRoutes(lang),
@@ -322,6 +324,8 @@ if (!fs.existsSync(templatePath)) {
       ...(questionPayload ? buildPastPaperRoutes(questionPayload, { footerNav, lang }) : [])
     ];
   });
+  // Related-reading links (language twin, guides <-> exams <-> hubs <-> past papers).
+  const routes = appendRelatedLinks(baseRoutes);
   const questionRoutes = routes.filter((r) => r.path.includes(QUESTIONS_ROOT));
   const pastPaperRoutes = routes.filter((r) => r.path.includes(PAST_PAPERS_ROOT));
   let count = 0;
@@ -354,6 +358,13 @@ if (!fs.existsSync(templatePath)) {
   const sitemapPath = path.join(distDir, 'sitemap.xml');
   fs.writeFileSync(sitemapPath, buildSitemap(routes), 'utf8');
   fs.writeFileSync(path.join(distDir, 'llms.txt'), buildLlmsTxt(routes), 'utf8');
+  // IndexNow: production builds on Vercel only; never fails the build.
+  const indexNowLine = await submitFromBuild({
+    distDir,
+    publicDir: path.resolve(scriptDir, '../public'),
+    host: new URL(SITE_ORIGIN).host
+  });
+  if (indexNowLine) console.log(indexNowLine);
   console.log(
     `[postbuild-seo] Prerendered ${count} route(s) across ${SUPPORTED_LANGS.length} languages — ${questionRoutes.length} question pages, ${pastPaperRoutes.length} collection pages — and regenerated sitemap.xml and llms.txt. Origin: ${SITE_ORIGIN}`
   );
