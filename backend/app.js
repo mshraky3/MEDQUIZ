@@ -50,6 +50,7 @@ import { saveFinalQuiz } from './services/finalQuizSave.js';
 import { validationMode, judgeAttempts, judgeAnswer, loadQuestionsById, summarizeJudgements } from './services/attemptValidation.js';
 import { deleteAccountData, DELETION_OUTCOME } from './services/accountDeletionService.js';
 import { resetUserProgress, recordProgressReset, ensureProgressResetLogTable } from './services/progressResetService.js';
+import { ensureReminderMailLogTable } from './services/reminderMails.js';
 // Shared logging + the "no silent 500" interceptor. logger and
 // isTransientConnectionError used to be defined locally in this file; they now
 // live in one module so the route files can use the same ones.
@@ -1767,6 +1768,17 @@ const ensureProgressResetLogSchema = async () => {
     }
 };
 
+// retention_reminder_log: one row per (account, d1|d3) reminder mail, the "sent once" marker of
+// services/reminderMails.js. Created behind an advisory lock like progress_reset_log. The job is off by default.
+const ensureReminderMailLogSchema = async () => {
+    try {
+        await ensureReminderMailLogTable(db);
+        logger.info('retention_reminder_log ensured');
+    } catch (err) {
+        reportBootstrapFailure('ensureReminderMailLogSchema', err);
+    }
+};
+
 const ensureSummariesTables = async () => {
     try {
         await db.query(`
@@ -2103,7 +2115,9 @@ const ensureOAuthColumns = async () => {
 //     rejected; the collection stays empty and hidden until rows carry the key).
 // 19: progress_reset_log + idx_progress_reset_log_user_reset_at (additive, ensureProgressResetLogSchema; audit rows
 //     for "reset my progress", written inside the reset transaction). Reset works with or without the table.
-const SCHEMA_BOOTSTRAP_VERSION = 19;
+// 20: retention_reminder_log (additive, ensureReminderMailLogSchema; the sent-once marker of the day-1/day-3
+//     reminder mails, services/reminderMails.js). The mails themselves stay off until REMINDER_MAILS_ENABLED=true.
+const SCHEMA_BOOTSTRAP_VERSION = 20;
 const _versionGuard = newGuardState();
 async function bootstrapAll() {
     // A failed or slow version check must NEVER start the full DDL list (7 Nov 2026: 25 instances x ~100 statements
@@ -2133,6 +2147,7 @@ async function bootstrapAll() {
     await ensureSummariesTables();
     await ensureQuestionImagesSchema();
     await ensureProgressResetLogSchema();
+    await ensureReminderMailLogSchema();
     await ensureTelegramSchema();
     await ensureOAuthColumns();
     try {
