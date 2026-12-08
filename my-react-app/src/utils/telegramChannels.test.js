@@ -76,7 +76,7 @@ test('prerendered exam pages link their exam channel; shared exam pages link /te
             assert.deepEqual(channelsIn(route.html), track ? [telegramUrl(track)] : [], route.path);
             assert.equal(route.html.includes(hubHref), !track, route.path);
         }
-        assert.deepEqual([...seen].sort(), [null, 'medical', 'nursing'].sort());
+        assert.deepEqual([...seen].sort(), [null, 'medical', 'nursing', 'dental'].sort());
     }
 });
 
