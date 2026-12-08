@@ -72,6 +72,9 @@ const SmleStudyPlanGuide = lazy(() => import('./components/guides/SmleStudyPlanG
 const WrongQuestionsMethodGuide = lazy(() => import('./components/guides/WrongQuestionsMethodGuide.jsx'));
 const SmleVsPrometricGuide = lazy(() => import('./components/guides/SmleVsPrometricGuide.jsx'));
 const SmleHighYieldTopicsGuide = lazy(() => import('./components/guides/SmleHighYieldTopicsGuide.jsx'));
+const SnleStudyPlanGuide = lazy(() => import('./components/guides/SnleStudyPlanGuide.jsx'));
+const SnleHighYieldTopicsGuide = lazy(() => import('./components/guides/SnleHighYieldTopicsGuide.jsx'));
+const SdleStudyPlanGuide = lazy(() => import('./components/guides/SdleStudyPlanGuide.jsx'));
 // The exam logistics section (/exams). One component serves all thirteen
 // routes — see components/exams/ExamPage.jsx — so this is one chunk, not
 // thirteen, and the copy it renders is the copy the prerender renders.
@@ -218,6 +221,9 @@ const router = createBrowserRouter([{
   pub('/guides/wrong-questions-method', <WrongQuestionsMethodGuide />),
   pub('/guides/smle-vs-prometric-differences', <SmleVsPrometricGuide />),
   pub('/guides/smle-high-yield-topics', <SmleHighYieldTopicsGuide />),
+  pub('/guides/snle-study-plan', <SnleStudyPlanGuide />),
+  pub('/guides/snle-high-yield-topics', <SnleHighYieldTopicsGuide />),
+  pub('/guides/sdle-study-plan', <SdleStudyPlanGuide />),
 
   // Exam logistics — what the SCFHS applicant guides say about the SMLE and
   // the SNLE. Registered from the same list the prerender walks, so a page
