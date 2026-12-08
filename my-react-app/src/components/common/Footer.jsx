@@ -77,7 +77,7 @@ const Footer = () => {
           </div>
 
           <div className="footer-reach">
-            {/* Three icon buttons instead of three label/value rows. The
+            {/* Icon buttons instead of label/value rows. The
                 accessible name carries the channel; the href carries the
                 value, so nothing is lost by dropping the visible text. */}
             <a
@@ -98,6 +98,16 @@ const Footer = () => {
               onClick={() => trackTelegramClick(channelTrack, 'footer')}
             >
               <Icon name="telegram" size={17} />
+            </a>
+            <a
+              className="footer-icon-btn"
+              href={TIKTOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t.footer.tiktok}
+              title={t.footer.tiktok}
+            >
+              <Icon name="tiktok" size={17} />
             </a>
             <Link className="footer-icon-btn" to="/contact" aria-label={t.footer.contactPage}>
               <Icon name="message-circle" size={17} />
