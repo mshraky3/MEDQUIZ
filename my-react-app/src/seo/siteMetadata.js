@@ -472,14 +472,14 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
         prerenderHtml: guidesHubHtml(guidesCopy.ar.hub)
     },
     '/guides/how-to-use-a-question-bank': {
-        title: 'كيف تستخدم بنك الأسئلة لرفع أدائك في SMLE والبرومترك | SQB',
-        description: 'دليل عملي لاستخدام بنك الأسئلة بالترتيب الصحيح: جلسة تشخيصية، حل تحت ظروف الاختبار، مراجعة الأخطاء، وتوزيع الأسئلة حسب العائد لرفع أدائك في SMLE والبرومترك.',
+        title: 'كيف تستخدم بنك أسئلة SMLE وSNLE: طريقة مذاكرة خطوة بخطوة | SQB',
+        description: 'كيف تستخدم بنك أسئلة SMLE وSNLE لرفع أدائك: جلسة تشخيصية، حل بوقت الاختبار، مراجعة كل إجابة، وتوزيع الأسئلة حسب العائد. دليل عملي بخطوات واضحة.',
         keywords: 'كيف تستخدم بنك الأسئلة, how to use a question bank, question bank strategy SMLE, question bank prometric exam, تحسين الأداء ببنك الأسئلة, smle qbank tips',
         alternates: ['ar-SA', 'ar', 'x-default'],
         structuredData: [
-            routePageData('/guides/how-to-use-a-question-bank', 'كيف تستخدم بنك الأسئلة لرفع أدائك في SMLE والبرومترك | SQB', 'دليل عملي لاستخدام بنك الأسئلة بالترتيب الصحيح لرفع الأداء في SMLE والبرومترك.'),
-            articleSchema('/guides/how-to-use-a-question-bank', 'كيف تستخدم بنك الأسئلة لرفع أدائك في SMLE والبرومترك | SQB', 'دليل عملي لاستخدام بنك الأسئلة بالترتيب الصحيح لرفع الأداء في SMLE والبرومترك.', 'كيف تستخدم بنك الأسئلة, how to use a question bank, question bank strategy SMLE'),
-            courseSchema('/guides/how-to-use-a-question-bank', 'كيف تستخدم بنك الأسئلة لرفع أدائك في SMLE والبرومترك', 'دليل عملي لاستخدام بنك الأسئلة بالترتيب الصحيح لرفع الأداء في SMLE والبرومترك.', 'كيف تستخدم بنك الأسئلة, how to use a question bank, question bank strategy SMLE'),
+            routePageData('/guides/how-to-use-a-question-bank', 'كيف تستخدم بنك أسئلة SMLE وSNLE: طريقة مذاكرة خطوة بخطوة | SQB', 'دليل عملي لاستخدام بنك الأسئلة بالترتيب الصحيح لرفع الأداء في SMLE والبرومترك.'),
+            articleSchema('/guides/how-to-use-a-question-bank', 'كيف تستخدم بنك أسئلة SMLE وSNLE: طريقة مذاكرة خطوة بخطوة | SQB', 'دليل عملي لاستخدام بنك الأسئلة بالترتيب الصحيح لرفع الأداء في SMLE والبرومترك.', 'كيف تستخدم بنك الأسئلة, how to use a question bank, question bank strategy SMLE'),
+            courseSchema('/guides/how-to-use-a-question-bank', 'كيف تستخدم بنك أسئلة SMLE وSNLE: طريقة مذاكرة خطوة بخطوة', 'دليل عملي لاستخدام بنك الأسئلة بالترتيب الصحيح لرفع الأداء في SMLE والبرومترك.', 'كيف تستخدم بنك الأسئلة, how to use a question bank, question bank strategy SMLE'),
             breadcrumbs([
                 { name: 'الرئيسية', path: '/' },
                 { name: 'الأدلة', path: '/guides' },
@@ -761,7 +761,7 @@ const enOverlay = {
     '/groups': { title: 'Group plans | SQB', description: 'Share one SQB subscription with your study group: 3 accounts for SAR 250 or 5 for SAR 299 over four months, one payment, invite links you hand out yourself.' },
     '/guides': { title: 'SMLE & SNLE study guides | SQB', description: 'Practical guides for the Saudi Commission exams: SMLE study plans, high-yield topics, and how to review your wrong questions.' },
     '/exams': { title: 'The Saudi licensing exams: SMLE and SNLE | SQB', description: 'Format, blueprint, passing score, eligibility, attempts and test day for the SMLE and SNLE, transcribed from the SCFHS applicant guides.' },
-    '/guides/how-to-use-a-question-bank': { title: 'How to Use a Question Bank to Improve Your SMLE & Prometric Performance | SQB', description: 'A practical guide to using a question bank the right way: a diagnostic session, timed practice, reviewing every answer as data, and weighting questions by topic yield.' },
+    '/guides/how-to-use-a-question-bank': { title: 'How to Use a Question Bank for the SMLE & SNLE | SQB', description: 'How to use a question bank for the SMLE and SNLE, the Saudi Prometric exams: a diagnostic block, timed sets, reviewing every answer, and weighting topics.' },
     '/guides/smle-study-plan': { title: 'The 12-week SMLE study plan | SQB', description: 'A week-by-week SMLE study plan you can actually follow, built around question practice and spaced review.' },
     '/guides/wrong-questions-method': { title: 'How to review your wrong questions | SQB', description: 'A repeatable method for turning every wrong answer into a question you will never miss again.' },
     '/guides/smle-vs-prometric-differences': { title: 'SMLE vs Prometric: the differences | SQB', description: 'What actually differs between the SMLE and Prometric exams, and what it means for how you prepare.' },
