@@ -70,17 +70,18 @@ const examGuidesCopy = {
 
         root: {
             kicker: 'SCFHS Exams',
-            title: 'اختبارات الهيئة السعودية للتخصصات الصحية: SMLE وSNLE',
-            intro: 'كل ما تحتاج معرفته عن اختباري الرخصة السعودية للأطباء (SMLE) والتمريض (SNLE) قبل أن تتقدّم: الشكل، والتوزيع، ودرجة النجاح، وشروط التقديم، وعدد المحاولات، ويوم الاختبار. كل رقم في هذه الصفحات منقول من دليل الهيئة الرسمي، ومصدره مذكور في آخر كل صفحة.',
+            title: 'اختبارات الهيئة السعودية: SMLE وSNLE وSDLE وبرومترك',
+            intro: 'كل ما تحتاج معرفته عن اختبارات الرخصة السعودية للأطباء (SMLE) والتمريض (SNLE) وأطباء الأسنان (SDLE) قبل أن تتقدّم: الشكل، والتوزيع، ودرجة النجاح، وشروط التقديم، وعدد المحاولات، ويوم الاختبار. كل رقم في هذه الصفحات منقول من دليل الهيئة الرسمي، ومصدره مذكور في آخر كل صفحة.',
             listLabel: 'صفحات الاختبار',
             sections: [
                 {
-                    heading: 'الاختباران في سطر واحد لكل منهما',
+                    heading: 'الاختبارات في سطر واحد لكل منها',
                     blocks: [
                         {
                             ul: [
                                 '**SMLE** — اختبار الرخصة السعودية للأطباء. 200 سؤال، درجة النجاح **560** على مقياس 200–800، ويغطي خمسة مجالات: الباطنة، والنساء والولادة، والأطفال، والجراحة، وسلامة المريض والطب الوقائي والأخلاقيات.',
                                 '**SNLE** — اختبار الرخصة السعودية للتمريض. 200 سؤال، درجة النجاح **500** على المقياس نفسه، ويغطي أربعة أقسام بنسب ثابتة: تمريض البالغين 40%، وتمريض الأمومة والطفل 30%، وأساسيات التمريض 20%، وإدارة وقيادة التمريض 10%.',
+                                '**SDLE** — اختبار الرخصة السعودية لطب الأسنان. جزآن من 100 سؤال، درجة النجاح **542** على المقياس نفسه، ويغطي خمسة مجالات بنسب معلنة: الترميمي 40%، واللثة 18%، وعلاج الجذور 17%، وطب الفم والجراحة 15%، وتقويم وأسنان الأطفال 10%. [[/exams/sdle|الدليل الكامل]]',
                             ],
                         },
                         { p: 'الرقمان **560** و**500** ليسا متبادلين، وكثير من المصادر غير الرسمية تخلط بينهما. هذا وحده سبب كافٍ لقراءة دليل اختبارك أنت، لا دليل زميلك.' },
@@ -705,8 +706,8 @@ const examGuidesCopy = {
 
         root: {
             kicker: 'SCFHS Exams',
-            title: 'The Saudi licensing exams: SMLE and SNLE',
-            intro: 'What you need to know about the Saudi Medical Licensure Examination (SMLE) and the Saudi Nursing Licensure Examination (SNLE) before you apply: the format, the blueprint, the pass mark, who may sit, how many attempts you get, and what happens at the test centre. Every figure on these pages is transcribed from the Commission’s own applicant guide, and each page names its source at the bottom.',
+            title: 'The Saudi licensing exams: SMLE, SNLE, SDLE and Prometric',
+            intro: 'What you need to know about the Saudi Medical Licensure Examination (SMLE) and the Saudi Nursing Licensure Examination (SNLE) and the Saudi Dental Licensure Examination (SDLE) before you apply: the format, the blueprint, the pass mark, who may sit, how many attempts you get, and what happens at the test centre. Every figure on these pages is transcribed from the Commission’s own applicant guide, and each page names its source at the bottom.',
             listLabel: 'Exam pages',
             sections: [
                 {
@@ -716,6 +717,7 @@ const examGuidesCopy = {
                             ul: [
                                 '**SMLE** — the medical licensing exam. 200 questions, a pass mark of **560** on a 200–800 scale, across five content areas: medicine, obstetrics and gynecology, pediatrics, surgery, and patient safety, preventive medicine and ethics.',
                                 '**SNLE** — the nursing licensing exam. 200 questions, a pass mark of **500** on the same scale, across four weighted sections: adult nursing 40%, maternal-child nursing 30%, nursing fundamentals 20%, and nursing management and leadership 10%.',
+                                '**SDLE** — the dental licensing exam. Two parts of 100 questions, a pass mark of **542** on the same scale, across five weighted domains: restorative 40%, periodontics 18%, endodontics 17%, oral medicine and surgery 15%, and orthodontics/pediatric dentistry 10%. [[/exams/sdle|The full guide]]',
                             ],
                         },
                         { p: '**560** and **500** are not interchangeable, and a good deal of second-hand advice online treats them as if they were. That alone is reason enough to read the guide for your own exam rather than your colleague’s.' },

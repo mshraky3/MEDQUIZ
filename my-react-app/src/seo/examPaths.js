@@ -14,9 +14,17 @@ export const SHARED_PAGES = ['format', 'test-day', 'dates'];
 export const EXAM_PAGES = ['blueprint', 'passing-score', 'eligibility', 'attempts'];
 export const EXAM_KEYS = ['smle', 'snle'];
 
+/**
+ * Single-page guides that sit beside the exams: the dental exam (one hub page,
+ * no sub-pages yet) and Prometric, which is a test-centre network, not an exam.
+ * Their prose is in i18n/copy/examStandalone.js.
+ */
+export const STANDALONE_PAGES = ['sdle', 'prometric'];
+
 export const examPath = (exam) => `${EXAMS_ROOT}/${exam}`;
 export const examPagePath = (exam, page) => `${EXAMS_ROOT}/${exam}/${page}`;
 export const sharedPagePath = (page) => `${EXAMS_ROOT}/${page}`;
+export const standalonePath = (page) => `${EXAMS_ROOT}/${page}`;
 
 /** Every language-neutral path in the section, in link order. */
 export function examRoutePaths() {
@@ -27,5 +35,6 @@ export function examRoutePaths() {
             examPath(exam),
             ...EXAM_PAGES.map((page) => examPagePath(exam, page)),
         ]),
+        ...STANDALONE_PAGES.map(standalonePath),
     ];
 }
