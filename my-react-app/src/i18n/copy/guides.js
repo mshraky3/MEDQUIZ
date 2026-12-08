@@ -44,7 +44,7 @@ const guidesCopy = {
                 },
                 {
                     path: '/guides/how-to-use-a-question-bank',
-                    title: 'كيف تستخدم بنك الأسئلة لرفع أدائك في SMLE والبرومترك',
+                    title: 'كيف تستخدم بنك أسئلة SMLE وSNLE: طريقة مذاكرة خطوة بخطوة',
                     excerpt: 'امتلاك بنك أسئلة كبير لا يرفع درجتك وحده. دليل عملي لاستخدامه بالترتيب الصحيح: من التشخيص المبدئي إلى المحاكاة الكاملة.',
                 },
                 {
@@ -130,7 +130,7 @@ const guidesCopy = {
 
         howToUseBank: {
             kicker: 'Question Bank Strategy',
-            title: 'كيف تستخدم بنك الأسئلة لرفع أدائك في SMLE والبرومترك',
+            title: 'كيف تستخدم بنك الأسئلة في اختبارات الهيئة SMLE وSNLE (برومترك): طريقة مذاكرة خطوة بخطوة',
             intro: 'امتلاك بنك أسئلة كبير لا يرفع درجتك تلقائياً؛ الفرق الحقيقي في كيفية استخدامه: بأي ترتيب تحل، وكيف تراجع، وكيف تحوّل كل جلسة إلى تحسّن مقاس فعلياً وليس مجرد عدد أسئلة أُنجز. هذا الدليل يجمع الخطوات العملية الأساسية، مع روابط لكل موضوع بالتفصيل.',
             sections: [
                 {
@@ -158,6 +158,10 @@ const guidesCopy = {
                 {
                     heading: '6) قِس تقدّمك بثلاثة أرقام أسبوعياً',
                     blocks: [{ p: 'لا تقس تقدّمك بعدد الأسئلة المحلولة فقط. تابع أسبوعياً: نسبة الدقة في الجلسات المختلطة، متوسط الزمن لكل سؤال، وعدد الأخطاء المتكررة في نفس المحور. إذا كانت الثلاثة تتحسّن أسبوعاً بعد أسبوع، فأنت تستخدم بنك الأسئلة بالطريقة الصحيحة — بغض النظر عن عدد الأسئلة الكلي الذي حللته.' }],
+                },
+                {
+                    heading: '7) أين تتدرّب وما شكل الاختبار',
+                    blocks: [{ p: 'ابدأ بجلسة تشخيصية من [[/questions|أسئلة SQB التدريبية المجانية]] أو من [[/|بنك أسئلة SQB]]، وراجع [[/exams|شكل اختبارات الهيئة وتوزيعها ودرجة النجاح]] لتعرف عدد الأسئلة والوقت قبل أن تضبط جلساتك المؤقّتة. بنك الأسئلة أداة تدريب وليس ضماناً للنتيجة: الذي يرفع درجتك هو المراجعة المنتظمة.' }],
                 },
             ],
         },
@@ -582,7 +586,7 @@ const guidesCopy = {
                 },
                 {
                     path: '/guides/how-to-use-a-question-bank',
-                    title: 'How to use a question bank to improve your SMLE & Prometric performance',
+                    title: 'How to use a question bank for the SMLE and SNLE: a study method',
                     excerpt: 'Owning a large question bank does not raise your score by itself. A practical guide to using one in the right order — from an initial diagnostic to a full simulation.',
                 },
                 {
@@ -668,7 +672,7 @@ const guidesCopy = {
 
         howToUseBank: {
             kicker: 'Question Bank Strategy',
-            title: 'How to Use a Question Bank to Improve Your SMLE & Prometric Performance',
+            title: 'How to use a question bank for the SMLE and SNLE (the Saudi Prometric exams): a step-by-step study method',
             intro: 'Owning a large question bank does not raise your score by itself — how you use it does: what order you solve in, how you review, and whether each session turns into a measured improvement rather than just a question count. This guide lays out the core steps, with links to each topic in depth.',
             sections: [
                 {
@@ -696,6 +700,10 @@ const guidesCopy = {
                 {
                     heading: '6) Track three numbers every week',
                     blocks: [{ p: 'Do not measure progress by question count alone. Track weekly: your accuracy in mixed sessions, your average time per question, and how many mistakes repeat within the same topic. If all three are improving week over week, you are using the question bank the right way — regardless of the total number of questions solved.' }],
+                },
+                {
+                    heading: '7) Where to practise, and what the exam looks like',
+                    blocks: [{ p: 'Run your diagnostic block on the [[/questions|free SQB practice questions]] or in the [[/|SQB question bank]], and read [[/exams|the format, blueprint and pass mark of the SCFHS exams]] so your timed sets match the real question count and time. A question bank is a practice tool, not a guarantee: regular review is what moves your score.' }],
                 },
             ],
         },
