@@ -83,6 +83,13 @@ export const FUNNEL_EVENTS = new Set([
     // where the link sat (landing, hub, result_nudge, public_page, contact,
     // footer, study_home). Client: utils/telegramClick.js.
     'telegram_channel_click',
+    // Added 2026-12-10: continuing an unfinished quiz. `shown`: a new quiz was
+    // refused because one is still open (402 unanswered_backlog; deliberately
+    // not a paywall_hit); props.has_saved says whether this browser could offer
+    // it back. `resume_click`: "continue your quiz" (props.placement hub |
+    // backlog). Both carry answered / total.
+    'quiz_backlog_shown',
+    'quiz_resume_click',
 ]);
 
 const MAX_PROPS_BYTES = 2000;

@@ -18,7 +18,12 @@ import { answeredIds } from '../../utils/answeredIds.js';
 import { UserContext } from '../../UserContext';
 import { useCopy, useLang } from '../../i18n';
 import quizCopy from '../../i18n/copy/quiz.js';
-import { safeGetSessionItem, safeSetSessionItem, safeRemoveSessionItem } from '../../utils/safeStorage.js';
+import { safeGetSessionItem, safeRemoveSessionItem } from '../../utils/safeStorage.js';
+import {
+  claimSubmission, clearResume, isSameTab, matchesQuiz, newQuizKey,
+  readResume, releaseSubmission, restoredDeadline, writeResume,
+} from '../../utils/quizResume.js';
+import BacklogScreen from './BacklogScreen.jsx';
 import { saveAttempts } from '../../utils/attemptsSync.js';
 import { submittedSet, canFinishEarly, countAnswered } from '../../utils/finishEarly.js';
 import FinishNowDialog from './FinishNowDialog.jsx';
@@ -101,21 +106,24 @@ const QUIZ = () => {
   const studyMode = location.state?.mode === 'study' && !isFinalQuiz;
 
   // ── Autosave ──────────────────────────────────────────────────────────
-  // Refreshing mid-quiz (or the back/forward button) used to lose every
-  // answer and the timer, AND refetch a different randomized question set
-  // from the server — there was no persistence at all. numQuestions/types/
-  // source/isFinalQuiz are stable across a reload (the URL, and
-  // location.state, which the History API keeps for that entry), so they're
-  // enough to key a sessionStorage slot that survives one. Scoped to the
-  // account id so a shared-device session change can never inherit someone
-  // else's in-progress answers.
-  const storageKey = `sqb_quiz_${id || 'anon'}_${numQuestions}_${types}_${source}_${isFinalQuiz ? 'f' : 'n'}`;
+  // The quiz in progress is saved on every change (utils/quizResume.js): a
+  // reload restores it by itself, and after the tab is closed the hub card or
+  // the backlog screen brings it back (`location.state.resume`). Keyed to the
+  // logged-in account so another account on the same device never inherits it.
+  const accountId = user?.id || null;
+  const mode = location.state?.mode || null;
+  // The per-tab key used before; read once so a tab left open across the
+  // release keeps its quiz.
+  const legacyKey = `sqb_quiz_${id || 'anon'}_${numQuestions}_${types}_${source}_${isFinalQuiz ? 'f' : 'n'}`;
 
   const savedRef = useRef(undefined);
   if (savedRef.current === undefined) {
     savedRef.current = (() => {
+      const saved = readResume(accountId);
+      if (saved && matchesQuiz(saved, { numQuestions, types, source, isFinalQuiz })
+        && (location.state?.resume || isSameTab(saved))) return saved;
       try {
-        const raw = safeGetSessionItem(storageKey);
+        const raw = safeGetSessionItem(legacyKey);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) return null;
@@ -125,6 +133,9 @@ const QUIZ = () => {
       }
     })();
   }
+  // Identifies the set of questions on screen; a new set gets a new one.
+  const quizKeyRef = useRef(null);
+  if (!quizKeyRef.current) quizKeyRef.current = savedRef.current?.quizKey || newQuizKey();
   // The restored snapshot replaces the first fetch only; a manual retry or
   // different params must hit the network like normal, not keep replaying
   // the same restored snapshot forever.
@@ -155,13 +166,14 @@ const QUIZ = () => {
   const [resettingCategory, setResettingCategory] = useState(false);
   // (type,source) categories finished by the quiz just submitted.
   const [completedTopics, setCompletedTopics] = useState([]);
-  const quizStartTimeRef = useRef(Date.now());
+  // A restored quiz keeps the time already spent on it, not the days it sat closed.
+  const quizStartTimeRef = useRef(Date.now() - (savedRef.current?.elapsedMs || 0));
 
   // Absolute deadline, not "seconds remaining" — computed once (restored, or
   // fresh from timerMinutes) so a refresh mid-countdown resumes the real
   // remaining time instead of re-arming the full timer or freezing it.
   const deadlineRef = useRef(
-    savedRef.current?.deadline || (timerMinutes ? Date.now() + timerMinutes * 60000 : null)
+    restoredDeadline(savedRef.current) || (timerMinutes ? Date.now() + timerMinutes * 60000 : null)
   );
 
   const [timeRemaining, setTimeRemaining] = useState(() => {
@@ -258,6 +270,7 @@ const QUIZ = () => {
             setCurrentQuestionIndex(0);
             setSelectedAnswer(null);
             setRevealedIndexes(new Set());
+            quizKeyRef.current = newQuizKey();
           } else {
             setError(tRef.current.errInvalidData);
           }
@@ -454,23 +467,33 @@ const QUIZ = () => {
   }, [questions, currentQuestionIndex]);
 
   // Persist progress on every change, and clear it once there is nothing left
-  // to protect (submitted, or the whole attempt is done). This is the write
-  // side of the autosave read at the top of the component.
+  // to protect (the quiz is finished and on its way to the server). This is the
+  // write side of the autosave read at the top of the component.
+  const snapshot = () => ({
+    quizKey: quizKeyRef.current,
+    numQuestions,
+    types,
+    source,
+    mode,
+    timer: timerMinutes,
+    isFinalQuiz,
+    questions,
+    questionAnswers,
+    currentQuestionIndex,
+    revealedIndexes: [...revealedIndexes],
+    deadline: deadlineRef.current,
+    elapsedMs: finalDuration !== null ? finalDuration * 1000 : Date.now() - quizStartTimeRef.current,
+  });
+
   useEffect(() => {
     if (quizFinished || dataSent) {
-      safeRemoveSessionItem(storageKey);
+      clearResume(accountId, quizKeyRef.current);
+      safeRemoveSessionItem(legacyKey);
       return;
     }
     if (questions.length === 0) return;
-    const toSave = {
-      questions,
-      questionAnswers,
-      currentQuestionIndex,
-      revealedIndexes: [...revealedIndexes],
-      deadline: deadlineRef.current,
-    };
-    safeSetSessionItem(storageKey, JSON.stringify(toSave));
-  }, [questions, questionAnswers, currentQuestionIndex, revealedIndexes, quizFinished, dataSent, storageKey]);
+    writeResume(accountId, snapshot());
+  }, [questions, questionAnswers, currentQuestionIndex, revealedIndexes, quizFinished, dataSent, accountId, legacyKey]);
 
   // Native "leave site?" prompt while there is progress a refresh could still
   // lose track of visually (autosave covers the data, but a closed tab still
@@ -513,6 +536,15 @@ const QUIZ = () => {
       // after the server has actually acknowledged the session.
       if (sendingRef.current) return;
       sendingRef.current = true;
+      // The same saved quiz may be open in a second tab. If that one already
+      // sent it, sending again would record it and charge for it twice.
+      const quizKey = quizKeyRef.current;
+      if (!claimSubmission(accountId, quizKey)) {
+        setDataSent(true);
+        return;
+      }
+      const unsent = snapshot();
+      let sessionSaved = false;
       const attemptId = attemptRef.current;
       const isCurrentAttempt = () => attemptRef.current === attemptId;
       const duration = finalDuration;
@@ -602,6 +634,7 @@ const QUIZ = () => {
         };
 
         const sessionRes = await postSession();
+        sessionSaved = true;
         if (isCurrentAttempt()) setDataSent(true);
         const quiz_session_id = sessionRes.data.id;
 
@@ -668,6 +701,12 @@ const QUIZ = () => {
         // more. apiClient has already reported the failure to the error
         // tracker, which is how these surface to the owner.
         if (isCurrentAttempt()) sendingRef.current = false;
+        // The server did not take the quiz: keep it, so it can be continued
+        // and finished again. A 400 would only be refused again.
+        if (!sessionSaved) {
+          releaseSubmission(accountId, quizKey);
+          if (isCurrentAttempt() && error?.response?.status !== 400) writeResume(accountId, unsent);
+        }
         console.error("Error sending quiz data:", error);
       }
     };
@@ -687,36 +726,27 @@ const QUIZ = () => {
     // of them (the allowance is spent on answering — see checkQuizAccess).
     // Sending that student to the pricing page would be a lie and a bad ask;
     // what they need is to go back and finish. Only the other two sell.
-    const backlog = paywalled === 'unanswered_backlog';
-    const spent = paywalled === 'free_allowance_exhausted';
-    const title = backlog ? t.paywallBacklogTitle : t.paywallSubscriberTitle;
-    const body = backlog ? t.paywallBacklogBody : t.paywallSubscriberBody;
     const goBack = () => navigate('/quizs', { state: { id } });
 
     // A spent allowance gets its own screen, because it is the one case where
     // the student has actually earned something worth showing them first.
-    if (spent) return <AllowanceSpent userId={id} t={t} onBack={goBack} />;
+    if (paywalled === 'free_allowance_exhausted') return <AllowanceSpent userId={id} t={t} onBack={goBack} />;
+    if (paywalled === 'unanswered_backlog') return <BacklogScreen accountId={accountId} onBack={goBack} />;
 
     return (
       <div className="quiz-paywall" dir={dir}>
         <div className="quiz-paywall-card">
           <span className="quiz-paywall-icon" aria-hidden="true">
-            <Icon name={backlog ? 'refresh' : 'lock'} size={40} />
+            <Icon name="lock" size={40} />
           </span>
-          <h2>{title}</h2>
-          <p>{body}</p>
-          <button
-            type="button"
-            className="quiz-paywall-cta"
-            onClick={backlog ? goBack : () => navigate('/subscribe')}
-          >
-            {backlog ? t.paywallBacklogCta : t.paywallCta}
+          <h2>{t.paywallSubscriberTitle}</h2>
+          <p>{t.paywallSubscriberBody}</p>
+          <button type="button" className="quiz-paywall-cta" onClick={() => navigate('/subscribe')}>
+            {t.paywallCta}
           </button>
-          {!backlog && (
-            <button type="button" className="quiz-paywall-secondary" onClick={goBack}>
-              {t.paywallBack}
-            </button>
-          )}
+          <button type="button" className="quiz-paywall-secondary" onClick={goBack}>
+            {t.paywallBack}
+          </button>
         </div>
       </div>
     );
@@ -866,4 +896,11 @@ const QUIZ = () => {
   );
 };
 
-export default QUIZ;
+// "Continue my quiz" on the backlog screen goes from /quiz to /quiz: without a
+// new key React would keep the screen that was just refused.
+const QuizRoute = () => {
+  const location = useLocation();
+  return <QUIZ key={location.state?.resume || 'quiz'} />;
+};
+
+export default QuizRoute;

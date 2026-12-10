@@ -60,6 +60,10 @@ const OUTCOME_EVENTS = [
     // A click on any link to a Telegram channel (2026-11-27). Which channel and
     // where it sat are in funnel_events.props (track, placement).
     { event: 'telegram_channel_click', label: 'Telegram channel link clicked (any placement)', of: 'landing_view' },
+    // An unfinished quiz (2026-12-10). props.has_saved / props.placement say
+    // whether it could be offered back and where it was continued from.
+    { event: 'quiz_backlog_shown', label: 'New quiz refused: one is still unfinished', of: 'signup_otp_verified' },
+    { event: 'quiz_resume_click', label: 'Clicked "continue your quiz"', of: 'signup_otp_verified' },
     // Retired 2026-08-08 — nothing emits this any more. Kept so a past cohort's
     // count still renders instead of the step just vanishing from the page.
     { event: 'trial_started', label: 'Free trial started (retired)', of: 'signup_otp_verified' },
