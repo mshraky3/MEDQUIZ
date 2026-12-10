@@ -129,7 +129,7 @@ const Signup = () => {
             // was itself the deliberate choice the modal exists to force, so
             // don't ask again. "Change track" below still reopens the modal.
             setStudyTrack(preselectedTrack);
-            trackFunnel('signup_track_selected', { track: preselectedTrack, source: 'landing_card' });
+            trackFunnel('signup_track_selected', { track: preselectedTrack, source: searchParams.get('from') === 'mock' ? 'mock_exam' : 'landing_card' });
         } else {
             // Regular signup: ask which kind of student this is, first thing.
             setShowTrackModal(true);

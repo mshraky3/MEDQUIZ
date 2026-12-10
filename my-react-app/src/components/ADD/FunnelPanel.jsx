@@ -67,6 +67,11 @@ const OUTCOME_EVENTS = [
     // Retired 2026-08-08 — nothing emits this any more. Kept so a past cohort's
     // count still renders instead of the step just vanishing from the page.
     { event: 'trial_started', label: 'Free trial started (retired)', of: 'signup_otp_verified' },
+    // Free mock exam pages (2026-12-10). Accounts created after its sign-up
+    // button carry props.from_mock on their signup events.
+    { event: 'mock_exam_start', label: 'Free mock exam started', of: 'landing_view' },
+    { event: 'mock_exam_finish', label: 'Free mock exam finished', of: 'mock_exam_start' },
+    { event: 'mock_exam_signup_click', label: 'Free mock exam: sign-up button clicked', of: 'mock_exam_finish' },
 ];
 
 const RANGES = [

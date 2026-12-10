@@ -8,6 +8,7 @@ import publicQuestionsCopy from '../../i18n/copy/publicQuestions.js';
 import usePublicQuestions from '../questions/usePublicQuestions.js';
 import { SignupCta } from '../questions/PublicQuestionsShared.jsx';
 import FaqBlock from '../questions/FaqBlock.jsx';
+import MockExamLinks from '../mockExam/MockExamLinks.jsx';
 import { TelegramHubBox } from '../common/TrackTelegramLink.jsx';
 import {
     HONESTY_NOTE_AR,
@@ -56,6 +57,8 @@ const PastPapersHub = () => {
                     collections come from and that they can hold mistakes. */}
                 <p className="pq-note">{lang === 'en' ? HONESTY_NOTE_EN : HONESTY_NOTE_AR}</p>
             </header>
+
+            <MockExamLinks />
 
             {data.tracks.map((track) => (
                 <section key={track.key} className="pq-track">

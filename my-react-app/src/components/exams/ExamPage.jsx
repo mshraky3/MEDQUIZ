@@ -4,6 +4,7 @@ import GuideArticle from '../guides/GuideArticle.jsx';
 import TrackTelegramLink, { TelegramHubBox } from '../common/TrackTelegramLink.jsx';
 import { trackForPath } from '../../utils/telegramChannels.js';
 import SEO from '../common/SEO.jsx';
+import MockExamLinks from '../mockExam/MockExamLinks.jsx';
 import { LocaleLink as Link, useLang } from '../../i18n';
 import { stripLocale } from '../../seo/locales.js';
 import { examSeo, resolveExamRoute } from '../../seo/examGuides.js';
@@ -47,6 +48,7 @@ const ExamPage = () => {
         <main className="exams-page" dir={dir}>
             <SEO {...seo} />
             <GuideArticle guide={page} />
+            <MockExamLinks />
             {/* An exam's own pages get its channel; shared pages get the hub. */}
             {trackForPath(path) ? <TrackTelegramLink track={trackForPath(path)} /> : <TelegramHubBox />}
 

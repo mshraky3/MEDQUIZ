@@ -1,0 +1,33 @@
+/* The free mock card on /exams and /past-papers. */
+.mock-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.mock-links-card {
+  flex: 1 1 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--primary-color);
+  border-radius: var(--radius-md);
+  color: var(--text-dark);
+  text-decoration: none;
+}
+
+.mock-links-card strong {
+  color: var(--primary-color-ink, var(--primary-color));
+}
+
+.mock-links-card span {
+  color: var(--text-medium);
+  font-size: var(--text-sm);
+}
+
+.mock-links-card:hover {
+  background: var(--surface-2);
+}

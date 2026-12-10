@@ -625,6 +625,14 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
         keywords: 'smle past papers, تجميعات سملي, تجميعات SMLE, تجميعات SNLE, اسئلة سملي سابقة',
         alternates: ['ar-SA', 'ar', 'x-default']
     },
+    // Same arrangement again: the real metadata and crawler HTML of the mock
+    // exam pages come from seo/mockExam.js.
+    '/mock-exam': {
+        title: 'اختبار تجريبي مجاني SMLE وSNLE | SQB',
+        description: 'اختبار تجريبي مجاني وقصير بمؤقّت لاختباري SMLE وSNLE بدون حساب، مع النتيجة حسب القسم ومراجعة الإجابات مع الشرح.',
+        keywords: 'اختبار SMLE تجريبي مجاني, اختبار SNLE تجريبي مجاني',
+        alternates: ['ar-SA', 'ar', 'x-default']
+    },
     // Placeholder for the whole /exams section — see resolveRouteKey. No
     // `prerenderHtml`: those files are written by buildExamRoutes in
     // seo/examGuides.js, which postbuild-seo.mjs calls directly. Putting a body
@@ -812,6 +820,7 @@ const enOverlay = {
     '/groups': { title: 'Group plans | SQB', description: 'Share one SQB subscription with your study group: 3 accounts for SAR 250 or 5 for SAR 299 over four months, one payment, invite links you hand out yourself.' },
     '/guides': { title: 'SMLE, SNLE & SDLE study guides | SQB', description: 'Practical guides for the Saudi Commission exams: SMLE, SNLE and SDLE study plans, high-yield topics, and how to review your wrong questions.' },
     '/exams': { title: 'The Saudi licensing exams: SMLE and SNLE | SQB', description: 'Format, blueprint, passing score, eligibility, attempts and test day for the SMLE and SNLE, transcribed from the SCFHS applicant guides.' },
+    '/mock-exam': { title: 'Free SMLE and SNLE mock exams | SQB', description: 'A short timed SMLE or SNLE mock with no account, your score by section and every answer explained.' },
     '/guides/how-to-use-a-question-bank': { title: 'How to Use a Question Bank for the SMLE & SNLE | SQB', description: 'How to use a question bank for the SMLE and SNLE, the Saudi Prometric exams: a diagnostic block, timed sets, reviewing every answer, and weighting topics.' },
     '/guides/smle-study-plan': { title: 'The 12-week SMLE study plan | SQB', description: 'A week-by-week SMLE study plan you can actually follow, built around question practice and spaced review.' },
     '/guides/wrong-questions-method': { title: 'How to review your wrong questions | SQB', description: 'A repeatable method for turning every wrong answer into a question you will never miss again.' },
@@ -855,6 +864,11 @@ function resolveRouteKey(pathname) {
 
     if (pathname.startsWith('/past-papers/')) {
         return '/past-papers';
+    }
+
+    // Only the two real exams: any other slug is a 404 and stays noindex.
+    if (/^\/mock-exam\/(smle|snle)\/?$/.test(pathname)) {
+        return '/mock-exam';
     }
 
     // Every /exams page shares one placeholder; ExamPage.jsx then renders the

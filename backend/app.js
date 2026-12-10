@@ -2728,7 +2728,7 @@ app.post('/api/auth/google', rateLimit(db, 'oauth_google', { windowMs: 5 * 60_00
             // the browser says it came from; best-effort, never blocks the sign-in.
             const touch = req.body.touch && typeof req.body.touch === 'object' ? req.body.touch : {};
             const campaign = {};
-            for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+            for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'from_mock']) {
                 if (typeof touch[key] === 'string') campaign[key] = touch[key].slice(0, 100);
             }
             await recordFunnelEvent(client, {
