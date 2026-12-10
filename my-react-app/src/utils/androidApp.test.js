@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanLink, androidAppConfig, testerSteps, guideSteps, clampStep } from './androidApp.js';
+import { cleanLink, androidAppConfig, testerSteps, guideSteps, openedSteps } from './androidApp.js';
 import copy from '../i18n/copy/androidTesters.js';
 
 test('only https links count (no javascript:, http:, blanks or text)', () => {
@@ -40,7 +40,7 @@ test('a missing test link is said, never drawn as a dead button', () => {
     assert.equal(optIn.missing, copy.en.noLink);
 });
 
-test('guide: four steps in order, in both languages, sign-in matches the account type', () => {
+test('guide: three buttons in order, in both languages, sign-in matches the account type', () => {
     const config = androidAppConfig({
         VITE_ANDROID_GROUP_URL: 'https://groups.google.com/g/x',
         VITE_ANDROID_TESTER_URL: 'https://play.google.com/apps/testing/x',
@@ -49,17 +49,16 @@ test('guide: four steps in order, in both languages, sign-in matches the account
     for (const lang of ['ar', 'en']) {
         const g = copy[lang].guide;
         const steps = guideSteps(config, g, { googleAccount: true });
-        assert.deepEqual(steps.map((s) => s.key), ['group', 'optin', 'install', 'signin']);
-        assert.deepEqual(steps.map((s) => s.href), [config.groupUrl, config.testerUrl, config.downloadUrl, '']);
-        for (const s of steps) assert.ok(s.title && s.lines.length && s.lines.every(Boolean), lang + ' ' + s.key);
-        assert.ok(steps[3].lines.includes(g.steps.signin.google));
-        assert.ok(guideSteps(config, g).at(-1).lines.includes(g.steps.signin.password));
+        assert.deepEqual(steps.map((s) => s.key), ['group', 'optin', 'install']);
+        assert.deepEqual(steps.map((s) => s.href), [config.groupUrl, config.testerUrl, config.downloadUrl]);
+        for (const s of steps) assert.ok(s.title && s.hint, lang + ' ' + s.key);
+        assert.deepEqual(steps[2].notes, [g.signin.google, g.signin.done]);
+        assert.equal(guideSteps(config, g).at(-1).notes[0], g.signin.password);
     }
 });
 
-test('a stored step never points outside the list', () => {
-    assert.equal(clampStep(null, 4), 0);
-    assert.equal(clampStep('2', 4), 2);
-    assert.equal(clampStep('99', 4), 3);
-    assert.equal(clampStep('-1', 4), 0);
+test('only known step keys count as opened', () => {
+    assert.deepEqual(openedSteps(null), []);
+    assert.deepEqual(openedSteps('group,optin'), ['group', 'optin']);
+    assert.deepEqual(openedSteps('2,junk,install'), ['install']);
 });

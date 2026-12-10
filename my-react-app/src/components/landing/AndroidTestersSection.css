@@ -44,16 +44,6 @@
 .atl-info, .atl-action, .atl-form, .atl-done { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
 .atl-card p { margin: 0; }
-.atl-card .atl-gift {
-  align-self: flex-start;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--bg-2563eb-a090);
-  color: var(--text-dark);
-  font-size: 15px;
-  font-weight: 900;
-  line-height: 1.5;
-}
 .atl-body { font-size: 15px; line-height: 1.75; color: var(--text-medium); }
 .atl-terms, .atl-hint { font-size: 13px; line-height: 1.7; color: var(--text-light); }
 .atl-hint a { color: var(--fg-2563eb); font-weight: 700; }
@@ -149,6 +139,22 @@
   text-align: center;
   text-decoration: none;
 }
+/* Its own look: the site's .btn.primary lives in the landing and login
+   stylesheets, which the study home may never load. */
+.atl-card .atl-btn.primary {
+  min-height: 52px;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.atl-card .atl-btn.primary:disabled { opacity: 0.7; cursor: default; }
+.atl-card .atl-btn.primary:focus-visible { outline: 3px solid var(--fg-2563eb); outline-offset: 2px; }
 
 .atl-done-title {
   display: flex;
@@ -192,8 +198,14 @@
 .atl-teaser-text .atl-strip-note { font-weight: 600; color: var(--text-light); }
 .atl-card a.atl-textbtn { display: inline-flex; align-items: center; }
 
+.atl-grid--one { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+.atl-notes { display: flex; flex-direction: column; gap: 4px; margin-block-start: 12px; }
+.atl-card--bare .atl-grid { margin-block-start: 0; }
+
 @media (max-width: 760px) {
   .atl-grid { grid-template-columns: minmax(0, 1fr); }
+  /* The button or form first; the long explanation after it. */
+  .atl-action { order: -1; }
 }
 
 @media (max-width: 480px) {
@@ -264,21 +276,79 @@
   .atl-hub .atl-hub-open { width: 100%; }
 }
 
-/* One-tap join and the one-step-at-a-time guide. */
+/* One-tap join and the three numbered steps (AndroidTesterGuide.jsx). */
 .atl-card .atl-email { font-size: 17px; font-weight: 900; color: var(--text-dark); }
 .atl-guide { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.atl-card .atl-guide-progress { font-size: 13px; font-weight: 800; color: var(--fg-2563eb); }
-.atl-guide-title { margin: 0; font-size: 19px; font-weight: 900; line-height: 1.5; color: var(--text-dark); }
-.atl-card .atl-guide-account {
-  padding: 8px 12px;
-  border: 1px dashed var(--fg-2563eb);
-  border-radius: 10px;
+
+.atl-account {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--fg-2563eb);
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-medium);
+}
+.atl-account strong { font-size: 15px; font-weight: 900; color: var(--text-dark); }
+.atl-card .atl-device {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-2563eb-a090);
   font-size: 14px;
   font-weight: 800;
   line-height: 1.7;
   color: var(--text-dark);
 }
-.atl-guide .atl-steps li { font-size: 15.5px; color: var(--text-dark); }
+
+.atl-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.atl-flow li { min-width: 0; }
+.atl-card .atl-flow-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 2px solid var(--fg-2563eb);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text-dark);
+  text-align: start;
+  text-decoration: none;
+}
+.atl-card .atl-flow-btn.is-next { background: #2563eb; border-color: #2563eb; color: #fff; }
+.atl-flow-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg-2563eb-a090);
+  color: var(--fg-2563eb);
+  font-size: 19px;
+  font-weight: 900;
+}
+.atl-flow-btn.is-next .atl-flow-num { background: #fff; color: #1d4ed8; }
+.atl-flow-text { flex: 1; display: flex; flex-direction: column; min-width: 0; line-height: 1.55; }
+.atl-flow-text strong { font-size: 16.5px; font-weight: 900; }
+.atl-flow-text span { font-size: 13px; font-weight: 600; }
+.atl-flow-text .atl-flow-opened { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+.atl-flow-btn > svg { flex: none; }
+[dir="rtl"] .atl-flow-btn > svg { transform: scaleX(-1); }
+.atl-flow-btn:focus-visible { outline: 3px solid var(--fg-2563eb); outline-offset: 2px; }
+.atl-flow-notes {
+  margin: 6px 0 0;
+  padding-block: 0;
+  padding-inline: 20px 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-medium);
+}
+.atl-card .atl-keep { font-size: 14px; font-weight: 800; line-height: 1.7; color: var(--text-dark); }
+
 .atl-card .atl-textbtn {
   align-self: center;
   min-height: 44px;
@@ -297,3 +367,4 @@
 .atl-help { font-size: 14px; line-height: 1.8; color: var(--text-medium); }
 .atl-help summary { min-height: 32px; font-weight: 800; color: var(--text-dark); cursor: pointer; }
 .atl-help ul { margin: 6px 0 0; padding-inline-start: 20px; }
+.atl-help a { color: var(--fg-2563eb); font-weight: 700; }
