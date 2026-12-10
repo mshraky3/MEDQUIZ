@@ -1,0 +1,356 @@
+/* The free timed mini mock, /mock-exam/*. Everything is scoped under
+   .mock-page and coloured with the theme tokens, so both themes work. Spacing
+   is symmetric or logical: the chrome follows the site language while the
+   question blocks pin themselves to dir="ltr". */
+
+.mock-page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--text-dark);
+  box-sizing: border-box;
+  scroll-margin-top: var(--navbar-h);
+}
+
+.mock-page * {
+  box-sizing: border-box;
+}
+
+.mock-page h1 {
+  margin: 0;
+  font-size: var(--text-3xl);
+  line-height: 1.35;
+}
+
+.mock-page h2 {
+  margin: 0 0 12px;
+  font-size: var(--text-lg);
+}
+
+.mock-page h3 {
+  margin: 16px 0 8px;
+  font-size: var(--text-base);
+}
+
+.mock-page ul,
+.mock-page ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mock-page p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.mock-hero,
+.mock-cta,
+.mock-score {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mock-kicker {
+  color: var(--primary-color-ink, var(--primary-color));
+  font-weight: 700;
+}
+
+.mock-muted {
+  color: var(--text-medium);
+  font-size: var(--text-sm);
+}
+
+.mock-card {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+.mock-cta {
+  align-items: flex-start;
+  border-color: var(--primary-color);
+}
+
+.mock-cta h2,
+.mock-score h1 {
+  margin: 0;
+}
+
+.mock-score {
+  align-items: center;
+  text-align: center;
+}
+
+.mock-page .mock-score-big {
+  font-size: var(--text-5xl);
+  font-weight: 800;
+  color: var(--primary-color-ink, var(--primary-color));
+  line-height: 1.2;
+}
+
+.mock-page .mock-price li {
+  padding: 6px 0;
+  font-weight: 600;
+}
+
+.mock-price .mock-muted {
+  margin-top: 8px;
+}
+
+.mock-section-list li,
+.mock-sections li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+}
+
+.mock-section-list li + li,
+.mock-sections li + li {
+  border-top: 1px solid var(--border-color);
+}
+
+.mock-page progress {
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--surface-tint);
+}
+
+.mock-page progress::-webkit-progress-bar {
+  background: var(--surface-tint);
+}
+
+.mock-page progress::-webkit-progress-value {
+  background: var(--primary-color);
+}
+
+.mock-page progress::-moz-progress-bar {
+  background: var(--primary-color);
+}
+
+.mock-bar {
+  position: sticky;
+  top: var(--navbar-h);
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+}
+
+.mock-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.mock-clock.is-low {
+  color: var(--accuracy-low);
+  text-decoration: underline;
+}
+
+.mock-page .mock-stem {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin-bottom: 14px;
+}
+
+.mock-page .mock-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mock-option {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 48px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-dark);
+  font: inherit;
+  text-align: start;
+}
+
+button.mock-option {
+  cursor: pointer;
+}
+
+.mock-option.is-picked {
+  border-color: var(--primary-color);
+  background: var(--surface-tint);
+}
+
+.mock-option.is-correct {
+  border-color: var(--accuracy-high);
+  background: var(--accuracy-high-bg);
+}
+
+.mock-option.is-wrong {
+  border-color: var(--accuracy-low);
+  background: var(--accuracy-low-bg);
+}
+
+.mock-letter {
+  font-weight: 800;
+}
+
+.mock-option-text {
+  flex: 1 1 60%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mock-tag {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  padding: 2px 8px;
+}
+
+.mock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mock-card .mock-actions {
+  margin-top: 12px;
+}
+
+.mock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 22px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-dark);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mock-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.mock-btn-primary {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #fff;
+}
+
+.mock-btn-primary:hover {
+  background: var(--primary-dark);
+  color: #fff;
+}
+
+.mock-btn-quiet {
+  background: transparent;
+}
+
+.mock-start {
+  width: 100%;
+  max-width: 320px;
+}
+
+.mock-review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mock-review h2 {
+  margin: 0;
+}
+
+.mock-review summary {
+  cursor: pointer;
+}
+
+.mock-verdict {
+  font-weight: 800;
+  margin-inline-end: 8px;
+}
+
+.mock-headline {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-medium);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.mock-review details[open] .mock-headline {
+  display: none;
+}
+
+.mock-review details[open] summary {
+  margin-bottom: 12px;
+}
+
+.mock-explanation p,
+.mock-explanation ul {
+  margin-bottom: 8px;
+}
+
+.mock-explanation ul {
+  list-style: disc;
+  padding-inline-start: 20px;
+}
+
+.mock-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.mock-links-row a {
+  color: var(--primary-color-ink, var(--primary-color));
+}
+
+@media (max-width: 480px) {
+  .mock-page {
+    padding-inline: 12px;
+  }
+
+  .mock-card {
+    padding: 14px;
+  }
+
+  .mock-actions .mock-btn {
+    flex: 1 1 40%;
+    padding-inline: 12px;
+  }
+
+  .mock-cta .mock-btn {
+    width: 100%;
+  }
+}

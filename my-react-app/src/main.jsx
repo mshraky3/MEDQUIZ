@@ -90,6 +90,7 @@ const QuestionPage = lazy(() => import('./components/questions/QuestionPage.jsx'
 const SuccessStories = lazy(() => import('./components/successStories/SuccessStories.jsx'));
 const PastPapersHub = lazy(() => import('./components/pastPapers/PastPapersHub.jsx'));
 const PastPaperCollection = lazy(() => import('./components/pastPapers/PastPaperCollection.jsx'));
+const MockExam = lazy(() => import('./components/mockExam/MockExam.jsx'));
 const TempLinks = lazy(() => import('./components/ADD/TempLinks.jsx'));
 const QuestionReports = lazy(() => import('./components/ADD/QuestionReports.jsx'));
 const SuccessStoriesAdmin = lazy(() => import('./components/ADD/SuccessStoriesAdmin.jsx'));
@@ -245,6 +246,9 @@ const router = createBrowserRouter([{
 
   pub('/past-papers', <PastPapersHub />),
   pub('/past-papers/:slug', <PastPaperCollection />),
+
+  // Free timed mini mock, no account: questions from the published sample only.
+  pub('/mock-exam/:exam', <MockExam />),
 
   // Signed-in
   authed('/quizs', <QUIZS />),

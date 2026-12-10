@@ -21,6 +21,7 @@ import {
 } from '../../seo/pastPapers.js';
 import { questionPath } from '../../seo/publicQuestions.js';
 import '../questions/PublicQuestions.css';
+import MockExamLinks from '../mockExam/MockExamLinks.jsx';
 
 /** /past-papers/:slug — one collection: what it holds, and open samples from it. */
 const PastPaperCollection = () => {
@@ -75,6 +76,8 @@ const PastPaperCollection = () => {
                     <p><Link className="pq-cta-btn" to={`/signup?track=${collection.track}`}>{t.collection.tryFree}</Link></p>
                 )}
             </header>
+
+            <MockExamLinks />
 
             {collection.specialties.length > 0 && (
                 <section>

@@ -15,6 +15,7 @@
 import { track as vercelTrack } from '@vercel/analytics';
 import Globals from '../global.js';
 import { safeGetItem, safeSetItem } from './safeStorage.js';
+import { readMockTag } from './mockTag.js';
 
 export function safeTrack(eventName, payload) {
     try {
@@ -76,7 +77,7 @@ export function trackFunnel(event, props = {}) {
         // The campaign this person last arrived from rides on every event, so any
         // step (signup, /subscribe, pay click, payment) can be grouped by
         // utm_campaign in the admin funnel. An event's own props win.
-        const payload = JSON.stringify({ anon_id: anonId(), event, props: { ...(readTouch() || {}), ...props }, ...(credentials() || {}) });
+        const payload = JSON.stringify({ anon_id: anonId(), event, props: { ...(readTouch() || {}), ...readMockTag(), ...props }, ...(credentials() || {}) });
         if (navigator.sendBeacon) {
             navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }));
         } else {
@@ -118,7 +119,7 @@ function readTouch() {
 
 /** What the server needs to attribute an account it creates itself (Google sign-up). */
 export function signupAttribution() {
-    return { anon_id: anonId(), touch: readTouch() || {} };
+    return { anon_id: anonId(), touch: { ...(readTouch() || {}), ...readMockTag() } };
 }
 
 /**

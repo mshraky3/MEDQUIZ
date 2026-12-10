@@ -25,6 +25,7 @@ import { buildSuccessStoriesRoutes, SUCCESS_STORIES_ROOT } from '../src/seo/succ
 import { buildExamRoutes, EXAMS_ROOT } from '../src/seo/examGuides.js';
 import { SUPPORTED_LANGS, dirFor, stripLocale } from '../src/seo/locales.js';
 import { appendRelatedLinks } from '../src/seo/relatedLinks.js';
+import { appendMockExamLinks, buildMockExamRoutes, MOCK_ROOT } from '../src/seo/mockExam.js';
 import { submitFromBuild } from './indexnow.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -146,6 +147,9 @@ const STORIES_HINT = { priority: '0.6', changefreq: 'weekly' };
 const EXAMS_HUB_HINT = { priority: '0.9', changefreq: 'yearly' };
 const EXAMS_PAGE_HINT = { priority: '0.8', changefreq: 'yearly' };
 
+// A fixed free offer drawn from the published sample.
+const MOCK_EXAM_HINT = { priority: '0.8', changefreq: 'monthly' };
+
 function questionSitemapHint(routePath) {
     if (routePath === QUESTIONS_ROOT) return QUESTION_HUB_HINT;
     // /questions/<specialty> has two segments, /questions/<specialty>/<slug> has three.
@@ -189,6 +193,7 @@ function buildSitemap(routes) {
         (routePath === SUCCESS_STORIES_ROOT ? STORIES_HINT : null) ||
         (routePath === EXAMS_ROOT ? EXAMS_HUB_HINT : null) ||
         (routePath.startsWith(`${EXAMS_ROOT}/`) ? EXAMS_PAGE_HINT : null) ||
+        (routePath.startsWith(`${MOCK_ROOT}/`) ? MOCK_EXAM_HINT : null) ||
         (routePath === QUESTIONS_ROOT || routePath.startsWith(`${QUESTIONS_ROOT}/`)
           ? questionSitemapHint(routePath)
           : routePath === PAST_PAPERS_ROOT || routePath.startsWith(`${PAST_PAPERS_ROOT}/`)
@@ -242,6 +247,7 @@ function buildLlmsTxt(routes) {
     ['Study guides', (p) => p === '/guides' || p.startsWith('/guides/')],
     ['Practice questions, open to everyone', (p) => p === QUESTIONS_ROOT || p.startsWith(`${QUESTIONS_ROOT}/`)],
     ['Past-paper collections', (p) => p === PAST_PAPERS_ROOT || p.startsWith(`${PAST_PAPERS_ROOT}/`)],
+    ['Free timed mock exams, no account', (p) => p.startsWith(`${MOCK_ROOT}/`)],
     ['About the platform', (p) => ['/', '/about', '/faq', '/contact', '/groups', '/telegram', SUCCESS_STORIES_ROOT].includes(p)],
     ['Policies', (p) => ['/privacy', '/terms', '/refund-policy', '/delete-account'].includes(p)],
   ];
@@ -321,11 +327,13 @@ if (!fs.existsSync(templatePath)) {
       ...buildExamRoutes({ lang, footerNav }),
       ...buildSuccessStoriesRoutes(storiesPayload, { footerNav, lang }),
       ...(questionPayload ? buildPublicQuestionRoutes(questionPayload, { footerNav, lang }) : []),
-      ...(questionPayload ? buildPastPaperRoutes(questionPayload, { footerNav, lang }) : [])
+      ...(questionPayload ? buildPastPaperRoutes(questionPayload, { footerNav, lang }) : []),
+      // The mock draws from the published sample, so no sample, no page.
+      ...(questionPayload ? buildMockExamRoutes({ lang, footerNav }) : [])
     ];
   });
   // Related-reading links (language twin, guides <-> exams <-> hubs <-> past papers).
-  const routes = appendRelatedLinks(baseRoutes);
+  const routes = appendMockExamLinks(appendRelatedLinks(baseRoutes));
   const questionRoutes = routes.filter((r) => r.path.includes(QUESTIONS_ROOT));
   const pastPaperRoutes = routes.filter((r) => r.path.includes(PAST_PAPERS_ROOT));
   let count = 0;

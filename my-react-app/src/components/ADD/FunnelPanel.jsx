@@ -60,6 +60,11 @@ const OUTCOME_EVENTS = [
     // A click on any link to a Telegram channel (2026-11-27). Which channel and
     // where it sat are in funnel_events.props (track, placement).
     { event: 'telegram_channel_click', label: 'Telegram channel link clicked (any placement)', of: 'landing_view' },
+    // Free mock exam pages (2026-12-10). Accounts created after its sign-up
+    // button carry props.from_mock on their signup events.
+    { event: 'mock_exam_start', label: 'Free mock exam started', of: 'landing_view' },
+    { event: 'mock_exam_finish', label: 'Free mock exam finished', of: 'mock_exam_start' },
+    { event: 'mock_exam_signup_click', label: 'Free mock exam: sign-up button clicked', of: 'mock_exam_finish' },
     // Retired 2026-08-08 — nothing emits this any more. Kept so a past cohort's
     // count still renders instead of the step just vanishing from the page.
     { event: 'trial_started', label: 'Free trial started (retired)', of: 'signup_otp_verified' },

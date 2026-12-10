@@ -56,8 +56,9 @@ test('every router path is either prerendered or has a SPA rewrite', () => {
   const paths = [...main.matchAll(/\b(?:pub|pubNoFooter|authed|authedNoFooter|admin|withBoundary)\('(\/[^']*)'/g)].map((m) => m[1]);
   assert.ok(paths.length > 30);
   const prerendered = new Set(getPrerenderRoutes('ar').map((r) => r.path));
-  // Prerendered from data at build time: guides, exam pages, questions, past papers.
-  const dataDriven = (p) => /^\/(exams|questions|past-papers|guides)(\/|$)/.test(p);
+  // Prerendered from data at build time: guides, exam pages, questions, past papers,
+  // mock exams (mockExam.test.js checks the emitted paths).
+  const dataDriven = (p) => /^\/(exams|questions|past-papers|guides|mock-exam)(\/|$)/.test(p);
   for (const p of paths) {
     if (p === '/') continue;
     assert.ok(
