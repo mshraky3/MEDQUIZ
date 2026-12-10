@@ -33,6 +33,11 @@ const router = express.Router();
  * name here in the same commit that emits it.
  */
 export const FUNNEL_EVENTS = new Set([
+    // Added 2026-12-10: the free timed mini mock (/mock-exam/*). props.track
+    // is the study track; finish adds score/answered/total/timedOut.
+    'mock_exam_start',
+    'mock_exam_finish',
+    'mock_exam_signup_click',
     'landing_view',
     'landing_cta_signup_click',
     'signup_view',
@@ -83,11 +88,6 @@ export const FUNNEL_EVENTS = new Set([
     // where the link sat (landing, hub, result_nudge, public_page, contact,
     // footer, study_home). Client: utils/telegramClick.js.
     'telegram_channel_click',
-    // Added 2026-12-10: the free timed mini mock (/mock-exam/*). props.track
-    // is the study track; finish adds score/answered/total/timedOut.
-    'mock_exam_start',
-    'mock_exam_finish',
-    'mock_exam_signup_click',
 ]);
 
 const MAX_PROPS_BYTES = 2000;
