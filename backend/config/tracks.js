@@ -100,6 +100,12 @@ export const TRACKS = {
 
 export const TRACK_KEYS = Object.keys(TRACKS);
 
+/**
+ * Not a student track. A question taken out of the bank is moved here instead of being deleted, because a delete
+ * cascades away students' saved answers and their reports about it. No quiz, exam, summary or bot query reads it.
+ */
+export const HIDDEN_TRACK = 'hidden';
+
 export function isValidTrack(value) {
     return typeof value === 'string' && Object.prototype.hasOwnProperty.call(TRACKS, value);
 }

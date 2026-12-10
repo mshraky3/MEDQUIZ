@@ -7,6 +7,7 @@ import Spinner from '../common/Spinner.jsx';
 import Icon from '../common/Icon.jsx';
 import { SHOW_GROUP_PLANS } from '../../config/features.js';
 import AchievementBadges from '../common/AchievementBadges.jsx';
+import MyReportsCard from './MyReportsCard.jsx';
 import SEO from '../common/SEO.jsx';
 import { useCommon, useCopy, useLang } from '../../i18n';
 import { formatDate } from '../../i18n/format.js';
@@ -264,6 +265,8 @@ const AccountPage = () => {
 
                         {/* Badges used to sit at the bottom of the study hub; they live here now. */}
                         {user?.id && <AchievementBadges userId={user.id} />}
+
+                        <MyReportsCard username={user.username} sessionToken={sessionToken} />
 
                         <section className="account-card">
                             <h2 className="account-subheading">{common.theme.label}</h2>

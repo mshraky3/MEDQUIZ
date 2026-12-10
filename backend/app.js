@@ -11,6 +11,7 @@ import { sendMail } from './services/mailer.js';
 import { refusesNewGoogleAccount } from './services/googleSignIn.js';
 import errorReportRoutes from './routes/error-report.js';
 import questionReportsRouter from './routes/question-reports.js';
+import { listReportsOfUser } from './services/reportContributions.js';
 import successStoriesRouter from './routes/success-stories.js';
 import emailCampaignsRouter from './routes/email-campaigns.js';
 import integrityRouter from './routes/integrity.js';
@@ -3082,7 +3083,8 @@ app.get('/admin/stats', adminAuth, async (req, res) => {
         const trackRows = {};
         trackBreakdownRes.rows.forEach((r) => { trackRows[normalizeTrack(r.track)] = r; });
         const contentRows = {};
-        trackContentRes.rows.forEach((r) => { contentRows[normalizeTrack(r.track)] = r; });
+        // Real tracks only: normalizeTrack would fold the hidden questions into medical and overwrite its counts.
+        trackContentRes.rows.filter((r) => isValidTrack(r.track)).forEach((r) => { contentRows[r.track] = r; });
         const byTrack = TRACK_KEYS.map((key) => {
             const u = trackRows[key] || {};
             const c = contentRows[key] || {};
@@ -8148,6 +8150,16 @@ app.use('/api/error-report', rateLimit(db, 'error-report', { windowMs: 60 * 60_0
 
 // Question Reports Routes
 app.use('/api/question-reports', (req, res, next) => { req.db = db; next(); }, questionReportsRouter);
+
+// A student's own question reports and what came of them. The account comes from the session only.
+app.get('/api/my-question-reports', requireSession, async (req, res) => {
+    try {
+        res.json({ success: true, ...(await listReportsOfUser(db, req.accountId)) });
+    } catch (err) {
+        logger.error('[QuestionReports] Failed to fetch own reports:', err);
+        res.status(500).json({ success: false, message: 'Failed to fetch reports' });
+    }
+});
 app.use('/api/success-stories', (req, res, next) => { req.db = db; next(); }, successStoriesRouter);
 
 // Email Campaign Routes (test + cron)
