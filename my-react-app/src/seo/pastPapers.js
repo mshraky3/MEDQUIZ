@@ -68,10 +68,10 @@ const COLLECTION_META = {
     },
     MedicalDecemberRecall: {
         slug: 'smle-december-recall',
-        labelAr: 'تجميعة ديسمبر 2026 للطب البشري (1 إلى 5 ديسمبر)',
-        labelEn: 'December 2026 Recall (SMLE), 1–5 Dec',
-        blurbAr: 'أسئلة SMLE جديدة مجمّعة من ذاكرة المتقدمين بعد اختبارات 1 إلى 5 ديسمبر 2026 (الأيام الخمسة الأولى من الشهر).',
-        blurbEn: 'New SMLE questions compiled from candidates’ memory after the 1 to 5 December 2026 sittings (the first five days of the month).',
+        labelAr: 'تجميعة ديسمبر 2026 للطب البشري (1 إلى 8 ديسمبر)',
+        labelEn: 'December 2026 Recall (SMLE), 1–8 Dec',
+        blurbAr: 'أسئلة SMLE جديدة مجمّعة من ذاكرة المتقدمين بعد اختبارات 1 إلى 8 ديسمبر 2026 (الأيام الثمانية الأولى من الشهر).',
+        blurbEn: 'New SMLE questions compiled from candidates’ memory after the 1 to 8 December 2026 sittings (the first eight days of the month).',
     },
     MedicalNovemberRecall: {
         slug: 'smle-november-recall',

@@ -31,7 +31,7 @@ const quizCopy = {
             startHere: 'ابدأ من هنا',
             pickCollection: 'اختر مجموعة الأسئلة وابدأ مباشرة',
             newTag: 'جديد',
-            featuredDesc: 'تجميعة جديدة مجمّعة من ذاكرة المتقدمين بعد اختبارات 1 إلى 5 ديسمبر 2026.',
+            featuredDesc: 'تجميعة جديدة مجمّعة من ذاكرة المتقدمين بعد اختبارات 1 إلى 8 ديسمبر 2026.',
             // Nursing and dental have no December set: their newest is the November one.
             featuredDescNov: 'تجميعة جديدة مجمّعة من ذاكرة المتقدمين بعد اختبارات نوفمبر 2026.',
             startShort: 'ابدأ',
@@ -203,7 +203,7 @@ const quizCopy = {
             sourceAll: 'الكل',
             questionsUnit: 'سؤال',
             subtitleShort: 'ابدأ سريعاً الآن أو خصّص الاختبار كما تريد.',
-            featuredDesc: 'تجميعة جديدة مجمّعة من ذاكرة المتقدمين بعد اختبارات 1 إلى 5 ديسمبر 2026.',
+            featuredDesc: 'تجميعة جديدة مجمّعة من ذاكرة المتقدمين بعد اختبارات 1 إلى 8 ديسمبر 2026.',
             // Nursing and dental have no December set: their newest is the November one.
             featuredDescNov: 'تجميعة جديدة مجمّعة من ذاكرة المتقدمين بعد اختبارات نوفمبر 2026.',
             yourQuiz: 'اختبارك',
@@ -402,7 +402,7 @@ const quizCopy = {
             startHere: 'Start here',
             pickCollection: 'Pick a collection and start right away',
             newTag: 'New',
-            featuredDesc: 'A new set compiled from candidates’ memory after the 1 to 5 December 2026 sittings.',
+            featuredDesc: 'A new set compiled from candidates’ memory after the 1 to 8 December 2026 sittings.',
             // Nursing and dental have no December set: their newest is the November one.
             featuredDescNov: 'A new set compiled from candidates’ memory after the November 2026 sittings.',
             startShort: 'Start',
@@ -574,7 +574,7 @@ const quizCopy = {
             sourceAll: 'All',
             questionsUnit: 'questions',
             subtitleShort: 'Start straight away, or set the quiz up exactly how you want it.',
-            featuredDesc: 'A new set compiled from candidates’ memory after the 1 to 5 December 2026 sittings.',
+            featuredDesc: 'A new set compiled from candidates’ memory after the 1 to 8 December 2026 sittings.',
             // Nursing and dental have no December set: their newest is the November one.
             featuredDescNov: 'A new set compiled from candidates’ memory after the November 2026 sittings.',
             yourQuiz: 'Your quiz',
