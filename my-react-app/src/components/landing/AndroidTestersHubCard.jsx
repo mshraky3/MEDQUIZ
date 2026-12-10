@@ -14,8 +14,10 @@ const HubOffer = ({ onDismiss }) => {
     const t = useCopy(androidTestersCopy);
     const { dir } = useLang();
     const offer = useAndroidOffer();
-    const [open, setOpen] = useState(false);
+    const [chosen, setChosen] = useState(null);
     const view = hubCardView(offer.view);
+    // A returning tester sees the steps at once; the offer itself waits for a tap.
+    const open = chosen ?? view === 'joined';
 
     useEffect(() => {
         if (!view) return;
@@ -30,7 +32,7 @@ const HubOffer = ({ onDismiss }) => {
 
     const toggle = () => {
         if (!open) trackFunnel('android_offer_click', { button: 'hub_open', placement: 'hub', device: currentDevice() });
-        setOpen(!open);
+        setChosen(!open);
     };
 
     return (
