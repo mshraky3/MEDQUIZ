@@ -7,6 +7,7 @@ import './QuizsHub.css';
 
 import Icon from '../common/Icon.jsx';
 import QuizLauncher from './QuizLauncher.jsx';
+import ResumeCard from './ResumeCard.jsx';
 import AndroidTestersHubCard from '../landing/AndroidTestersHubCard.jsx';
 import { UserContext } from '../../UserContext';
 import { getTypeLabel } from '../../utils/typeLabels';
@@ -334,6 +335,9 @@ const QUIZS = () => {
                     </p>
                 )}
             </header>
+
+            {/* A quiz left half-way comes before anything new. */}
+            <ResumeCard key={`resume-${user?.id}`} accountId={user?.id} />
 
             {/* Android testers offer: small, closable, never blocks the page. */}
             <AndroidTestersHubCard key={id} accountId={id} />

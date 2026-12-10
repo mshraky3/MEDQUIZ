@@ -686,6 +686,42 @@
 .hubx .hubx-review-text span { font-size: var(--text-xs, 0.75rem); line-height: 1.6; color: var(--fg-92400e); }
 .hubx .hubx-review-go { margin-inline-start: auto; color: var(--fg-b45309); flex-shrink: 0; }
 
+/* ---------------------------------------------------- continue a quiz ----- */
+
+.hubx .hubx-resume {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 16px 18px;
+    border: 2px solid var(--primary-color, #2563eb);
+    border-radius: var(--radius-md, 12px);
+    background: var(--surface, #fff);
+    color: var(--text-dark, #0f1e3d);
+    font-family: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.hubx .hubx-resume:hover { box-shadow: var(--shadow-md); }
+.hubx .hubx-resume:focus-visible { outline: 3px solid var(--primary-color, #2563eb); outline-offset: 2px; }
+
+.hubx .hubx-resume-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--surface-tint, #e1eafb);
+    color: var(--primary-color-ink, var(--primary-color, #2563eb));
+    flex-shrink: 0;
+}
+
+.hubx .hubx-resume-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hubx .hubx-resume-text strong { font-size: var(--text-base, 1rem); font-weight: 800; color: var(--text-dark, #0f1e3d); }
+.hubx .hubx-resume-text span { font-size: var(--text-xs, 0.75rem); line-height: 1.6; color: var(--text-medium, #475569); }
+.hubx .hubx-resume-go { margin-inline-start: auto; color: var(--primary-color-ink, var(--primary-color, #2563eb)); flex-shrink: 0; }
+
 /* ---------------------------------------------------------- telegram ----- */
 /* Its own strip. It used to be the fourth cell of the KPI grid, which put a
    promo in a row of the student's own figures and made it read as one. */
