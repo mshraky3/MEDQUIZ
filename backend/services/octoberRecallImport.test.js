@@ -10,11 +10,12 @@ const raw = (extra = {}) => ({
     options: { A: 'MI', B: 'GERD', C: '?', D: 'PE' }, answer_letter: 'B', ...extra,
 });
 
-test('November, then October, lead the medical sources and all are allowed in the session CHECK list', () => {
-    assert.equal(MEDICAL_SOURCES[0], 'MedicalNovemberRecall');
-    assert.equal(MEDICAL_SOURCES[1], 'MedicalOctoberRecall');
-    assert.equal(MEDICAL_SOURCES[2], 'MedicalSeptemberRecall');
-    assert.equal(SOURCE_PRIORITY[MEDICAL][0], 'MedicalNovemberRecall');
+test('December, November, then October, lead the medical sources and all are allowed in the session CHECK list', () => {
+    assert.equal(MEDICAL_SOURCES[0], 'MedicalDecemberRecall');
+    assert.equal(MEDICAL_SOURCES[1], 'MedicalNovemberRecall');
+    assert.equal(MEDICAL_SOURCES[2], 'MedicalOctoberRecall');
+    assert.equal(MEDICAL_SOURCES[3], 'MedicalSeptemberRecall');
+    assert.equal(SOURCE_PRIORITY[MEDICAL][0], 'MedicalDecemberRecall');
     assert.ok(ALL_SESSION_SOURCES.includes('MedicalOctoberRecall'));
     for (const s of MEDICAL_SOURCES) assert.ok(ALL_SESSION_SOURCES.includes(s), s);
 });

@@ -413,7 +413,8 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
     // this cron so the project stays within Vercel's 2-cron (Hobby) limit.
     try {
         // Skipped when out of time: it re-checks "last report >= 167h old" next run.
-        if (!outOfTime()) results.subscriptionReport = await maybeSendSubscriptionReport(db);
+        // DISABLED 2026-12: owner asked to stop the weekly mail; the daily mail already lists every payment.
+        // if (!outOfTime()) results.subscriptionReport = await maybeSendSubscriptionReport(db);
     } catch (err) {
         logger.error('cron/daily-emails subscription report error:', err);
         results.errors.push({ job: 'subscription_report', error: err.message });

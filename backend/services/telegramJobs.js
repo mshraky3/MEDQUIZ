@@ -5,7 +5,7 @@
  * overlapping or repeated call can never double-send.
  */
 
-import { sendQuizPoll, sendMessage, sendPhoto, deleteMessage, siteButton, SITE_URL } from './telegramClient.js';
+import { sendQuizPoll, sendMessage, sendPhoto, deleteMessage, siteButton, stripMarkdown, SITE_URL } from './telegramClient.js';
 import { deleteMessagesAsUser, isUserbotConfigured } from './telegramUserClient.js';
 import { weeklyDigestMessage } from './telegramMessages.js';
 import { renderTopicCard } from './telegramImageService.js';
@@ -132,7 +132,7 @@ async function postExplained(db, track, channel) {
         options,
         '',
         '👇 Answer and explanation (tap to reveal)',
-        `<tg-spoiler><b>${answer}</b>\n\n${escapeHtml(q.explanation)}</tg-spoiler>`,
+        `<tg-spoiler><b>${answer}</b>\n\n${escapeHtml(stripMarkdown(q.explanation))}</tg-spoiler>`,
     ].join('\n').slice(0, 4000);
     const message = await sendMessage(channel, body, { reply_markup: siteButton('Practice more on SQB', `channel_explained_${track}`) });
     await recordSentQuestion(db, { questionId: q.id, context: 'channel_explained' });

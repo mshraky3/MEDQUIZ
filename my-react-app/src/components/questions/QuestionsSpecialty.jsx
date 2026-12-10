@@ -35,8 +35,8 @@ const QuestionsSpecialty = () => {
 
             <header className="pq-hero">
                 <p className="pq-kicker">{group.labelEn}</p>
-                <h1>{t.specialty.title(label)}</h1>
-                <p>{t.specialty.intro(group.questions.length, label)}</p>
+                <h1>{t.specialty.title(label, group.slug)}</h1>
+                <p>{t.specialty.intro(group.questions.length, label, group.slug)}</p>
                 <p><Link className="pq-cta-btn" to={signupPath(group.track)}>{t.cta.button}</Link></p>
             </header>
 

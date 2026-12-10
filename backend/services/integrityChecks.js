@@ -28,6 +28,7 @@ export const INTEGRITY_CHECKS = [
         sql: `SELECT f.session_id, COUNT(*)::int AS n
                 FROM final_quiz_attempts f JOIN questions q ON q.id = f.question_id
                WHERE f.created_at > NOW() - ${WINDOW}
+                 AND f.user_answer <> '' -- a skipped question, not a wrong pairing
                  AND f.user_answer IS DISTINCT FROM q.option1 AND f.user_answer IS DISTINCT FROM q.option2
                  AND f.user_answer IS DISTINCT FROM q.option3 AND f.user_answer IS DISTINCT FROM q.option4
                GROUP BY 1 ORDER BY n DESC LIMIT 10`,
@@ -41,7 +42,10 @@ export const INTEGRITY_CHECKS = [
                 JOIN (SELECT quiz_session_id AS sid, COUNT(*)::int AS n, (COUNT(*) FILTER (WHERE is_correct))::int AS c
                         FROM user_question_attempts GROUP BY 1) t ON t.sid = s.id
                WHERE s.start_time > NOW() - ${WINDOW} AND s.start_time < NOW() - INTERVAL '30 minutes'
-                 AND (s.total_questions <> t.n OR s.correct_answers <> t.c)
+                 -- A timed quiz that ran out has no row for its blank questions (see withUnansweredCount).
+                 AND (s.total_questions <> t.n + CASE WHEN jsonb_typeof(s.session_metadata->'unanswered') = 'number'
+                                                      THEN (s.session_metadata->>'unanswered')::numeric ELSE 0 END
+                      OR s.correct_answers <> t.c)
                ORDER BY s.id DESC LIMIT 10`,
     },
     {
@@ -111,7 +115,7 @@ export const CHECK_INFO = {
     },
     session_totals_differ: {
         name: 'Quiz totals add up',
-        meaning: 'The number of questions a finished quiz says it had must equal the answers saved for it. A gap means some answers never reached the database.',
+        meaning: 'The number of questions a finished quiz says it had must equal the answers saved for it, not counting questions left blank when a timer ran out. A gap means some answers never reached the database.',
     },
     question_key_not_an_option: {
         name: 'Every question has a valid correct answer',

@@ -25,7 +25,10 @@ const AD_ELIGIBLE_PATHS = new Set([
   '/guides/smle-study-plan',
   '/guides/wrong-questions-method',
   '/guides/smle-vs-prometric-differences',
-  '/guides/smle-high-yield-topics'
+  '/guides/smle-high-yield-topics',
+  '/guides/snle-study-plan',
+  '/guides/snle-high-yield-topics',
+  '/guides/sdle-study-plan'
 ]);
 
 // Defense-in-depth: hard block utility, auth, and interactive exam paths.

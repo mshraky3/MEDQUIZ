@@ -250,8 +250,8 @@ export function specialtyPageHtml(group, allSpecialties = [], lang = 'ar') {
       </nav>
       <header class="pq-hero">
         <p class="pq-kicker">${escapeHtml(group.labelEn)}</p>
-        <h1>${escapeHtml(t.specialty.title(label))}</h1>
-        <p>${escapeHtml(t.specialty.intro(group.questions.length, label))}</p>
+        <h1>${escapeHtml(t.specialty.title(label, group.slug))}</h1>
+        <p>${escapeHtml(t.specialty.intro(group.questions.length, label, group.slug))}</p>
         <p><a class="pq-cta-btn" href="${signupHref(lang, group.track)}">${escapeHtml(t.cta.button)}</a></p>
       </header>
       <section>
@@ -408,8 +408,8 @@ export function specialtySeo(group, lang = 'ar') {
     const label = lang === 'en' ? group.labelEn : group.labelAr;
     return {
         path: group.path,
-        title: t.seo.specialtyTitle(group.labelAr, group.labelEn),
-        description: t.seo.specialtyDescription(group.questions.length, group.labelAr, group.labelEn),
+        title: t.seo.specialtyTitle(group.labelAr, group.labelEn, group.slug),
+        description: t.seo.specialtyDescription(group.questions.length, group.labelAr, group.labelEn, group.slug),
         keywords: t.seo.specialtyKeywords(group.labelAr, group.labelEn),
         structuredData: [
             {

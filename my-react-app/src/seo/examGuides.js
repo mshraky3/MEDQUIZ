@@ -14,6 +14,7 @@
  *   /exams/{smle,snle}/passing-score
  *   /exams/{smle,snle}/eligibility
  *   /exams/{smle,snle}/attempts
+ *   /exams/sdle, /exams/prometric   standalone single pages (copy in examStandalone.js)
  *
  * Pages reuse guideArticleHtml, so an exam page and a study guide render from
  * the same block shapes through the same code. The one thing added here is the
@@ -34,6 +35,8 @@ import examGuidesCopy, {
     examPath,
     sharedPagePath,
 } from '../i18n/copy/examGuides.js';
+import standaloneCopy, { SDLE_SOURCE } from '../i18n/copy/examStandalone.js';
+import { STANDALONE_PAGES, standalonePath } from './examPaths.js';
 import { guideArticleHtml } from './prerenderHtml.js';
 import {
     SITE_ORIGIN,
@@ -44,7 +47,7 @@ import {
     schemaLang,
 } from './locales.js';
 
-export { EXAMS_ROOT, EXAM_KEYS, EXAM_PAGES, SHARED_PAGES, examPagePath, examPath, sharedPagePath };
+export { EXAMS_ROOT, EXAM_KEYS, EXAM_PAGES, SHARED_PAGES, STANDALONE_PAGES, examPagePath, examPath, sharedPagePath, standalonePath };
 
 const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1';
 
@@ -74,6 +77,8 @@ const KEYWORDS = {
         'format': 'شكل اختبار SMLE, عدد أسئلة SNLE, مدة اختبار الهيئة, الأسئلة التجريبية',
         'test-day': 'يوم اختبار SMLE, ما تحتاجه في مركز بروميتريك, هوية اختبار الهيئة, التأخر عن الاختبار',
         'dates': 'مواعيد اختبار SMLE, مواعيد اختبار SNLE, مواعيد اختبار SDLE, فترات اختبارات الهيئة 2027',
+        sdle: 'اختبار SDLE, اختبار الرخصة السعودية لطب الأسنان, درجة النجاح في SDLE, توزيع اختبار SDLE, شروط التقديم على SDLE',
+        prometric: 'اختبار برومترك, برومترك الهيئة السعودية, مراكز برومترك, حجز موعد برومترك, SMLE SNLE SDLE',
         blueprint: (label) => `توزيع اختبار ${label}, ${label} blueprint, مواضيع اختبار ${label}, نسب اختبار ${label}`,
         'passing-score': (label) => `درجة النجاح في ${label}, نتيجة اختبار ${label}, مقياس 200 800, متى تظهر نتيجة ${label}`,
         eligibility: (label) => `شروط التقديم على ${label}, تسجيل اختبار ${label}, تصريح الجدولة, حجز موعد بروميتريك`,
@@ -84,6 +89,8 @@ const KEYWORDS = {
         'format': 'SMLE format, SNLE format, how many questions SMLE, pilot questions, exam timing',
         'test-day': 'SMLE test day, Prometric Saudi, exam ID requirements, arriving late for SMLE',
         'dates': 'SMLE exam dates, SNLE exam dates, SDLE exam dates, SCFHS testing periods 2027',
+        sdle: 'SDLE exam, Saudi dental licensing exam, SDLE passing score, SDLE blueprint, SDLE eligibility',
+        prometric: 'Prometric Saudi, SCFHS Prometric, Prometric test centre, book Prometric, SMLE SNLE SDLE',
         blueprint: (label) => `${label} blueprint, ${label} content outline, ${label} topics, what is on the ${label}`,
         'passing-score': (label) => `${label} passing score, ${label} results, 200-800 scale, when do ${label} results come out`,
         eligibility: (label) => `${label} eligibility, ${label} registration, scheduling permit, book ${label} Prometric`,
@@ -123,14 +130,26 @@ const withSource = (page, lang, sourceKey) => ({
     sections: [...page.sections, sourceSectionFor(lang, sourceKey)],
 });
 
-/** The cards an exam hub links to: its four pages plus the two shared ones. */
+/** The standalone pages (SDLE, Prometric), linked from every other exam page. */
+function standaloneCards(lang) {
+    const s = standaloneCopy[lang] || standaloneCopy.ar;
+    return STANDALONE_PAGES.map((page) => ({ path: standalonePath(page), title: s[page].title }));
+}
+
+/** The cards an exam hub links to: its four pages plus the shared and standalone ones. */
 export function hubCards(lang, exam) {
     const t = copyFor(lang);
     const own = t.exams[exam].pages;
     return [
         ...EXAM_PAGES.map((page) => ({ path: examPagePath(exam, page), title: own[page].title })),
+        ...standaloneCards(lang),
         ...SHARED_PAGES.map((page) => ({ path: sharedPagePath(page), title: t.shared[page].title })),
     ];
+}
+
+/** What a standalone page links to: the exam hubs, the other standalone page, the shared pages. */
+function standaloneRelated(lang) {
+    return rootCards(lang);
 }
 
 /** Every page on the site's exam section, for the root hub's card list. */
@@ -138,6 +157,7 @@ function rootCards(lang) {
     const t = copyFor(lang);
     return [
         ...EXAM_KEYS.map((exam) => ({ path: examPath(exam), title: t.exams[exam].hub.title })),
+        ...standaloneCards(lang),
         ...SHARED_PAGES.map((page) => ({ path: sharedPagePath(page), title: t.shared[page].title })),
     ];
 }
@@ -166,6 +186,14 @@ export function resolveExamRoute(path, lang = 'ar') {
             const page = key === 'dates' ? t.shared[key] : withSource(t.shared[key], lang, 'shared');
             return { kind: 'shared', page, cards: rootCards(lang) };
         }
+        if (STANDALONE_PAGES.includes(key)) {
+            const s = standaloneCopy[lang] || standaloneCopy.ar;
+            const src = lang === 'en' ? SDLE_SOURCE.nameEn : SDLE_SOURCE.nameAr;
+            const retrieved = lang === 'en' ? SDLE_SOURCE.retrievedEn : SDLE_SOURCE.retrievedAr;
+            const source = key === 'sdle' ? t.sourceSection(src, SDLE_SOURCE.url, retrieved) : s.prometricSource();
+            const page = { ...s[key], sections: [...s[key].sections, source] };
+            return { kind: 'standalone', exam: null, standalone: key, page, cards: standaloneRelated(lang, key) };
+        }
         if (EXAM_KEYS.includes(key)) {
             return { kind: 'hub', exam: key, page: t.exams[key].hub, cards: hubCards(lang, key) };
         }
@@ -193,6 +221,7 @@ export function examRoutePaths() {
             examPath(exam),
             ...EXAM_PAGES.map((page) => examPagePath(exam, page)),
         ]),
+        ...STANDALONE_PAGES.map(standalonePath),
     ];
 }
 
@@ -230,15 +259,17 @@ export function examSeo(path, lang = 'ar') {
     const resolved = resolveExamRoute(path, lang);
     if (!resolved) return null;
     const t = copyFor(lang);
-    const { kind, exam, page } = resolved;
+    const { kind, exam, page, standalone } = resolved;
     const url = absoluteUrl(localizedPath(path, lang));
-    const description = describe(page.intro);
+    // A page may carry a hand-written snippet; the rest derive it from the intro.
+    const description = page.metaDescription || describe(page.intro);
 
     const kindKey = kind === 'root' ? 'root'
         : kind === 'shared' ? path.slice(EXAMS_ROOT.length + 1)
+            : kind === 'standalone' ? standalone
             : kind === 'hub' ? 'blueprint'
                 : path.split('/').pop();
-    const label = exam ? t.exams[exam].label : 'SMLE / SNLE';
+    const label = exam ? t.exams[exam].label : 'SMLE / SNLE / SDLE';
 
     return {
         title: `${page.title} | SQB`,

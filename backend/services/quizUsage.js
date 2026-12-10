@@ -25,3 +25,24 @@ export function quizUsage({ questionIds, answeredQuestionIds, totalQuestions }) 
     const used = [...new Set(all.map(Number))].filter((id) => answered.has(id));
     return { questionIds: used, billable: used.length };
 }
+
+/**
+ * The session_metadata to store: how many submitted questions were left blank.
+ *
+ * A timed quiz that runs out stores total_questions for the whole quiz but only
+ * the answered ones get an attempt row. Without this number the nightly integrity
+ * check cannot tell that gap from answers that were lost on the way. A question
+ * the client says it answered is never counted here, so a lost answer still shows.
+ *
+ * `unanswered` is always the server's number: one sent by the client is dropped.
+ */
+export function withUnansweredCount(metadata, { questionIds, answeredQuestionIds, totalQuestions }) {
+    const out = metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? { ...metadata } : {};
+    delete out.unanswered;
+    if (!Array.isArray(questionIds) || !Array.isArray(answeredQuestionIds)) return out;
+    if (questionIds.length !== Number(totalQuestions)) return out;
+    const answered = new Set(answeredQuestionIds.map(Number));
+    const blank = questionIds.filter((id) => !answered.has(Number(id))).length;
+    if (blank > 0) out.unanswered = blank;
+    return out;
+}

@@ -46,8 +46,10 @@ import {
 import summaryContent from './content/summaryHtml/index.js';
 import { notifyBackendError, configureAlertThrottle } from './services/errorNotificationService.js';
 import { recomputeSessionSummary } from './services/sessionSummary.js';
+import { saveFinalQuiz } from './services/finalQuizSave.js';
 import { validationMode, judgeAttempts, judgeAnswer, loadQuestionsById, summarizeJudgements } from './services/attemptValidation.js';
 import { deleteAccountData, DELETION_OUTCOME } from './services/accountDeletionService.js';
+import { resetUserProgress, recordProgressReset, ensureProgressResetLogTable } from './services/progressResetService.js';
 // Shared logging + the "no silent 500" interceptor. logger and
 // isTransientConnectionError used to be defined locally in this file; they now
 // live in one module so the route files can use the same ones.
@@ -62,13 +64,14 @@ import {
     DEFAULT_TRACK, TRACK_KEYS, TRACKS, isValidTrack, normalizeTrack,
     specialtyKeys, trackLabelAr, trackLabelEn, trackForSpecialty,
 } from './config/tracks.js';
+import { SESSION_USABLE_SQL, isSessionValid, revokeSession, setPasswordAndEndSession } from './services/sessionLifecycle.js';
 import { PICKABLE_SOURCES, SOURCE_PRIORITY, SELECTABLE_SOURCES, resolveSources, ALL_SESSION_SOURCES } from './config/sources.js';
 import { makeCheckCompletionHandler } from './services/completionCheck.js';
 import { runRecallImport } from './services/recallImportService.js';
 import { markQuestionsSeen, MAX_SEEN_IDS } from './services/seenService.js';
 import { recordAttemptsBatch } from './services/attemptsBatch.js';
 import { spendFreeAllowance } from './services/quizCharge.js';
-import { quizUsage } from './services/quizUsage.js';
+import { quizUsage, withUnansweredCount } from './services/quizUsage.js';
 import { insertFinalQuizAttempts, jsonBodyParser, FINAL_QUIZ_JSON_LIMIT } from './services/finalQuizAttempts.js';
 import { ensureQuestionImagesTables, attachQuestionImages } from './services/questionImagesService.js';
 import { isDisposableEmail, DISPOSABLE_EMAIL_MESSAGE } from './utils/disposableEmail.js';
@@ -1753,6 +1756,17 @@ const ensureQuestionImagesSchema = async () => {
 };
 // Kicked off from bootstrapAll() below.
 
+// progress_reset_log: one audit row per committed "reset my progress" (see services/progressResetService.js).
+// The table is created behind an advisory lock so concurrent cold starts cannot collide on the catalog.
+const ensureProgressResetLogSchema = async () => {
+    try {
+        await ensureProgressResetLogTable(db);
+        logger.info('progress_reset_log ensured');
+    } catch (err) {
+        reportBootstrapFailure('ensureProgressResetLogSchema', err);
+    }
+};
+
 const ensureSummariesTables = async () => {
     try {
         await db.query(`
@@ -2085,7 +2099,11 @@ const ensureOAuthColumns = async () => {
 // 15: question_images + question_image_links (additive, ensureQuestionImagesSchema).
 // 16: check_valid_quiz_source rebuilt again to accept MedicalNovemberRecall, DentalRecall2025 and NursingRecall
 //     (the 16 Nov 2026 batch; the code imports no data, see docs/CONTENT_INTAKE.md).
-const SCHEMA_BOOTSTRAP_VERSION = 17;
+// 18: check_valid_quiz_source rebuilt again to accept MedicalDecemberRecall (NOT VALID, so existing rows are never
+//     rejected; the collection stays empty and hidden until rows carry the key).
+// 19: progress_reset_log + idx_progress_reset_log_user_reset_at (additive, ensureProgressResetLogSchema; audit rows
+//     for "reset my progress", written inside the reset transaction). Reset works with or without the table.
+const SCHEMA_BOOTSTRAP_VERSION = 19;
 const _versionGuard = newGuardState();
 async function bootstrapAll() {
     // A failed or slow version check must NEVER start the full DDL list (7 Nov 2026: 25 instances x ~100 statements
@@ -2114,6 +2132,7 @@ async function bootstrapAll() {
     await ensureSuggestionsTable();
     await ensureSummariesTables();
     await ensureQuestionImagesSchema();
+    await ensureProgressResetLogSchema();
     await ensureTelegramSchema();
     await ensureOAuthColumns();
     try {
@@ -2740,28 +2759,13 @@ app.post('/session-validate', async (req, res) => {
     // token from the Authorization header (preferred) or the body.
     const { sessionToken } = getSessionCredentials(req);
     try {
-        // username === email for every account, so the old
-        // `(username = $1 OR email = $1)` pair matched the same row twice.
-        // The client still labels this field `username` in its stored session
-        // object; the value it holds is the email.
-        const user = await db.query(
-            "SELECT id, logged, logged_date, session_token FROM accounts WHERE email = $1",
-            [username]
-        );
-        const userRow = user.rows[0];
-        if (!userRow) {
-            return res.status(401).json({ valid: false, message: 'User not found' });
-        }
-        const now = new Date();
-        const lastLogin = new Date(userRow.logged_date);
-        const fresh = userRow.logged && (now - lastLogin < SESSION_TIMEOUT_MS);
-        const tokenMatches = !!sessionToken && userRow.session_token === sessionToken;
-        if (fresh && tokenMatches) {
+        // username === email for every account. The client still labels this
+        // field `username` in its stored session object.
+        if (await isSessionValid(db, username, sessionToken)) {
             return res.status(200).json({ valid: true });
         }
-        // Don't clear `logged` here: a token mismatch means THIS token is stale
-        // (another device may hold the live session) — flipping logged=false would
-        // disrupt the valid session. Simply report this session as invalid.
+        // Don't clear anything here: a token mismatch means THIS token is stale
+        // (another device may hold the live session). Simply report it invalid.
         return res.status(200).json({ valid: false, message: 'Session expired' });
     } catch (error) {
         console.error(error);
@@ -2777,15 +2781,12 @@ app.post('/logout', async (req, res) => {
         return res.status(400).json({ message: 'Username is required' });
     }
     try {
-        // Only clear `logged` when the caller presents the account's current
+        // Only end the session when the caller presents the account's current
         // session token — otherwise anyone who knows a username could force-log
         // that account out without ever being signed in as them. Always report
         // success either way so the client can clear its local session freely.
         if (sessionToken) {
-            await db.query(
-                "UPDATE accounts SET logged = false WHERE username = $1 AND session_token = $2",
-                [username, sessionToken]
-            );
+            await revokeSession(db, username, sessionToken);
             invalidateSessionCache(username); // drop cached session so it can't be reused
         }
         res.status(200).json({ message: 'Logout successful' });
@@ -3745,7 +3746,9 @@ app.get('/user-analysis/:userId', requireSession, requireOwnUser('userId'), asyn
 
 
 /**
- * Wipe one user's performance history so they can start over.
+ * Wipe one user's performance history so they can start over: quizzes, mock/final
+ * exams, answers, statistics, question progress and streak (the table list lives
+ * in services/progressResetService.js and has a test).
  *
  * DESTRUCTIVE AND IRREVERSIBLE — there is no undo and no backup taken.
  * Ownership is enforced by requireOwnUser — without it, any signed-in user
@@ -3763,32 +3766,16 @@ app.get('/user-analysis/:userId', requireSession, requireOwnUser('userId'), asyn
  * allowance. Same rule as POST /api/reset-progress.
  */
 app.post('/user-analysis/:userId/reset', requireSession, requireOwnUser('userId'), subscriberOnly, async (req, res) => {
-    const { userId } = req.params;
-
-    const TABLES = [
-        'user_question_attempts',
-        'user_quiz_sessions',
-        'user_topic_analysis',
-        'user_question_progress',
-        'user_streaks',
-        'user_analysis',
-    ];
+    // The id comes from the validated session (requireOwnUser already proved the
+    // URL id matches it), never from the URL text itself.
+    const userId = req.accountId;
 
     const client = await db.connect();
     try {
         await client.query('BEGIN');
-        const deleted = {};
-        for (const t of TABLES) {
-            try {
-                const r = await client.query(`DELETE FROM ${t} WHERE user_id = $1`, [userId]);
-                deleted[t] = r.rowCount;
-            } catch (e) {
-                // A table that does not exist on this deployment must not abort
-                // the whole reset — record it and carry on.
-                if (e.code === '42P01') { deleted[t] = null; continue; }
-                throw e;
-            }
-        }
+        const deleted = await resetUserProgress(client, userId);
+        // Audit row in the same transaction (own savepoint: a failure here never blocks the reset).
+        await recordProgressReset(client, { userId, source: 'POST /user-analysis/:userId/reset', deleted, log: logger });
         await client.query('COMMIT');
         logger.info('Analytics reset', { userId, deleted });
         res.json({ success: true, deleted });
@@ -4079,7 +4066,9 @@ app.get('/api/track-content-status', requireSession, async (req, res) => {
         bySource.rows.forEach((r) => { countBySource[r.source] = r.total; });
         const completedCountBySource = {};
         completedBySource.rows.forEach((r) => { completedCountBySource[r.source] = r.completed; });
-        const priorityOrder = SOURCE_PRIORITY[track] || [];
+        // Rank only collections that actually have questions, so an empty one (a new month before its rows are attached)
+        // never shifts the badge numbers of the others.
+        const priorityOrder = (SOURCE_PRIORITY[track] || []).filter((s) => (countBySource[s] || 0) > 0);
         const selectableSources = (PICKABLE_SOURCES[track] || [])
             .filter((s) => (countBySource[s] || 0) > 0)
             .map((s) => {
@@ -4827,7 +4816,11 @@ app.post('/quiz-sessions', requireSession, async (req, res) => {
                 device_type,
                 clampSeconds(fastest_question_time),
                 clampSeconds(slowest_question_time),
-                JSON.stringify(session_metadata),
+                JSON.stringify(withUnansweredCount(session_metadata, {
+                    questionIds: question_ids,
+                    answeredQuestionIds: answered_question_ids,
+                    totalQuestions: total_questions,
+                })),
                 endTime
             ]
         );
@@ -5677,16 +5670,30 @@ app.post('/api/reset-progress', requireSession, subscriberOnly, async (req, res)
         values.push(typeList);
     }
 
+    // One transaction so the audit row (progress_reset_log) exists if and only if the delete committed.
+    let client;
     try {
-        const del = await db.query(
+        client = await db.connect();
+        await client.query('BEGIN');
+        const del = await client.query(
             `DELETE FROM user_question_progress WHERE ${conditions.join(' AND ')}`,
             values
         );
+        await recordProgressReset(client, {
+            userId,
+            source: 'POST /api/reset-progress',
+            deleted: { user_question_progress: del.rowCount },
+            log: logger,
+        });
+        await client.query('COMMIT');
 
         res.json({ success: true, cleared: del.rowCount, message: 'Progress reset successfully' });
     } catch (err) {
+        if (client) await client.query('ROLLBACK').catch(() => {});
         console.error('Error resetting progress:', err);
         res.status(500).json({ message: 'Failed to reset progress' });
+    } finally {
+        if (client) client.release();
     }
 });
 
@@ -6149,7 +6156,17 @@ app.delete('/users/:userId', adminAuth, async (req, res) => {
                 [userId]
             );
 
-            // 6. Finally, delete the user account from accounts table
+            // 6. Reset-audit rows (no foreign key; own savepoint so a missing table cannot abort the delete)
+            await client.query('SAVEPOINT sp_reset_log_del');
+            try {
+                await client.query('DELETE FROM progress_reset_log WHERE user_id = $1', [userId]);
+                await client.query('RELEASE SAVEPOINT sp_reset_log_del');
+            } catch (_e) {
+                await client.query('ROLLBACK TO SAVEPOINT sp_reset_log_del');
+                await client.query('RELEASE SAVEPOINT sp_reset_log_del');
+            }
+
+            // 7. Finally, delete the user account from accounts table
             const result = await client.query(
                 'DELETE FROM accounts WHERE id = $1 RETURNING username',
                 [userId]
@@ -6367,7 +6384,7 @@ function requireSession(req, res, next) {
         return next();
     }
 
-    db.query('SELECT id, session_token, track FROM accounts WHERE username = $1', [username])
+    db.query(`SELECT id, session_token, track FROM accounts WHERE username = $1 AND ${SESSION_USABLE_SQL}`, [username])
         .then(result => {
             if (!result.rows.length || result.rows[0].session_token !== sessionToken) {
                 sessionCache.delete(username); // evict any stale entry
@@ -7184,11 +7201,9 @@ app.post('/api/auth/reset-password', rateLimit(db, 'reset-password', { windowMs:
         // Mark OTP used
         await db.query('UPDATE signup_otps SET used = TRUE WHERE id = $1', [otpCheck.id]);
 
-        // Update password
-        await db.query(
-            'UPDATE accounts SET password = $1 WHERE email = $2',
-            [lowerPassword, lowerEmail]
-        );
+        // Update password, and end whatever sign-in the old one opened.
+        await setPasswordAndEndSession(db, lowerEmail, lowerPassword);
+        invalidateSessionCache(lowerEmail);
 
         logger.info('Password reset successful', { email: lowerEmail });
         return res.status(200).json({ success: true, message: 'Password reset successfully' });
@@ -7776,11 +7791,9 @@ app.post('/final-quiz/submit', requireSession, requireOwnBodyUser('userId'), sub
         sessionMetadata,
         questionIds = [], // Array of question IDs used in the quiz
         questionAttempts = [], // Array of question attempts with user answers
-        // See the identical field on POST /quiz-sessions. QUIZ.jsx submits both
-        // endpoints through the same retrying helper, so this one needs the
-        // same guard: without it a first attempt that committed but never
-        // reached the browser would come back as a SECOND mock-exam result in
-        // the student's history.
+        // See the identical field on POST /quiz-sessions. The web and Android
+        // clients retry this endpoint too, so it needs a guard of its own:
+        // services/finalQuizSave.js.
         retry_attempt = 0
     } = req.body;
 
@@ -7801,96 +7814,21 @@ app.post('/final-quiz/submit', requireSession, requireOwnBodyUser('userId'), sub
 
         const score = totalQuestions > 0 ? (correctAnswers / totalQuestions) * 100 : 0;
 
-        logger.info('Inserting final quiz session into database', {
-            userId,
-            questionType,
-            source,
-            totalQuestions,
-            correctAnswers,
-            score,
-            timeTaken,
-            timeLimit
-        });
-        // Only on a declared retry, so the normal path costs nothing: has this
-        // exact submission already been recorded in the last two minutes?
-        let result = null;
-        if (Number(retry_attempt) > 0) {
-            const already = await db.query(
-                `SELECT id, session_id FROM final_review_sessions
-                  WHERE user_id = $1 AND total_questions = $2 AND correct_answers = $3
-                    AND time_taken IS NOT DISTINCT FROM $4
-                    AND start_time > NOW() - INTERVAL '2 minutes'
-                  ORDER BY id DESC LIMIT 1`,
-                [userId, totalQuestions, correctAnswers, timeTaken]
-            );
-            if (already.rows.length > 0) {
-                logger.info('Client retried a final-quiz submission that had already been recorded', {
-                    userId, id: already.rows[0].id, retry_attempt,
-                });
-                result = already;
-            }
-        }
-
-        if (!result) result = await db.query(`
-            INSERT INTO final_review_sessions (
-                user_id,
-                question_type,
-                source,
-                total_questions,
-                correct_answers,
-                score,
-                time_taken,
-                time_limit,
-                end_time,
-                session_metadata,
-                question_ids
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CURRENT_TIMESTAMP, $9, $10)
-            RETURNING id, session_id
-        `, [
-            userId,
-            questionType,
-            source,
-            totalQuestions,
-            correctAnswers,
-            score,
-            timeTaken,
-            timeLimit,
-            JSON.stringify(sessionMetadata || {}),
-            questionIds
-        ]);
-
-        const sessionId = result.rows[0].id;
-        const sessionUuid = result.rows[0].session_id;
-
-        logger.info('Final quiz session inserted successfully', {
-            sessionId,
-            sessionUuid,
-            userId,
-            score
-        });
-
-        // Insert question attempts if provided
-        if (questionAttempts && questionAttempts.length > 0) {
-            logger.info('Inserting question attempts', {
-                sessionId,
-                attemptsCount: questionAttempts.length
-            });
-
+        // Everything that only reads runs before the save, so a failure up to
+        // here writes nothing and the transaction stays short.
+        let attemptsToStore = [];
+        let unpaired = null; // reported after the save, when the session has an id
+        const hasAttempts = Boolean(questionAttempts && questionAttempts.length > 0);
+        if (hasAttempts) {
             // Server-side pairing check (services/attemptValidation.js): the key and
             // is_correct come from the questions table, not from the browser.
-            let attemptsToStore = questionAttempts;
+            attemptsToStore = questionAttempts;
             const mode = validationMode();
             if (mode !== 'off') {
                 const questions = await loadQuestionsById(db, questionAttempts.map((a) => a.questionId));
                 const judged = questionAttempts.map((a) => judgeAnswer(questions.get(Number(a.questionId)), a.userAnswer));
                 const bad = judged.filter((v) => v.status === 'not_an_option' || v.status === 'unknown_question').length;
-                if (bad > 0) {
-                    logger.warn('ATTEMPT_NOT_AN_OPTION', { userId, sessionId, bad, total: judged.length, mode });
-                    if (bad >= 3 && bad >= Math.ceil(judged.length * 0.2)) {
-                        notifyBackendError(new Error('ATTEMPT_PAIRING_SUSPECT: final exam answers do not belong to their questions'), req,
-                            { userId, sessionId, bad, total: judged.length, mode }).catch(() => { /* already logged */ });
-                    }
-                }
+                if (bad > 0) unpaired = { bad, total: judged.length, mode };
                 attemptsToStore = questionAttempts
                     .map((a, i) => {
                         const v = judged[i];
@@ -7901,18 +7839,47 @@ app.post('/final-quiz/submit', requireSession, requireOwnBodyUser('userId'), sub
                     })
                     .filter((a, i) => !(mode === 'enforce' && (judged[i].status === 'not_an_option' || judged[i].status === 'unknown_question')));
             }
+        }
 
-            // One multi-row INSERT per 1,000 answers instead of one query per
-            // answer (1,200 round trips inside a 60 s function before).
-            await insertFinalQuizAttempts(db, sessionId, attemptsToStore);
+        // The history row and its answers (one multi-row INSERT per 1,000, not
+        // 1,200 round trips inside a 60 s function) commit together or not at
+        // all, and a declared retry of an exam already saved adds nothing.
+        const saved = await saveFinalQuiz(db, {
+            userId,
+            questionType,
+            source,
+            totalQuestions,
+            correctAnswers,
+            score,
+            timeTaken,
+            timeLimit,
+            sessionMetadata,
+            questionIds
+        }, attemptsToStore, { isRetry: Number(retry_attempt) > 0 });
+
+        const sessionId = saved.id;
+        const sessionUuid = saved.sessionUuid;
+
+        if (saved.reused) {
+            logger.info('Client retried a final-quiz submission that had already been recorded', {
+                userId, id: sessionId, retry_attempt,
+            });
+        }
+
+        if (unpaired) {
+            logger.warn('ATTEMPT_NOT_AN_OPTION', { userId, sessionId, ...unpaired });
+            if (unpaired.bad >= 3 && unpaired.bad >= Math.ceil(unpaired.total * 0.2)) {
+                notifyBackendError(new Error('ATTEMPT_PAIRING_SUSPECT: final exam answers do not belong to their questions'), req,
+                    { userId, sessionId, ...unpaired }).catch(() => { /* already logged */ });
+            }
+        }
+
+        if (hasAttempts) {
+            // After the commit on purpose: it swallows its own errors, and a
+            // failed statement inside a transaction turns COMMIT into a rollback.
             await recomputeSessionSummary(db, sessionId, userId, {
                 final: true,
                 onError: (e) => logger.warn('Final session summary recompute failed', { error: e.message }),
-            });
-
-            logger.info('Question attempts inserted successfully', {
-                sessionId,
-                attemptsCount: questionAttempts.length
             });
         }
 

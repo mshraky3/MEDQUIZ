@@ -1,15 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Globals from '../../global.js';
 import Icon from '../common/Icon.jsx';
+import { UserContext } from '../../UserContext';
 import { useCopy, LocaleLink as Link } from '../../i18n';
 import androidTestersCopy from '../../i18n/copy/androidTesters.js';
 import { androidAppConfig, testerSteps, guideSteps } from '../../utils/androidApp.js';
 import AndroidTesterGuide from './AndroidTesterGuide.jsx';
-import { looksLikeEmail, joinErrorKey } from '../../utils/androidTesters.js';
+import { looksLikeEmail, joinErrorKey, currentDevice, hubDismissKey } from '../../utils/androidTesters.js';
 import { ANDROID_ANCHOR, ANDROID_SIGNUP_PATH, rememberAndroidReturn, clearAndroidReturn } from '../../utils/androidReturn.js';
 import { trackFunnel } from '../../utils/analytics.js';
-import { safeGetSessionItem, safeSetSessionItem } from '../../utils/safeStorage.js';
+import { safeGetSessionItem, safeSetSessionItem, safeRemoveItem } from '../../utils/safeStorage.js';
 import './AndroidTestersSection.css';
 
 // Build-time links of the "next steps": see utils/androidApp.js.
@@ -27,6 +28,7 @@ const AndroidTestersSection = ({ offer, placement = 'landing' }) => {
     const t = useCopy(androidTestersCopy);
     const { hash } = useLocation();
     const { view, status, setStatus, username, sessionToken } = offer;
+    const { user } = useContext(UserContext);
     const [email, setEmail] = useState('');
     const [otherEmail, setOtherEmail] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -68,13 +70,19 @@ const AndroidTestersSection = ({ offer, placement = 'landing' }) => {
             observer.disconnect();
             if (safeGetSessionItem(key)) return;
             safeSetSessionItem(key, '1');
-            trackFunnel('android_offer_view', { state: view });
+            trackFunnel('android_offer_view', { state: view, device: currentDevice() });
         }, { threshold: 0.35 });
         observer.observe(node);
         return () => observer.disconnect();
     }, [visible, view, placement]);
 
-    const clicked = (button) => trackFunnel('android_offer_click', { button, placement });
+    const clicked = (button) => trackFunnel('android_offer_click', { button, placement, device: currentDevice() });
+
+    // Back here after logging in, the same as after signing up.
+    const startLogin = () => {
+        rememberAndroidReturn(ANDROID_ANCHOR);
+        clicked('login');
+    };
 
     const startSignup = () => {
         // Set here as well as on /signup, so the "already have an account? log in"
@@ -106,10 +114,14 @@ const AndroidTestersSection = ({ offer, placement = 'landing' }) => {
                 setError(t.errors[joinErrorKey(data.reason)] || t.errors.generic);
                 return;
             }
-            trackFunnel('android_offer_joined', { placement });
+            trackFunnel('android_offer_joined', { placement, device: currentDevice() });
             setStatus((prev) => ({
                 ...prev, joined: true, playEmail: data.playEmail, left: data.left, redeemed: false,
             }));
+            // A card closed before joining must not hide the steps on the study home.
+            if (user?.id) safeRemoveItem(hubDismissKey(user.id));
+            // The form is replaced by the steps: start them from the top.
+            requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: 'start' }));
         } catch (_) {
             setError(t.errors.generic);
         } finally {
@@ -121,28 +133,46 @@ const AndroidTestersSection = ({ offer, placement = 'landing' }) => {
 
     const showOffer = view === 'guest' || view === 'join' || view === 'full';
 
+    // Joined with a group as the tester list: the three buttons.
+    const showSteps = view === 'joined' && !!CONFIG.groupUrl;
+    // The study home bar above already says what this is.
+    const bare = showSteps && placement === 'hub';
+    const title = showSteps ? t.guide.title : (view === 'guest' || view === 'join') ? t.offerTitle : t.title;
+
     return (
         <section
             ref={sectionRef}
             id={ANDROID_ANCHOR}
-            className={`atl-card atl-card--${view}`}
-            aria-labelledby="atl-title"
+            className={`atl-card atl-card--${view}${bare ? ' atl-card--bare' : ''}`}
+            aria-labelledby={bare ? undefined : 'atl-title'}
+            aria-label={bare ? title : undefined}
         >
+            {bare ? null : (
             <div className="atl-head">
                 <span className="atl-icon" aria-hidden="true"><Icon name="phone" size={22} /></span>
                 <div className="atl-heading">
                     <span className="atl-pill">{t.pill}</span>
-                    <h2 id="atl-title" className="atl-title">{t.title}</h2>
+                    <h2 id="atl-title" className="atl-title">{title}</h2>
                 </div>
             </div>
+            )}
 
-            <div className="atl-grid">
-                <div className="atl-info">
-                    {showOffer && view !== 'full' ? <p className="atl-gift">{t.gift}</p> : null}
-                    {showOffer ? <p className="atl-body">{t.body}</p> : null}
-                    {showOffer ? <p className="atl-terms">{t.terms}</p> : null}
+            {bare ? null : (
+                <div className="atl-notes">
                     <p className="atl-saudi"><Icon name="alert-triangle" size={15} aria-hidden="true" /> {t.saudi}</p>
+                    {(view === 'guest' || view === 'join') && currentDevice() !== 'android'
+                        ? <p className="atl-hint">{t.androidOnly}</p>
+                        : null}
                 </div>
+            )}
+
+            <div className={showOffer ? 'atl-grid' : 'atl-grid atl-grid--one'}>
+                {showOffer ? (
+                    <div className="atl-info">
+                        <p className="atl-body">{t.body}</p>
+                        <p className="atl-terms">{t.terms}</p>
+                    </div>
+                ) : null}
 
                 <div className="atl-action">
                     {view === 'guest' ? (
@@ -152,6 +182,9 @@ const AndroidTestersSection = ({ offer, placement = 'landing' }) => {
                             </ol>
                             <Link className="btn primary atl-btn" to={ANDROID_SIGNUP_PATH} onClick={startSignup}>
                                 {t.guestCta}
+                            </Link>
+                            <Link className="atl-textbtn" to="/login" onClick={startLogin}>
+                                {t.guestLogin}
                             </Link>
                             <p className="atl-hint">{t.spots()}</p>
                         </>
@@ -205,15 +238,16 @@ const AndroidTestersSection = ({ offer, placement = 'landing' }) => {
 
                     {view === 'joined' ? (
                         <div className="atl-done" aria-live="polite">
-                            <p className="atl-done-title"><Icon name="check-circle" size={18} /> {t.joinedTitle}</p>
-                            {CONFIG.groupUrl ? (
+                            <p className="atl-done-title"><Icon name="check-circle" size={18} /> {showSteps ? t.guide.sub : t.joinedTitle}</p>
+                            {showSteps ? (
                                 <AndroidTesterGuide
                                     steps={guideSteps(CONFIG, t.guide, { googleAccount: !!status.googleAccount })}
                                     guide={t.guide}
                                     email={status.playEmail}
-                                    storageKey={'sqb_android_step_' + username}
+                                    username={username}
                                     onOpen={clicked}
                                     noLink={t.noLink}
+                                    terms={t.terms}
                                 />
                             ) : (
                                 <>

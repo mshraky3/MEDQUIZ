@@ -1,39 +1,48 @@
 // AUTO-COPIED from my-react-app/src/i18n/copy/recallAnnouncement.js. Do not edit here:
 // change the website's file, then run `npm run sync:copy` in mobile/.
 /**
- * "New: October 2026 recalls" — the small announcement card on the landing page.
+ * "New: December 2026 recall set (SMLE)" — the small announcement card on the landing page.
  * Same pattern as themeAnnouncement.js.
  *
  * TO REMOVE: this file, components/landing/RecallAnnouncement.* and the one
  * <RecallAnnouncement /> line in Landing.jsx. The card also hides itself after
  * SHOW_UNTIL (RecallAnnouncement.jsx), so forgetting only leaves dead code.
  *
- * Honest wording only: these questions have no written explanations, they are
- * described as practice questions in the current exam style (never as recalled
- * from real sittings, no sitting dates), and no question count is used as the pitch.
+ * Honest wording only: these sets are compiled from candidates’ memory, have no
+ * written explanations, are never described as verified or reviewed (the nursing
+ * answers in particular are not), and may lack a picture on some questions.
+ * The December set (235 questions on 8 Dec, days 1 to 5, medical only; nursing and dental have no
+ * December set) states its approximate size once, as the owner asked on 6 Dec 2026;
+ * the November SNLE/SDLE sets stay linked as the newest for those two tracks.
  */
 const recallAnnouncementCopy = {
     ar: {
-        sectionLabel: 'إعلان: إضافة أكتوبر 2026',
+        sectionLabel: 'إعلان: تجميعة ديسمبر 2026',
         tag: 'جديد',
-        from: 'للطب البشري (SMLE)',
-        title: 'إضافة أكتوبر 2026 وصلت',
-        body: 'أسئلة تدريبية جديدة بنمط الاختبار الحالي، والمزيد قادم. هذه الأسئلة بدون شرح مكتوب.',
-        cta: 'ابدأ بمجموعة أكتوبر',
-        monthShort: 'أكتوبر',
-        range: '2026',
-        previewLabel: 'مجموعة أكتوبر 2026',
+        from: 'طب بشري · SMLE',
+        title: 'تجميعة ديسمبر 2026: أسئلة الأيام 1 إلى 5 وصلت',
+        body: 'نحو 235 سؤالاً لاختبار SMLE مجمّعة من ذاكرة المتقدمين بعد اختبارات 1 إلى 5 ديسمبر 2026 (أي الأيام الخمسة الأولى من الشهر). بعض الأسئلة قد تفتقد الصورة.',
+        cta: 'ابدأ بتجميعة ديسمبر',
+        more: 'التمريض وطب الأسنان: تجميعات نوفمبر ما زالت الأحدث',
+        moreSnle: 'تجميعات SNLE',
+        moreSdle: 'تجميعات SDLE',
+        monthShort: 'ديسمبر',
+        range: '1–5',
+        previewLabel: 'تجميعة ديسمبر 2026، من 1 إلى 5 ديسمبر',
     },
     en: {
-        sectionLabel: 'Announcement: October 2026 additions',
+        sectionLabel: 'Announcement: December 2026 recall set',
         tag: 'New',
-        from: 'Medicine (SMLE)',
-        title: 'October 2026 additions are here',
-        body: 'New practice questions in the current exam style, with more to come. These questions have no written explanations.',
-        cta: 'Start the October set',
-        monthShort: 'Oct',
-        range: '2026',
-        previewLabel: 'October 2026 set',
+        from: 'Medicine · SMLE',
+        title: 'December 2026 recall set: days 1 to 5 are here',
+        body: 'About 235 SMLE questions compiled from candidates’ memory after the 1 to 5 December 2026 sittings (the first five days of the month). A few questions may be missing their picture.',
+        cta: 'Start the December set',
+        more: 'Nursing and dentistry: the November sets are still the newest',
+        moreSnle: 'SNLE sets',
+        moreSdle: 'SDLE sets',
+        monthShort: 'Dec',
+        range: '1–5',
+        previewLabel: 'December 2026 recall set, 1 to 5 December',
     },
 };
 

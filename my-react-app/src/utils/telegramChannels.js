@@ -31,7 +31,7 @@ export function telegramUrl(track) {
  */
 export function trackForPath(pathname = '/') {
     const { path } = stripLocale(pathname);
-    const paper = /^\/past-papers\/(smle|snle|sdle)-/.exec(path) || /^\/exams\/(smle|snle)(\/|$)/.exec(path);
+    const paper = /^\/past-papers\/(smle|snle|sdle)-/.exec(path) || /^\/exams\/(smle|snle|sdle)(\/|$)/.exec(path);
     if (paper) return { smle: 'medical', snle: 'nursing', sdle: 'dental' }[paper[1]];
     if (/^\/questions\/[^/]*nursing/.test(path)) return 'nursing';
     return null;

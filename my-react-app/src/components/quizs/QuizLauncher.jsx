@@ -10,7 +10,7 @@ import Icon from '../common/Icon.jsx';
 import { UserContext } from '../../UserContext';
 import { getTypeLabel } from '../../utils/typeLabels';
 import { getSourceLabel } from '../../utils/sourceLabels';
-import { specialtyKeys, userTrack, trackLabel, examLabel } from '../../utils/tracks.js';
+import { featuredSourceFor, featuredIsDecember, specialtyKeys, userTrack, trackLabel, examLabel } from '../../utils/tracks.js';
 import { readQuizMode, writeQuizMode, STUDY, EXAM } from '../../utils/quizMode.js';
 import { useCopy, useLang, formatNumber } from '../../i18n';
 import quizCopy from '../../i18n/copy/quiz.js';
@@ -24,7 +24,6 @@ const WHOLE_BANK = WHOLE_BANK_SOURCE;
 const COUNT_PRESETS = [10, 25, 50];
 
 // The collection promoted at the top of the source list while it is the freshest.
-const FEATURED_SOURCE = 'MedicalNovemberRecall';
 const MAX_QUESTIONS = 500;
 
 /**
@@ -240,7 +239,7 @@ const QuizLauncher = ({ id, contentStatus }) => {
 
     // The freshest collection (when this bank has it) is shown large on top; every
     // other collection is a compact row in the server's recommended study order.
-    const featuredSource = sources.find((s) => s.key === FEATURED_SOURCE) || null;
+    const featuredSource = sources.find((s) => s.key === featuredSourceFor(myTrack)) || null;
     const restSources = sources.filter((s) => s !== featuredSource);
     const pctOf = (s) => Math.min(100, Math.max(0, s.completedPct || 0));
 
@@ -330,7 +329,7 @@ const QuizLauncher = ({ id, contentStatus }) => {
                                             <span className="ql-feature-name"><bdi>{getSourceLabel(featuredSource.key, lang)}</bdi></span>
                                             <span className="ql-chip-new">{t.newTag}</span>
                                         </span>
-                                        <span className="ql-feature-desc">{t.featuredDesc}</span>
+                                        <span className="ql-feature-desc">{featuredIsDecember(myTrack) ? t.featuredDesc : t.featuredDescNov}</span>
                                         <span className="ql-feature-meta">
                                             <span><bdi>{fmt(featuredSource.total)}</bdi> {t.questionsUnit}</span>
                                             <span aria-label={t.sourceDoneLabel(pctOf(featuredSource))}>{t.sourceDone(pctOf(featuredSource))}</span>

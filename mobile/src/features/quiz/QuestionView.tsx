@@ -32,6 +32,8 @@ type Props = {
   onNext: () => void;
   onPrevious: () => void;
   onFinish: () => void;
+  /** Present only when the quiz can be ended early. */
+  onFinishNow?: () => void;
   onExit: () => void;
 };
 
@@ -52,6 +54,7 @@ export function QuestionView({
   onNext,
   onPrevious,
   onFinish,
+  onFinishNow,
   onExit,
 }: Props) {
   const colors = useColors();
@@ -172,10 +175,8 @@ export function QuestionView({
         </View>
       }
       footer={
-        <Row
-          gap={10}
-          style={{ padding: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border }}
-        >
+        <View style={{ padding: 12, gap: 8, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border }}>
+        <Row gap={10}>
           <View style={{ flex: 1 }}>
             <Button
               label={t.previous}
@@ -193,6 +194,8 @@ export function QuestionView({
             />
           </View>
         </Row>
+        {onFinishNow ? <Button label={t.finishNow} variant="secondary" onPress={onFinishNow} /> : null}
+        </View>
       }
     >
       <View style={{ padding: 16, gap: 14 }}>

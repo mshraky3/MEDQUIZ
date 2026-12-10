@@ -44,6 +44,7 @@ export default function QuizScreen() {
   const { user } = useAuth();
   const quiz = useQuizSession(params);
   const [confirmExit, setConfirmExit] = useState(false);
+  const [confirmFinish, setConfirmFinish] = useState(false);
 
   const inProgress = quiz.phase === 'question';
 
@@ -105,6 +106,7 @@ export default function QuizScreen() {
       <ResultView
         correctAnswers={quiz.score.correct}
         totalQuestions={quiz.score.total}
+        shownTotal={quiz.total}
         accuracy={quiz.score.accuracy}
         duration={quiz.duration}
         answers={quiz.answerRecords}
@@ -135,6 +137,7 @@ export default function QuizScreen() {
         onNext={quiz.next}
         onPrevious={quiz.previous}
         onFinish={quiz.finish}
+        onFinishNow={quiz.canFinishEarly ? () => setConfirmFinish(true) : undefined}
         onExit={() => setConfirmExit(true)}
       />
   );
@@ -161,6 +164,23 @@ export default function QuizScreen() {
         <T color={colors.textMedium}>
           {t.unansweredRedirectBefore} <T weight="extrabold" color={colors.primaryInk} ltr>{quiz.countdown}</T>...
         </T>
+      </Dialog>
+
+      <Dialog visible={confirmFinish} onClose={() => setConfirmFinish(false)} scroll={false}>
+        <T weight="bold" size={18}>
+          {t.finishNowTitle}
+        </T>
+        <T color={colors.textMedium}>{t.finishNowBody(quiz.answeredCount, quiz.total)}</T>
+        <View style={{ gap: 10 }}>
+          <Button
+            label={t.finishNowConfirm}
+            onPress={() => {
+              setConfirmFinish(false);
+              quiz.finishEarly();
+            }}
+          />
+          <Button label={t.finishNowCancel} variant="secondary" onPress={() => setConfirmFinish(false)} />
+        </View>
       </Dialog>
 
       <Dialog visible={confirmExit} onClose={() => setConfirmExit(false)} scroll={false}>
