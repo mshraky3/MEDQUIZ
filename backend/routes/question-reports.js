@@ -5,6 +5,7 @@ import { trackLabelAr, normalizeTrack, specialtyLabel } from '../config/tracks.j
 import { OWNER_EMAIL } from '../config/recipients.js';
 import { renderOwnerMail, ADMIN_LINKS } from '../services/ownerMail.js';
 import { logger } from '../utils/observability.js';
+import { listContributors } from '../services/reportContributions.js';
 
 const router = express.Router();
 
@@ -241,6 +242,16 @@ router.put('/:id/resolve', adminAuth, async (req, res) => {
     } catch (err) {
         logger.error('[QuestionReports] Failed to resolve report:', err);
         return res.status(500).json({ success: false, message: 'Failed to resolve report' });
+    }
+});
+
+// GET /api/question-reports/contributors — reports sent / accepted / not accepted per student
+router.get('/contributors', adminAuth, async (req, res) => {
+    try {
+        return res.json({ success: true, contributors: await listContributors(req.db) });
+    } catch (err) {
+        logger.error('[QuestionReports] Failed to fetch contributors:', err);
+        return res.status(500).json({ success: false, message: 'Failed to fetch contributors' });
     }
 });
 

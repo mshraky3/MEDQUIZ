@@ -9,11 +9,12 @@ const API = Globals.URL;
 const STATUS_LABELS = {
     pending: { label: 'Pending', color: 'var(--fg-b45309)', bg: 'var(--bg-b45309-a133)' },
     reviewed_correct: { label: 'Confirmed Correct', color: 'var(--fg-166534)', bg: 'var(--bg-166534-a133)' },
-    reviewed_corrected: { label: 'Corrected', color: 'var(--fg-0e7490)', bg: 'var(--bg-0e7490-a133)' },
+    reviewed_corrected: { label: 'Accepted', color: 'var(--fg-0e7490)', bg: 'var(--bg-0e7490-a133)' },
 };
 
 const QuestionReports = () => {
     const [reports, setReports] = useState([]);
+    const [contributors, setContributors] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [resolving, setResolving] = useState(null); // id of report being resolved
@@ -25,6 +26,10 @@ const QuestionReports = () => {
             setError(null);
             const res = await axios.get(`${API}/api/question-reports`);
             setReports(res.data.reports || []);
+            // Secondary table: the review list must still work if this one fails.
+            axios.get(`${API}/api/question-reports/contributors`)
+                .then((r) => setContributors(r.data.contributors || []))
+                .catch((e) => console.error('[QuestionReports] contributors error:', e));
         } catch (err) {
             const msg = err?.response?.data?.message || err?.message || 'Unknown error';
             setError(`Failed to load reports: ${msg}`);
@@ -89,6 +94,37 @@ const QuestionReports = () => {
 
                 {!loading && !error && (
                     <>
+                        {contributors.length > 0 && (
+                            <details style={{ ...cardStyle, marginBottom: 32 }}>
+                                <summary style={{ cursor: 'pointer', fontWeight: 700 }}>
+                                    Contributors ({contributors.length})
+                                </summary>
+                                <div style={{ overflowX: 'auto', marginTop: 12 }}>
+                                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                                        <thead>
+                                            <tr>
+                                                {['Student', 'Sent', 'Accepted', 'Not accepted', 'Waiting', 'Last report'].map((h) => (
+                                                    <th key={h} style={thStyle}>{h}</th>
+                                                ))}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {contributors.map((c) => (
+                                                <tr key={c.user_id}>
+                                                    <td style={tdStyle}>{c.user_email}</td>
+                                                    <td style={tdStyle}>{c.sent}</td>
+                                                    <td style={tdStyle}>{c.accepted}</td>
+                                                    <td style={tdStyle}>{c.not_accepted}</td>
+                                                    <td style={tdStyle}>{c.pending}</td>
+                                                    <td style={tdStyle}>{new Date(c.last_report_at).toLocaleDateString()}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </details>
+                        )}
+
                         {/* Pending Reports */}
                         <section style={{ marginBottom: 48 }}>
                             <h2 style={{ fontSize: 18, color: 'var(--fg-b45309)', marginBottom: 16 }}>
@@ -199,7 +235,7 @@ const QuestionReports = () => {
                                             </span>
                                         </div>
                                         <p style={{ fontWeight: 600, margin: '10px 0 6px 0', fontSize: 14 }}>{report.question_text}</p>
-                                        {report.status === 'reviewed_corrected' && (
+                                        {report.status === 'reviewed_corrected' && report.new_correct_option && (
                                             <p style={{ fontSize: 13, color: 'var(--text-light)', margin: '4px 0' }}>
                                                 Changed: <span style={{ color: 'var(--fg-b91c1c)', textDecoration: 'line-through' }}>{report.old_correct_option}</span>
                                                 {' → '}
@@ -249,6 +285,19 @@ const optionTag = {
     fontSize: 13,
     padding: '4px 12px',
     borderRadius: 6,
+};
+
+const thStyle = {
+    textAlign: 'left',
+    padding: '6px 8px',
+    borderBottom: '1px solid var(--border-color)',
+    color: 'var(--text-light)',
+    whiteSpace: 'nowrap',
+};
+
+const tdStyle = {
+    padding: '6px 8px',
+    borderBottom: '1px solid var(--border-color)',
 };
 
 const reasonBox = {
