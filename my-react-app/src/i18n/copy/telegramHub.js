@@ -1,15 +1,15 @@
 /**
  * Copy for /telegram, the one page that lists every SQB channel. Read by
  * components/telegram/TelegramHub.jsx and by the prerender (seo/telegramHub.js).
- * Say only what is true: every channel gets SQB practice questions as polls and
- * explained questions every day, posted automatically. Review files have no
+ * Say only what is true: every channel gets one SQB question of the day, as a
+ * poll, posted automatically. Review files have no
  * promised schedule. No subscriber or question counts.
  */
 const telegramHubCopy = {
     ar: {
         meta: {
             title: 'قنوات SQB على تلجرام: SMLE وSNLE وSDLE',
-            description: 'قنوات SQB على تلجرام لاختبار SMLE للطب وSNLE للتمريض وSDLE لطب الأسنان. أسئلة تدريبية على شكل تصويت وأسئلة مشروحة كل يوم.',
+            description: 'قنوات SQB على تلجرام لاختبار SMLE للطب وSNLE للتمريض وSDLE لطب الأسنان. سؤال اليوم على شكل تصويت مع شرح مختصر.',
             keywords: 'قناة تلجرام SMLE, قناة تلجرام SNLE, قناة تلجرام SDLE, SQB تلجرام',
         },
         home: 'الرئيسية',
@@ -22,15 +22,15 @@ const telegramHubCopy = {
         yourTrack: 'قناة تخصصك',
         pointsTitle: 'ماذا تجد في كل قناة؟',
         points: [
-            'أسئلة تدريبية من SQB على شكل تصويت، تُنشر تلقائياً كل يوم',
-            'أسئلة مشروحة كل يوم',
+            'سؤال اليوم من SQB على شكل تصويت، يُنشر تلقائياً',
+            'شرح مختصر يظهر بعد التصويت',
             'ملفات مراجعة',
         ],
     },
     en: {
         meta: {
             title: 'SQB Telegram channels: SMLE, SNLE and SDLE',
-            description: 'SQB channels on Telegram for the SMLE (medicine), SNLE (nursing) and SDLE (dentistry): poll practice questions and explained questions every day.',
+            description: 'SQB channels on Telegram for the SMLE (medicine), SNLE (nursing) and SDLE (dentistry): a question of the day as a poll, with a short explanation.',
             keywords: 'SMLE Telegram channel, SNLE Telegram channel, SDLE Telegram channel, SQB Telegram',
         },
         home: 'Home',
@@ -43,8 +43,8 @@ const telegramHubCopy = {
         yourTrack: 'Your channel',
         pointsTitle: 'What is in each channel?',
         points: [
-            'SQB practice questions as polls, posted automatically every day',
-            'Explained questions every day',
+            'An SQB question of the day as a poll, posted automatically',
+            'A short explanation shown after you vote',
             'Review files',
         ],
     },

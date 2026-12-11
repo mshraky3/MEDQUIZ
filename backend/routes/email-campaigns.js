@@ -440,10 +440,9 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
     // a day with nothing to configure.
     //
     // The GitHub Actions workflow (.github/workflows/cron.yml) calls
-    // /api/cron/telegram-daily three times a day for the full cadence, and the
-    // two callers cannot collide: channelPostsToday caps the channel at
-    // DAILY_CHANNEL_CAP posts per day and pickChannelQuestion dedupes against a
-    // 90-day window, so an extra call is a no-op, never a duplicate.
+    // /api/cron/telegram-daily three times a day too, and the callers cannot
+    // collide: each channel is capped at one question of the day (DAILY_CHANNEL_CAP),
+    // so an extra call is a no-op, never a duplicate.
     for (const [name, job] of [
         ['telegramChannelPost', runDailyChannelPostJob],
         ['telegramCleanup', runMessageCleanupJob],

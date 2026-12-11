@@ -58,6 +58,15 @@ export function sendMessage(chatId, text, opts = {}) {
 }
 
 /**
+ * Explanations are stored with the website's **bold** / *italic* markers
+ * (components/common/ExplanationPanel.jsx). Telegram does not read them here and
+ * would show the asterisks, so keep the words and drop the markers.
+ */
+export function stripMarkdown(text) {
+    return String(text).replace(/\*\*([^*]+)\*\*|\*([^*]+)\*/g, (_, bold, italic) => bold ?? italic);
+}
+
+/**
  * Native Telegram "quiz" poll — Telegram itself highlights the correct answer
  * and shows `explanation` after the voter answers, so no follow-up message is
  * needed for that part.
@@ -73,7 +82,7 @@ export function sendQuizPoll(chatId, { question, options, correctOptionIndex, ex
         options: options.map((o) => String(o).slice(0, 100)),
         type: 'quiz',
         correct_option_id: correctOptionIndex,
-        explanation: explanation ? explanation.slice(0, 200) : undefined,
+        explanation: explanation ? stripMarkdown(explanation).slice(0, 200) : undefined,
         is_anonymous: isAnonymous,
         reply_markup: replyMarkup,
     });
