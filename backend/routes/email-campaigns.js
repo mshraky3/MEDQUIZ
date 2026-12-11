@@ -26,6 +26,7 @@ import {
     runNeverStartedJob,
     EXAM_REMINDER_STAGES,
 } from '../services/lifecycleJobs.js';
+import { marketingAudienceSql } from '../services/userClasses.js';
 import { maybeSendSubscriptionReport, sendSubscriptionReport } from '../services/subscriptionReportService.js';
 import { maybeSendDailySignupsReport, sendDailySignupsReport } from '../services/dailySignupsReportService.js';
 import { runDailyChannelPostJob, runMessageCleanupJob } from '../services/telegramJobs.js';
@@ -291,15 +292,21 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
     // ── 1. Inactivity ────────────────────────────────────────
     try {
         const { rows: inactive } = await db.query(`
-            SELECT id, username, email, track, preferred_lang
-            FROM accounts
-            WHERE logged_date BETWEEN NOW() - INTERVAL '3 days' AND NOW() - INTERVAL '2 days'
-              AND email IS NOT NULL
-              AND email_verified = TRUE
-              AND isactive = TRUE
-              AND COALESCE(email_opt_out, FALSE) = FALSE
-              AND (inactivity_email_sent_at IS NULL
-                   OR inactivity_email_sent_at < NOW() - INTERVAL '7 days')
+            SELECT a.id, a.username, a.email, a.track, a.preferred_lang
+            FROM accounts a
+            WHERE a.logged_date BETWEEN NOW() - INTERVAL '3 days' AND NOW() - INTERVAL '2 days'
+              AND a.email IS NOT NULL
+              AND a.email_verified = TRUE
+              AND a.isactive = TRUE
+              AND COALESCE(a.email_opt_out, FALSE) = FALSE
+              AND (a.inactivity_email_sent_at IS NULL
+                   OR a.inactivity_email_sent_at < NOW() - INTERVAL '7 days')
+              -- "We miss you" is promotional: Saudi or paid-before accounts only
+              -- (services/userClasses.js). In the WHERE so skipped rows are never
+              -- stamped and never use up the LIMIT. Streak reminders (a habit
+              -- nudge, no sale), the feedback request and the welcome mail stay
+              -- as they were.
+              AND ${marketingAudienceSql('a')}
             LIMIT 100
         `);
 

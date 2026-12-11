@@ -310,3 +310,14 @@
     cursor: pointer;
     padding: 0;
 }
+
+/* Accounts by class and country */
+.admin-page-wrapper .bc-table-wrap { overflow-x: auto; }
+.admin-page-wrapper .bc-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.admin-page-wrapper .bc-table th,
+.admin-page-wrapper .bc-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-light, #e6ecf7); text-align: start; white-space: nowrap; }
+.admin-page-wrapper .bc-table thead th { font-size: 0.74rem; font-weight: 800; color: var(--text-medium, #475569); }
+.admin-page-wrapper .bc-table tbody th,
+.admin-page-wrapper .bc-table tfoot th { font-weight: 700; }
+.admin-page-wrapper .bc-table tfoot th,
+.admin-page-wrapper .bc-table tfoot td { font-weight: 800; border-bottom: 0; }

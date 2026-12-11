@@ -21,6 +21,55 @@ const AUDIENCE_LABELS = {
     }, {}),
 };
 
+// Audiences by customer class (backend services/userClasses.js). The audience
+// string is "cls:<class>:<scope>"; the scope defaults to "Saudi or paid before"
+// because accounts outside Saudi Arabia cannot pay (Saudi-issued cards only).
+const CLASS_AUDIENCES = {
+    'cls:prospects': 'Everyone not paying now (classes B to E)',
+    'cls:paid_before': 'Paid before (win back)',
+    'cls:finished': 'Finished the first quiz, never paid',
+    'cls:started': 'Started, did not finish',
+    'cls:never': 'Never answered a question',
+    'cls:paying': 'Paying now',
+};
+const CLASS_SCOPES = {
+    mkt: 'Saudi or paid before (marketing default)',
+    sa: 'Saudi Arabia only',
+    out: 'Outside Saudi Arabia',
+    unk: 'Unknown country',
+    any: 'Any country',
+};
+const DEFAULT_AUDIENCE = 'cls:prospects';
+// Class token -> the classes it covers, for the count shown next to each option.
+const TOKEN_CLASSES = {
+    prospects: ['paid_before', 'finished_first_quiz', 'started', 'never_answered'],
+    paid_before: ['paid_before'], finished: ['finished_first_quiz'], started: ['started'],
+    never: ['never_answered'], paying: ['paying_now'],
+};
+
+/** Human label for a stored audience string, including "cls:<class>:<scope>". */
+const audienceLabel = (a) => {
+    const m = /^(cls:[a-z_]+):([a-z]+)$/.exec(a || '');
+    if (m && CLASS_AUDIENCES[m[1]]) return `${CLASS_AUDIENCES[m[1]]} · ${CLASS_SCOPES[m[2]] || m[2]}`;
+    return AUDIENCE_LABELS[a] || a;
+};
+
+/** Recipients a class audience would have, from the class-counts table. */
+const classAudienceCount = (counts, token, scope) => {
+    if (!counts) return null;
+    let n = 0;
+    for (const c of TOKEN_CLASSES[token] || []) {
+        const cell = counts.byClass?.[c];
+        if (!cell) continue;
+        n += scope === 'mkt' ? cell.marketable
+            : scope === 'sa' ? cell.saudi
+            : scope === 'out' ? cell.outside
+            : scope === 'unk' ? cell.unknown
+            : cell.total;
+    }
+    return n;
+};
+
 /**
  * How long to spread a campaign over. The backend paces sending against this
  * window, so a big list trickles out instead of bursting past the daily mail
@@ -64,7 +113,9 @@ const AdminBroadcast = () => {
     // Composer
     const [subject, setSubject] = useState('');
     const [body, setBody] = useState('');
-    const [audience, setAudience] = useState('all');
+    const [audience, setAudience] = useState(DEFAULT_AUDIENCE);
+    const [scope, setScope] = useState('mkt');
+    const [classData, setClassData] = useState(null);  // counts per class and country group
     const [spreadHours, setSpreadHours] = useState(0);
     // Targeting mode: a named audience, or a hand-picked list of people.
     const [mode, setMode] = useState('audience'); // 'audience' | 'selected'
@@ -91,8 +142,11 @@ const AdminBroadcast = () => {
     const stopRef = useRef(false);
 
     const loadMeta = useCallback(async () => {
-        const [a, c] = await Promise.allSettled([axios.get(`${API}/audiences`), axios.get(`${API}/campaigns`)]);
+        const [a, c, k] = await Promise.allSettled([
+            axios.get(`${API}/audiences`), axios.get(`${API}/campaigns`), axios.get(`${API}/class-counts`),
+        ]);
         if (a.status === 'fulfilled') setMeta(a.value.data);
+        if (k.status === 'fulfilled') setClassData(k.value.data);
         if (c.status === 'fulfilled') setCampaigns(c.value.data.campaigns || []);
         if (a.status === 'rejected') setError(a.reason?.response?.data?.message || 'Could not load the data.');
         setLoading(false);
@@ -118,7 +172,7 @@ const AdminBroadcast = () => {
                 // An explicit list wins over the audience on the server.
                 ...(mode === 'selected'
                     ? { accountIds: selected.map((u) => u.id) }
-                    : { audience }),
+                    : { audience: audience.startsWith('cls:') ? `${audience}:${scope}` : audience }),
             });
             setNotice(`Campaign created — ${data.recipients} recipients.`);
             setConfirmed(false);
@@ -259,6 +313,56 @@ const AdminBroadcast = () => {
             {error && <div className="bc-alert bc-alert--err"><Icon name="alert-triangle" size={16} /> {error}</div>}
             {notice && <div className="bc-alert bc-alert--ok"><Icon name="check-circle" size={16} /> {notice}</div>}
 
+            {classData && (
+                <section className="bc-card bc-classes">
+                    <h2>Accounts by class and country</h2>
+                    <div className="bc-table-wrap">
+                        <table className="bc-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Class</th>
+                                    <th scope="col">Saudi</th>
+                                    <th scope="col">Outside</th>
+                                    <th scope="col">Unknown</th>
+                                    <th scope="col">Total</th>
+                                    <th scope="col">Can be marketed to</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {(classData.classes || []).map((c) => {
+                                    const r = classData.byClass?.[c.key] || {};
+                                    return (
+                                        <tr key={c.key}>
+                                            <th scope="row">{c.label}</th>
+                                            <td><bdi>{r.saudi ?? 0}</bdi></td>
+                                            <td><bdi>{r.outside ?? 0}</bdi></td>
+                                            <td><bdi>{r.unknown ?? 0}</bdi></td>
+                                            <td><bdi>{r.total ?? 0}</bdi></td>
+                                            <td><bdi>{r.marketable ?? 0}</bdi></td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th scope="row">All</th>
+                                    <td><bdi>{classData.byGroup?.saudi ?? 0}</bdi></td>
+                                    <td><bdi>{classData.byGroup?.outside ?? 0}</bdi></td>
+                                    <td><bdi>{classData.byGroup?.unknown ?? 0}</bdi></td>
+                                    <td><bdi>{classData.total ?? 0}</bdi></td>
+                                    <td><bdi>{classData.marketable ?? 0}</bdi></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <p className="bc-hint">
+                        Active accounts only, without admin-created ones. Automatic marketing mails (free questions used up, one-quiz comeback,
+                        never started, inactivity) go only to the "Can be marketed to" group: Saudi, or paid before.
+                        Sign-in codes, receipts, renewals and exam reminders go to everyone.
+                    </p>
+                </section>
+            )}
+
             <div className="bc-grid">
                 {/* ── Composer ── */}
                 <section className="bc-card">
@@ -342,11 +446,35 @@ const AdminBroadcast = () => {
                     <>
                     <label className="bc-label" htmlFor="bc-aud">Audience</label>
                     <select id="bc-aud" className="bc-input" value={audience} onChange={(e) => setAudience(e.target.value)}>
-                        {Object.entries(AUDIENCE_LABELS).map(([k, label]) => {
-                            const n = meta?.audiences?.[k];
-                            return <option key={k} value={k} disabled={n === null}>{label}{n != null ? ` — ${n}` : ' — unavailable'}</option>;
-                        })}
+                        <optgroup label="By customer class (recommended for marketing)">
+                            {Object.entries(CLASS_AUDIENCES).map(([k, label]) => {
+                                const n = classAudienceCount(classData, k.slice(4), scope);
+                                return <option key={k} value={k}>{label}{n != null ? ` — ${n}` : ''}</option>;
+                            })}
+                        </optgroup>
+                        <optgroup label="Everyone, by plan or track">
+                            {Object.entries(AUDIENCE_LABELS).map(([k, label]) => {
+                                const n = meta?.audiences?.[k];
+                                return <option key={k} value={k} disabled={n === null}>{label}{n != null ? ` — ${n}` : ' — unavailable'}</option>;
+                            })}
+                        </optgroup>
                     </select>
+                    {audience.startsWith('cls:') ? (
+                        <>
+                            <label className="bc-label" htmlFor="bc-scope">Country</label>
+                            <select id="bc-scope" className="bc-input" value={scope} onChange={(e) => setScope(e.target.value)}>
+                                {Object.entries(CLASS_SCOPES).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                            </select>
+                            <p className="bc-hint">
+                                Only Saudi-issued cards can pay, so marketing goes to Saudi accounts and to people who have paid before.
+                                The country is the one seen most often in the account's logins.
+                            </p>
+                        </>
+                    ) : (
+                        <p className="bc-hint">
+                            This list ignores country. Accounts outside Saudi Arabia cannot pay: for marketing, prefer a customer class above.
+                        </p>
+                    )}
 
                     </>
                     )}
@@ -440,7 +568,7 @@ const AdminBroadcast = () => {
                         <div>
                             <h2>{active.campaign.subject}</h2>
                             <p className="bc-muted">
-                                {AUDIENCE_LABELS[active.campaign.audience]} ·
+                                {audienceLabel(active.campaign.audience)} ·
                                 <span className={`bc-pill bc-pill--${active.campaign.status}`}>{STATUS_LABELS[active.campaign.status] || active.campaign.status}</span>
                             </p>
                         </div>
