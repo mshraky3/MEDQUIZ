@@ -11,6 +11,15 @@
  * Every job is idempotent: it selects only accounts whose dedupe stamp is unset
  * (or old enough), and stamps the row immediately after a successful send. A
  * job that runs twice in a minute mails nobody twice.
+ *
+ * Who gets promotional mail (since the Saudi-first filter, Dec 2026): the
+ * PROMOTIONAL jobs (trial ended, comeback, never started) only select accounts
+ * that can be marketed to, i.e. Saudi, or with a real paid payment before (see
+ * services/userClasses.js; MARKETING_SAUDI_ONLY=off disables it). The filter is
+ * part of each candidate query's WHERE, so a skipped account is never stamped as
+ * mailed and cannot use up the LIMIT ahead of Saudi accounts. The SERVICE jobs
+ * are untouched: renewal sequence (a paid plan), progress digest (people with
+ * access) and exam reminder (the student set the date themselves).
  */
 import {
     sendTrialEndedEmail,
@@ -25,6 +34,7 @@ import {
 import { notify } from './notificationService.js';
 import { specialtyLabel } from '../config/tracks.js';
 import { LEGACY_FREE_QUESTION_ALLOWANCE } from './paymentService.js';
+import { marketingAudienceSql } from './userClasses.js';
 
 /**
  * Free allowance used up, never converted → the re-engagement email.
@@ -61,6 +71,7 @@ export async function runTrialEndedJob(db, { limit = 100, outOfTime = () => fals
                  SELECT 1 FROM payment_events pe
                   WHERE pe.account_id = a.id AND pe.status = 'paid'
                     AND pe.livemode IS DISTINCT FROM FALSE)
+           AND ${marketingAudienceSql('a')}
          ORDER BY a.id
          LIMIT $1
     `, [limit]);
@@ -140,6 +151,7 @@ export async function runComebackJob(db, { limit = 200, outOfTime = () => false 
            AND qs.start_time <= NOW() - INTERVAL '1 day'
            AND (SELECT COUNT(*) FROM user_quiz_sessions s2
                  WHERE s2.user_id = a.id AND s2.end_time IS NOT NULL) = 1
+           AND ${marketingAudienceSql('a')}
          ORDER BY qs.start_time
          LIMIT $1
     `, [limit]);
@@ -237,6 +249,7 @@ export async function runNeverStartedJob(db, { limit = 100, outOfTime = () => fa
                  SELECT 1 FROM payment_events pe
                   WHERE pe.account_id = a.id AND pe.status = 'paid'
                     AND pe.livemode IS DISTINCT FROM FALSE)
+           AND ${marketingAudienceSql('a')}
          ORDER BY a.id
          LIMIT $1
     `, [limit, NEVER_STARTED_FROM]);

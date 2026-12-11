@@ -50,6 +50,10 @@ import { adminAuth } from '../middleware/adminAuth.js';
 import { sendMail } from '../services/mailer.js';
 import { TRACK_KEYS, DEFAULT_TRACK, normalizeTrack } from '../config/tracks.js';
 import { LEGACY_FREE_QUESTION_ALLOWANCE } from '../services/paymentService.js';
+import {
+    parseClassAudience, classAudienceSql, classCounts,
+    CLASS_KEYS, CLASS_LABELS, GROUP_LABELS, AUDIENCE_CLASS_TOKENS, AUDIENCE_SCOPES, DEFAULT_CLASS_AUDIENCE,
+} from '../services/userClasses.js';
 
 const router = express.Router();
 
@@ -146,6 +150,11 @@ async function subscriptionColumns(db) {
 async function audienceWhere(db, audience) {
     const cols = await subscriptionColumns(db);
     if (audience === 'all') return BASE_WHERE;
+    // By class and country (services/userClasses.js): "cls:<class>:<scope>".
+    // The default for marketing is cls:prospects:mkt = everyone who is not paying
+    // now, and who is Saudi or has paid before.
+    const byClass = parseClassAudience(audience);
+    if (byClass) return `${BASE_WHERE} AND ${classAudienceSql(byClass)}`;
     // Study-track audiences — the platform serves two student populations and
     // most announcements are only relevant to one of them.
     if (audience.startsWith('track:')) {
@@ -339,6 +348,30 @@ router.get('/audiences', adminAuth, async (req, res) => {
 });
 
 /**
+ * GET /admin/broadcast/class-counts
+ *
+ * How many accounts are in each class and country group, and how many of each
+ * class can be marketed to (Saudi, or paid before). Read only. Also lists the
+ * class-audience tokens the composer builds "cls:<class>:<scope>" from.
+ */
+router.get('/class-counts', adminAuth, async (req, res) => {
+    try {
+        const counts = await classCounts(req.db);
+        res.json({
+            success: true,
+            ...counts,
+            classes: CLASS_KEYS.map((k) => ({ key: k, label: CLASS_LABELS[k] })),
+            groups: GROUP_LABELS,
+            audienceClasses: AUDIENCE_CLASS_TOKENS,
+            scopes: AUDIENCE_SCOPES,
+            defaultAudience: DEFAULT_CLASS_AUDIENCE,
+        });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+/**
  * GET /admin/broadcast/recipients/search?q=&limit=
  *
  * Look up individual users to mail directly, for the cases a broad audience
@@ -385,7 +418,7 @@ router.post('/campaigns', adminAuth, async (req, res) => {
     const selectedIds = Array.isArray(req.body?.accountIds)
         ? req.body.accountIds.map(Number).filter(Number.isInteger)
         : [];
-    if (!selectedIds.length && !AUDIENCES.includes(audience)) {
+    if (!selectedIds.length && !AUDIENCES.includes(audience) && !parseClassAudience(audience)) {
         return res.status(400).json({ success: false, message: 'Unknown audience.' });
     }
     try {
