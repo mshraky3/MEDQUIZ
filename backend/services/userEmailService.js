@@ -39,6 +39,7 @@ import { sendMail, SUPPORT_REPLY_TO } from './mailer.js';
 import { TRACKS, normalizeTrack } from '../config/tracks.js';
 import { unsubUrl } from '../routes/admin-broadcast.js';
 import { listPlansForDisplay, getOfferInfo } from './paymentService.js';
+import { REMINDER_COPY, REMINDER_LINK_PATH } from '../content/reminderMailCopy.js';
 
 const SITE = 'https://www.smle-question-bank.com';
 const SUPPORT_EMAIL = SUPPORT_REPLY_TO;
@@ -101,7 +102,9 @@ const copyFor = (track, lang) => {
 };
 
 const sendEmail = async (to, subject, html, text, opts = {}) => {
-  await sendMail({
+  // Returns what the mailer returned (the gateway's answer), so a caller that
+  // wants to record it can. Existing callers ignore the value.
+  return await sendMail({
     name: 'SQB',
     to,
     subject,
@@ -276,6 +279,61 @@ export const sendNeverStartedEmail = async (to, username, track, stats = {}, opt
     T(lang, `أنشأت حساباً في SQB لكنك ما جرّبت الأسئلة بعد. ابدأ أسئلتك المجانية: ${link}`,
             `You created an SQB account but have not tried the questions yet. Start your free questions: ${link}`),
     { event: 'medqize.lifecycle.never_started' }
+  );
+};
+
+// ─── Retention reminders (day 1 and day 3) ─────────────────────────────────
+/**
+ * First name for the greeting, or '' when the account name does not look like
+ * one (digits, underscores, a gmail-style handle). Better no name than
+ * "Hi mo_2001x".
+ */
+export const reminderFirstName = (username) => {
+  const local = String(username || '').split('@')[0].trim();
+  return /^[\p{L}]{2,20}$/u.test(local) ? local : '';
+};
+
+/** The button link of a reminder: weak-spots page plus the UTM tags the funnel panel groups by. */
+export const reminderLink = (stage) =>
+  `${SITE}${REMINDER_LINK_PATH}?utm_source=email&utm_medium=reminder&utm_campaign=${stage}`;
+
+/**
+ * The day-1 / day-3 reminder for someone who answered questions and did not
+ * come back. All wording lives in content/reminderMailCopy.js. No prices, no
+ * offers, no counts, no disclaimer, by the owner's rule. Returns the mailer's
+ * answer. `opts.idempotencyKey` makes a replay at the gateway a no-op.
+ *
+ * @param {'d1'|'d3'} stage
+ */
+export const sendRetentionReminderEmail = async (to, username, stage, opts = {}) => {
+  const copy = REMINDER_COPY[stage];
+  if (!copy) throw new Error(`Unknown reminder stage: ${stage}`);
+  const lang = normalizeLang(opts.lang);
+  const name = reminderFirstName(username);
+  const link = reminderLink(stage);
+  const pick = (field) => copy[field][lang] || copy[field].ar;
+  const title = esc((name ? pick('titleNamed') : pick('titlePlain')).replace('{name}', name));
+  const html = wrapLayout(`
+        <tr>
+          <td align="center" style="padding:36px 40px 32px;">
+            <h1 style="margin:0 0 14px;font-size:22px;font-weight:800;color:#f8fafc;">${title}</h1>
+            <p style="margin:0 0 26px;font-size:15px;color:#94a3b8;line-height:1.9;">${esc(pick('body'))}</p>
+            ${button(link, esc(pick('button')))}
+            <p style="margin:24px 0 0;font-size:12.5px;color:#64748b;line-height:1.8;">
+              ${T(lang,
+                `لو واجهتك مشكلة أو عندك سؤال، راسلنا على ${SUPPORT_EMAIL}.`,
+                `If you hit a problem or have a question, write to ${SUPPORT_EMAIL}.`)}
+            </p>
+          </td>
+        </tr>
+    `, { lang, accountId: opts.accountId });
+
+  return sendEmail(
+    to,
+    pick('subject'),
+    html,
+    pick('text').replace('{link}', link),
+    { event: `medqize.lifecycle.reminder_${stage}`, idempotencyKey: opts.idempotencyKey }
   );
 };
 

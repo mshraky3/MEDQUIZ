@@ -16,7 +16,9 @@ import {
     sendAccessEndedEmail,
     sendExamReminderEmail,
     sendOneSessionComebackEmail,
+    sendRetentionReminderEmail,
 } from '../services/userEmailService.js';
+import { runReminderMailsJob } from '../services/reminderMails.js';
 import {
     runTrialEndedJob,
     runRenewalSequenceJob,
@@ -133,6 +135,10 @@ const PREVIEWS = {
             weakestAccuracy: req.query.weakestAccuracy !== undefined ? parseInt(req.query.weakestAccuracy) : 41,
         },
         testOpts(req)),
+
+    // Retention reminders: sent to the OWNER only, with the real template and link.
+    'reminder-d1': (req) => sendRetentionReminderEmail(TEST_EMAIL, testName(req), 'd1', testOpts(req)),
+    'reminder-d3': (req) => sendRetentionReminderEmail(TEST_EMAIL, testName(req), 'd3', testOpts(req)),
 
     // The ladder is one template with five faces, so the preview takes ?days
     // and the send-all route below walks every rung.
@@ -395,6 +401,9 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
         ['examReminder', runExamReminderJob],
         ['comeback', runComebackJob],
         ['neverStarted', runNeverStartedJob],
+        // Day-1/day-3 reminders for people who answered and did not return. Does nothing unless
+        // REMINDER_MAILS_ENABLED=true (see services/reminderMails.js).
+        ['reminderMails', runReminderMailsJob],
     ]) {
         try {
             if (outOfTime()) break;
@@ -554,7 +563,7 @@ router.get('/api/cron/daily-signups-report', cronAuth, async (req, res) => {
  * immediately after each successful send.
  */
 router.get('/api/cron/lifecycle-emails', cronAuth, async (req, res) => {
-    const out = { trialEnded: 0, renewalSequence: 0, progressDigest: 0, neverStarted: 0, errors: [] };
+    const out = { trialEnded: 0, renewalSequence: 0, progressDigest: 0, neverStarted: 0, reminderMails: 0, errors: [] };
     const outOfTime = cronDeadline(); // see utils/cronBudget.js
     for (const [name, job] of [
         ['trialEnded', runTrialEndedJob],
@@ -563,6 +572,9 @@ router.get('/api/cron/lifecycle-emails', cronAuth, async (req, res) => {
         ['examReminder', runExamReminderJob],
         ['comeback', runComebackJob],
         ['neverStarted', runNeverStartedJob],
+        // Day-1/day-3 reminders for people who answered and did not return. Does nothing unless
+        // REMINDER_MAILS_ENABLED=true (see services/reminderMails.js).
+        ['reminderMails', runReminderMailsJob],
     ]) {
         try {
             if (outOfTime()) break;
@@ -578,6 +590,27 @@ router.get('/api/cron/lifecycle-emails', cronAuth, async (req, res) => {
         logger.warn('cron/lifecycle-emails stopped at its time budget; the next run continues');
     }
     res.json({ success: true, ...out });
+});
+
+/**
+ * GET /api/cron/reminder-mails[?dry=1]
+ *
+ * The day-1/day-3 reminder job on its own, for a manual run or a look at the numbers.
+ * `?dry=1` only counts (who WOULD get a mail) and never sends or writes, whatever
+ * the REMINDER_MAILS_* flags say. Without it the flags decide: off by default.
+ * The job also runs inside /api/cron/daily-emails.
+ */
+router.get('/api/cron/reminder-mails', cronAuth, async (req, res) => {
+    try {
+        const out = await runReminderMailsJob(req.db, {
+            outOfTime: cronDeadline(),
+            force: ['1', 'true'].includes(String(req.query.dry || '').toLowerCase()) ? 'dry' : null,
+        });
+        res.json({ success: true, ...out });
+    } catch (err) {
+        logger.error('cron/reminder-mails error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
 });
 
 router.get('/api/cron/broadcast-drain', cronAuth, async (req, res) => {
