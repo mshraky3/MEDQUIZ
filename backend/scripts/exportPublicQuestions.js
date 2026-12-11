@@ -122,6 +122,7 @@ async function loadTotals() {
         `SELECT q.track, s AS source, count(*)::int AS total
            FROM questions q, unnest(COALESCE(q.sources, ARRAY[q.source])) AS s
           WHERE s IS NOT NULL
+            AND q.track <> 'hidden'
           GROUP BY 1, 2
           ORDER BY 1, 3 DESC`
     );
