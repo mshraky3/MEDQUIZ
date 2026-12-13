@@ -1705,6 +1705,26 @@
   text-align: center;
 }
 
+/* Small links to the free mock exams under the track cards. */
+.tracks-mock {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 24px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tracks-mock a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--fg-2563eb);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Hero "or try it first" line. A text link under the CTA row, for the visitor
    who wants to see questions before opening an account — see /demo. Sized and
    coloured to sit below the buttons rather than beside them: it is an escape

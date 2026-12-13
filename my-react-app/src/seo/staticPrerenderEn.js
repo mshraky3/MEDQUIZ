@@ -18,6 +18,7 @@
  *
  * React-free and browser-free: runs under Node at build time.
  */
+import mockExamCopy from '../i18n/copy/mockExam.js';
 
 /** The FAQ entries for the English /en/faq page and its FAQPage schema. */
 export const FAQ_ITEMS_EN = [
@@ -101,6 +102,7 @@ export function enQuestionsTeaserHtml() {
           <h2>Free practice questions, no account</h2>
           <p>A sample of the bank is published openly: exam-style questions in medicine and nursing, each showing its four options and a written explanation of why the answer is right. You need neither an account nor a payment card to read them.</p>
           <p><a href="/en/questions">Browse the free practice questions</a></p>
+          <p><a href="/en/mock-exam/smle">${mockExamCopy.en.promoTitle('SMLE')}</a> · <a href="/en/mock-exam/snle">${mockExamCopy.en.promoTitle('SNLE')}</a></p>
         </section>`;
 }
 

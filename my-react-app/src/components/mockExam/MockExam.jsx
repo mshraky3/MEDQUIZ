@@ -6,6 +6,7 @@ import SEO from '../common/SEO.jsx';
 import Spinner from '../common/Spinner.jsx';
 import NotFound from '../common/NotFound.jsx';
 import ExplanationText from '../common/ExplanationText.jsx';
+import TrackTelegramLink from '../common/TrackTelegramLink.jsx';
 import { UserContext } from '../../UserContext';
 import usePublicQuestions from '../questions/usePublicQuestions.js';
 import { trackFunnel } from '../../utils/analytics.js';
@@ -262,6 +263,7 @@ const MockRunner = ({ mockKey }) => {
 
                 <SignupBox t={t} mockKey={mockKey} placement="score" />
                 <PriceBlock t={t} />
+                <TrackTelegramLink track={mock.track} placement="mock_result" />
 
                 <section className="mock-review">
                     <h2>{t.reviewTitle}</h2>

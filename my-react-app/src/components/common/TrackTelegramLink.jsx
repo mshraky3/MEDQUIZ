@@ -5,8 +5,11 @@ import { TELEGRAM_HUB_PATH, telegramUrl, trackExamName } from '../../utils/teleg
 import { trackTelegramClick } from '../../utils/telegramClick.js';
 import './TrackTelegramLink.css';
 
-/** A track's channel, on that track's public pages. Draws nothing without a track. */
-const TrackTelegramLink = ({ track }) => {
+/**
+ * A track's channel, on that track's public pages and the mock result screen.
+ * Draws nothing without a track.
+ */
+const TrackTelegramLink = ({ track, placement = 'public_page' }) => {
     const t = useCopy(telegramCardCopy);
     const exam = trackExamName(track);
     if (!exam) return null;
@@ -18,7 +21,7 @@ const TrackTelegramLink = ({ track }) => {
                 href={telegramUrl(track)}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackTelegramClick(track, 'public_page')}
+                onClick={() => trackTelegramClick(track, placement)}
             >
                 {t.cta}
             </a>
