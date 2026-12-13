@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import mockExamCopy from '../i18n/copy/mockExam.js';
 import landingCopy from '../i18n/copy/landing.js';
-import { MOCK_EXAM_KEYS, mockSize } from '../utils/mockExam.js';
+import { MOCKS, MOCK_EXAM_KEYS, mockSize } from '../utils/mockExam.js';
 import { appendMockExamLinks, buildMockExamRoutes, mockKeysForPath, mockSections, priceLines } from './mockExam.js';
-import { getSeoConfig } from './siteMetadata.js';
+import { getPrerenderRoutes, getSeoConfig } from './siteMetadata.js';
 import { hasEnglishTwin } from './locales.js';
 
 test('one indexable page per exam and language, with the searched Arabic title', () => {
@@ -73,6 +73,18 @@ test('exam and past-papers pages link to the matching mock only', () => {
     assert.deepEqual(mockKeysForPath('/guides'), []);
     const [out] = appendMockExamLinks([{ path: '/en/exams/snle', html: '<main></main>' }]);
     assert.match(out.html, /href="\/en\/mock-exam\/snle"/);
+});
+
+test('the prerendered home pages link to both mocks', () => {
+    const home = [...getPrerenderRoutes('ar'), ...getPrerenderRoutes('en')].filter((r) => r.path === '/' || r.path === '/en');
+    assert.equal(home.length, 2);
+    for (const { path, html } of home) {
+        const lang = path === '/en' ? 'en' : 'ar';
+        for (const key of MOCK_EXAM_KEYS) {
+            const link = `<a href="${lang === 'en' ? '/en' : ''}/mock-exam/${key}">${mockExamCopy[lang].promoTitle(MOCKS[key].exam)}</a>`;
+            assert.ok(html.includes(link), `${path} ${key}`);
+        }
+    }
 });
 
 test('the mock pages never call the question API', () => {

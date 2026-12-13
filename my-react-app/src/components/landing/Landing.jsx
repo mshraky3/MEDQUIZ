@@ -12,6 +12,8 @@ import { TRACKS, MEDICAL, NURSING, DENTAL, pick } from '../../utils/tracks.js';
 import { useCopy, useLang, LanguageToggle, LocaleLink as Link, formatNumber, formatDate } from '../../i18n';
 import ThemeToggle from '../../theme/ThemeToggle.jsx';
 import landingCopy from '../../i18n/copy/landing.js';
+import mockExamCopy from '../../i18n/copy/mockExam.js';
+import { MOCKS, MOCK_EXAM_KEYS } from '../../utils/mockExam.js';
 import nationalDayCopy from '../../i18n/copy/nationalDay.js';
 import { WhiteFridayStrip } from '../common/WhiteFridayOffer.jsx';
 import { useNationalDayOffer } from '../../utils/nationalDay.js';
@@ -77,6 +79,7 @@ const Landing = () => {
   const navigate = useNavigate();
   const { user, sessionToken, logout } = useContext(UserContext);
   const t = useCopy(landingCopy);
+  const tm = useCopy(mockExamCopy);
   const tnd = useCopy(nationalDayCopy);
   const { lang, dir } = useLang();
 
@@ -415,6 +418,14 @@ const Landing = () => {
 
             {!isAuthenticated && (
               <p className="section-cta-note tracks-note">{t.tracks.ctaNote}</p>
+            )}
+
+            {!isAuthenticated && (
+              <p className="tracks-mock">
+                {MOCK_EXAM_KEYS.map((key) => (
+                  <Link key={key} to={`/mock-exam/${key}`}>{tm.promoTitle(MOCKS[key].exam)}</Link>
+                ))}
+              </p>
             )}
           </Reveal>
 

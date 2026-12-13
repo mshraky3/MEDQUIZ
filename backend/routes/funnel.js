@@ -86,7 +86,7 @@ export const FUNNEL_EVENTS = new Set([
     // Added 2026-11-27: a click on a link to one of the SQB Telegram channels.
     // props.track is the channel (medical | nursing | dental), props.placement
     // where the link sat (landing, hub, result_nudge, public_page, contact,
-    // footer, study_home). Client: utils/telegramClick.js.
+    // footer, study_home, mock_result). Client: utils/telegramClick.js.
     'telegram_channel_click',
     // Added 2026-12-10: continuing an unfinished quiz. `shown`: a new quiz was
     // refused because one is still open (402 unanswered_backlog; deliberately

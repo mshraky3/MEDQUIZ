@@ -1,4 +1,5 @@
 import guidesCopy from '../i18n/copy/guides.js';
+import mockExamCopy from '../i18n/copy/mockExam.js';
 import telegramHubCopy from '../i18n/copy/telegramHub.js';
 import { telegramHubHtml } from './telegramHub.js';
 import { guideArticleHtml, guidesHubHtml, guidesTeaserHtml, siteFooterNavHtml } from './prerenderHtml.js';
@@ -186,6 +187,7 @@ const routeMap = {
           <h2>أسئلة تدريبية مجانية بدون حساب</h2>
           <p>نشرنا عيّنة من بنك الأسئلة مفتوحة للجميع: أسئلة بنمط الاختبار في الطب البشري والتمريض، كل سؤال بخياراته الأربعة وشرح مكتوب يوضّح سبب صحة الإجابة. لا تحتاج حساباً ولا بطاقة دفع لقراءتها.</p>
           <p><a href="/questions">تصفّح الأسئلة التدريبية المجانية</a></p>
+          <p><a href="/mock-exam/smle">${mockExamCopy.ar.promoTitle('SMLE')}</a> · <a href="/mock-exam/snle">${mockExamCopy.ar.promoTitle('SNLE')}</a></p>
         </section>
         <section>
           <h2>أسئلة تدريبية مجانية حسب التخصص</h2>
