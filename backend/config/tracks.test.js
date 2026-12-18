@@ -4,6 +4,7 @@
  * row straddle two banks; a dental source that leaked into another track's
  * selectable list would let a quiz draw from the wrong bank.
  */
+import { examForTrack } from './exams.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -60,4 +61,18 @@ test('the recall importer accepts a dental question and rejects another track\'s
     assert.equal(validateQuestion(q, specialtyKeys(DENTAL)), null);
     assert.match(validateQuestion({ ...q, question_type: 'surgery' }, specialtyKeys(DENTAL)), /not valid for the track/);
     assert.match(validateQuestion(q, specialtyKeys(MEDICAL)), /not valid for the track/);
+});
+
+test('radiology (SRTLE) is a full track: four blueprint sections, its own bank, its own exam', () => {
+    assert.equal(normalizeTrack('Radiology'), 'radiology');
+    assert.equal(specialtyKeys('radiology').length, 4);
+    for (const key of specialtyKeys('radiology')) assert.equal(trackForSpecialty(key), 'radiology');
+    assert.deepEqual(resolveSources(undefined, 'radiology'), ['RadiologyRecall']);
+    assert.deepEqual(resolveSources('MedicalGameBoy', 'radiology'), ['RadiologyRecall']);
+    assert.ok(ALL_SESSION_SOURCES.includes('RadiologyRecall'));
+    const exam = examForTrack('radiology');
+    assert.equal(exam.track, 'radiology');
+    assert.equal(exam.passMark.pass, 530);
+    assert.equal(exam.blueprint.reduce((sum, d) => sum + d.pct, 0), 100);
+    assert.deepEqual(exam.blueprint.flatMap((d) => d.specialties), specialtyKeys('radiology'));
 });

@@ -31,7 +31,7 @@
  *     condition at all rather than an allowlist.
  */
 
-import { MEDICAL, NURSING, DENTAL, DEFAULT_TRACK, normalizeTrack } from './tracks.js';
+import { MEDICAL, NURSING, DENTAL, RADIOLOGY, DEFAULT_TRACK, normalizeTrack } from './tracks.js';
 
 /**
  * Sentinel the client sends for "the whole of my track's bank". Predates the
@@ -69,6 +69,7 @@ export const ALL_SESSION_SOURCES = [
     'NursingConfirmed', 'MedicalGameBoy', 'MedicalConfirmed', 'MedicalMidgard',
     'MedicalMonthlyRecall', 'MedicalSeptemberRecall', 'MedicalOctoberRecall', 'MedicalNovemberRecall', 'MedicalDecemberRecall',
     'DentalExplained', 'DentalRecall2026', 'DentalRecall2024', 'DentalRecall2025', 'NursingRecall',
+    'RadiologyRecall',
 ];
 
 /**
@@ -85,6 +86,9 @@ export const NURSING_SOURCES = ['NursingConfirmed', 'NursingMostRepeated', 'Nurs
  */
 export const DENTAL_SOURCES = ['DentalExplained', 'DentalRecall2026', 'DentalRecall2025', 'DentalRecall2024'];
 
+/** The radiology (SRTLE) bank: one small collection at the soft start. Constrained like dental. */
+export const RADIOLOGY_SOURCES = ['RadiologyRecall'];
+
 /**
  * Which `source` values resolveSources() will honour for a track. A value not
  * listed for the caller's track is ignored, so a crafted one can never reach
@@ -94,6 +98,7 @@ export const SELECTABLE_SOURCES = {
     [MEDICAL]: MEDICAL_SOURCES,
     [NURSING]: NURSING_SOURCES,
     [DENTAL]: DENTAL_SOURCES,
+    [RADIOLOGY]: RADIOLOGY_SOURCES,
 };
 
 /**
@@ -108,6 +113,7 @@ export const PICKABLE_SOURCES = {
     [MEDICAL]: MEDICAL_SOURCES,
     [NURSING]: NURSING_SOURCES,
     [DENTAL]: DENTAL_SOURCES,
+    [RADIOLOGY]: RADIOLOGY_SOURCES,
 };
 
 /**
@@ -123,6 +129,7 @@ export const SOURCE_PRIORITY = {
     [MEDICAL]: MEDICAL_SOURCES,
     [NURSING]: NURSING_SOURCES,
     [DENTAL]: DENTAL_SOURCES,
+    [RADIOLOGY]: RADIOLOGY_SOURCES,
 };
 
 /**
@@ -140,5 +147,6 @@ export function resolveSources(sourceParam, track = DEFAULT_TRACK) {
         return [sourceParam];
     }
     if (t === DENTAL) return DENTAL_SOURCES;
+    if (t === RADIOLOGY) return RADIOLOGY_SOURCES;
     return t === MEDICAL ? MEDICAL_SOURCES : null;
 }

@@ -25,6 +25,8 @@ export const SOURCE_LABELS = {
         DentalRecall2026: 'تجميعات 2026',
         DentalRecall2025: 'تجميعات 2025',
         DentalRecall2024: 'تجميعات 2024',
+        // radiology track (SRTLE)
+        RadiologyRecall: 'تجميعات الأشعة',
         // nursing track — the bank is split the same way the medical one is:
         // the core EMS review file vs. the block appended in its September edition.
         NursingMostRepeated: 'Most Repeated',
@@ -57,6 +59,7 @@ export const SOURCE_LABELS = {
         DentalRecall2026: '2026 Recalls',
         DentalRecall2025: '2025 Recalls',
         DentalRecall2024: '2024 Recalls',
+        RadiologyRecall: 'Radiology Recalls',
         NursingMostRepeated: 'Most Repeated',
         NursingConfirmed: 'Confirmed',
         NursingRecall: 'Nursing Recalls',

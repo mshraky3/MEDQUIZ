@@ -2103,7 +2103,8 @@ const ensureOAuthColumns = async () => {
 //     rejected; the collection stays empty and hidden until rows carry the key).
 // 19: progress_reset_log + idx_progress_reset_log_user_reset_at (additive, ensureProgressResetLogSchema; audit rows
 //     for "reset my progress", written inside the reset transaction). Reset works with or without the table.
-const SCHEMA_BOOTSTRAP_VERSION = 19;
+// 20: check_valid_quiz_source rebuilt to accept RadiologyRecall (radiology track).
+const SCHEMA_BOOTSTRAP_VERSION = 20;
 const _versionGuard = newGuardState();
 async function bootstrapAll() {
     // A failed or slow version check must NEVER start the full DDL list (7 Nov 2026: 25 instances x ~100 statements

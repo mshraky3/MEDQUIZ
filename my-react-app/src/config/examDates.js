@@ -14,7 +14,7 @@
  * licensure exams, so the tracks share it. Dates can change: re-check weekly,
  * and update the /exams/dates copy at the same time.
  */
-import { MEDICAL, NURSING, DENTAL } from '../utils/tracks.js';
+import { MEDICAL, NURSING, DENTAL, RADIOLOGY } from '../utils/tracks.js';
 
 const PERIOD_STARTS = [
     '2026-12-01', '2027-01-03', '2027-02-01', '2027-03-17', '2027-04-18',
@@ -25,6 +25,7 @@ export const EXAM_DATES = {
     [MEDICAL]: PERIOD_STARTS,
     [NURSING]: PERIOD_STARTS,
     [DENTAL]: PERIOD_STARTS,
+    [RADIOLOGY]: PERIOD_STARTS,
 };
 
 /** The next future date for a track, or null if none is known. */

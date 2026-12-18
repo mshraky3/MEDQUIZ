@@ -13,6 +13,7 @@
 export const MEDICAL = 'medical';
 export const NURSING = 'nursing';
 export const DENTAL = 'dental';
+export const RADIOLOGY = 'radiology';
 export const DEFAULT_TRACK = MEDICAL;
 
 export const TRACKS = {
@@ -80,6 +81,23 @@ export const TRACKS = {
             { key: 'oral medicine and radiology', label: { ar: 'طب الفم والأشعة', en: 'Oral Medicine & Radiology' }, icon: 'eye' },
             { key: 'medical dentistry', label: { ar: 'الأدوية والحالات الطبية', en: 'Medical Dentistry' }, icon: 'pill' },
             { key: 'professionalism and infection control', label: { ar: 'الأخلاقيات ومكافحة العدوى', en: 'Professionalism & Infection Control' }, icon: 'award' },
+        ],
+    },
+    [RADIOLOGY]: {
+        key: RADIOLOGY,
+        label: { ar: 'الأشعة', en: 'Radiology' },
+        exam: { ar: 'اختبار SRTLE لتقنية الأشعة', en: 'Saudi Radiologic Technologist Licensure Examination (SRTLE)' },
+        blurb: {
+            ar: 'مسار جديد في بدايته: مجموعة صغيرة من الأسئلة الآن، وتزيد تباعاً.',
+            en: 'A new track, just starting: a small set of questions for now, with more to come.',
+        },
+        bank: { ar: 'تجميعات الأشعة', en: 'Radiology recalls' },
+        icon: 'eye',
+        specialties: [
+            { key: 'radiology professional practice', label: { ar: 'الممارسة المهنية', en: 'Professional Practice' }, icon: 'award' },
+            { key: 'radiation health and safety', label: { ar: 'الصحة والسلامة', en: 'Health & Safety' }, icon: 'shield-check' },
+            { key: 'imaging equipment operation', label: { ar: 'تشغيل الأجهزة', en: 'Operation of Equipment' }, icon: 'zap' },
+            { key: 'imaging protocol management', label: { ar: 'إدارة البروتوكولات', en: 'Protocol Management' }, icon: 'target' },
         ],
     },
 };

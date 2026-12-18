@@ -52,6 +52,10 @@ const examCopy = {
         domains: {
             adult: 'تمريض البالغين',
             maternal_child: 'الأمومة والطفل',
+            professional_practice: 'الممارسة المهنية',
+            health_safety: 'الصحة والسلامة',
+            equipment: 'تشغيل الأجهزة',
+            protocols: 'إدارة البروتوكولات',
             fundamentals: 'أساسيات التمريض',
             management: 'الإدارة والقيادة',
         },
@@ -238,6 +242,10 @@ const examCopy = {
         domains: {
             adult: 'Adult nursing',
             maternal_child: 'Maternal-child',
+            professional_practice: 'Professional practice',
+            health_safety: 'Health and safety',
+            equipment: 'Operation of equipment',
+            protocols: 'Protocol management',
             fundamentals: 'Nursing fundamentals',
             management: 'Management and leadership',
         },

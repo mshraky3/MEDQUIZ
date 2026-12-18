@@ -16,7 +16,8 @@ export type Specialty = { key: string; label: Label; icon: string };
 export const MEDICAL = 'medical';
 export const NURSING = 'nursing';
 export const DENTAL = 'dental';
-export type TrackKey = typeof MEDICAL | typeof NURSING | typeof DENTAL;
+export const RADIOLOGY = 'radiology';
+export type TrackKey = typeof MEDICAL | typeof NURSING | typeof DENTAL | typeof RADIOLOGY;
 export const DEFAULT_TRACK: TrackKey = MEDICAL;
 
 export type TrackDef = {
@@ -111,6 +112,23 @@ export const TRACKS: Record<TrackKey, TrackDef> = {
       { key: 'professionalism and infection control', label: { ar: 'الأخلاقيات ومكافحة العدوى', en: 'Professionalism & Infection Control' }, icon: 'award' },
     ],
   },
+  radiology: {
+    key: 'radiology',
+    label: { ar: 'الأشعة', en: 'Radiology' },
+    exam: { ar: 'اختبار SRTLE لتقنية الأشعة', en: 'Saudi Radiologic Technologist Licensure Examination (SRTLE)' },
+    blurb: {
+      ar: 'مسار جديد في بدايته: مجموعة صغيرة من الأسئلة الآن، وتزيد تباعاً.',
+      en: 'A new track, just starting: a small set of questions for now, with more to come.',
+    },
+    bank: { ar: 'تجميعات الأشعة', en: 'Radiology recalls' },
+    icon: 'eye',
+    specialties: [
+      { key: 'radiology professional practice', label: { ar: 'الممارسة المهنية', en: 'Professional Practice' }, icon: 'award' },
+      { key: 'radiation health and safety', label: { ar: 'الصحة والسلامة', en: 'Health & Safety' }, icon: 'shield-check' },
+      { key: 'imaging equipment operation', label: { ar: 'تشغيل الأجهزة', en: 'Operation of Equipment' }, icon: 'zap' },
+      { key: 'imaging protocol management', label: { ar: 'إدارة البروتوكولات', en: 'Protocol Management' }, icon: 'target' },
+    ],
+  },
 };
 
 // The newest collection each track promotes on the hub and the launcher (mirror of
@@ -119,6 +137,8 @@ export const FEATURED_SOURCE_BY_TRACK: Record<TrackKey, string> = {
   [MEDICAL]: 'MedicalDecemberRecall',
   [NURSING]: 'NursingRecall',
   [DENTAL]: 'DentalRecall2025',
+  // No featured card yet: its text names a month.
+  [RADIOLOGY]: '',
 };
 export const featuredSourceFor = (track: unknown): string => FEATURED_SOURCE_BY_TRACK[normalizeTrack(track)];
 // Medical's featured set is December; nursing and dental feature their November sets.

@@ -18,6 +18,7 @@
 export const MEDICAL = 'medical';
 export const NURSING = 'nursing';
 export const DENTAL = 'dental';
+export const RADIOLOGY = 'radiology';
 
 export const DEFAULT_TRACK = MEDICAL;
 
@@ -94,6 +95,23 @@ export const TRACKS = {
             { key: 'oral medicine and radiology', labelAr: 'طب الفم والأشعة', labelEn: 'Oral Medicine & Radiology', icon: 'eye' },
             { key: 'medical dentistry', labelAr: 'الأدوية والحالات الطبية', labelEn: 'Medical Dentistry', icon: 'pill' },
             { key: 'professionalism and infection control', labelAr: 'الأخلاقيات ومكافحة العدوى', labelEn: 'Professionalism & Infection Control', icon: 'award' },
+        ],
+    },
+    // Fourth population (2026-12, soft start): radiologic technologists sitting
+    // the SRTLE. The four groups are the sections of the SCFHS blueprint.
+    [RADIOLOGY]: {
+        key: RADIOLOGY,
+        labelAr: 'الأشعة',
+        labelEn: 'Radiology',
+        examAr: 'اختبار SRTLE لتقنية الأشعة',
+        examEn: 'the Saudi Radiologic Technologist Licensure Examination (SRTLE)',
+        audienceAr: 'طلاب وأخصائيي الأشعة',
+        audienceEn: 'radiologic technology students and interns',
+        specialties: [
+            { key: 'radiology professional practice', labelAr: 'الممارسة المهنية', labelEn: 'Professional Practice', icon: 'award' },
+            { key: 'radiation health and safety', labelAr: 'الصحة والسلامة', labelEn: 'Health and Safety', icon: 'shield-check' },
+            { key: 'imaging equipment operation', labelAr: 'تشغيل الأجهزة', labelEn: 'Operation of Equipment', icon: 'zap' },
+            { key: 'imaging protocol management', labelAr: 'إدارة البروتوكولات', labelEn: 'Protocol Management', icon: 'target' },
         ],
     },
 };

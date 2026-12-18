@@ -28,7 +28,7 @@
  * picker reports it as short and hands its share to the other domains.
  */
 
-import { MEDICAL, NURSING, DENTAL } from './tracks.js';
+import { MEDICAL, NURSING, DENTAL, RADIOLOGY } from './tracks.js';
 
 export const EXAMS = {
     [MEDICAL]: {
@@ -93,6 +93,29 @@ export const EXAMS = {
         negativeMarking: false,
         passMark: null,
         blueprint: null,
+    },
+    // SRTLE: SCFHS applicant guide of May 2026 (200 questions, two parts of 100,
+    // 120 minutes each, 30-minute break, pass 530; blueprint 20/25/25/30).
+    [RADIOLOGY]: {
+        key: 'srtle',
+        track: RADIOLOGY,
+        confirmed: true,
+        practiceLength: false,
+        questions: 200,
+        parts: 2,
+        questionsPerPart: 100,
+        minutesPerPart: 120,
+        breakMinutes: 30,
+        optionsPerQuestion: 4,
+        pilotUnscoredMaxPct: 10,
+        negativeMarking: false,
+        passMark: { scaleMin: 200, scaleMax: 800, pass: 530 },
+        blueprint: [
+            { key: 'professional_practice', pct: 20, specialties: ['radiology professional practice'] },
+            { key: 'health_safety', pct: 25, specialties: ['radiation health and safety'] },
+            { key: 'equipment', pct: 25, specialties: ['imaging equipment operation'] },
+            { key: 'protocols', pct: 30, specialties: ['imaging protocol management'] },
+        ],
     },
 };
 
