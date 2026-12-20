@@ -23,7 +23,7 @@
 // (or loadPath() in pathMeta.js), both of which cache per track, so it is one
 // network round-trip on first visit and a resolved promise afterwards.
 // ---------------------------------------------------------------------------
-import { MEDICAL, NURSING, DENTAL, normalizeTrack } from '@/lib/tracks';
+import { MEDICAL, NURSING, DENTAL, PUBLIC_HEALTH, normalizeTrack } from '@/lib/tracks';
 
 // Order matters — it is the order the sections appear in the guided path.
 const LOADERS = {
@@ -68,6 +68,16 @@ const LOADERS = {
         () => import('./dentalImplantDentistry.js'),
         () => import('./dentalDentalMaterials.js'),
         () => import('./dentalProfessionalismAndInfectionControl.js'),
+    ],
+    // The seven SPHLE sections, in the order the track lists them (utils/tracks.js).
+    [PUBLIC_HEALTH]: [
+        () => import('./publicHealthBiological.js'),
+        () => import('./publicHealthFundamentals.js'),
+        () => import('./publicHealthBiostatistics.js'),
+        () => import('./publicHealthEnvironmental.js'),
+        () => import('./publicHealthEpidemiology.js'),
+        () => import('./publicHealthManagement.js'),
+        () => import('./publicHealthBehavioral.js'),
     ],
 };
 

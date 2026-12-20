@@ -1879,6 +1879,28 @@ const ensureSummariesTables = async () => {
                 updated_at = NOW()
         `);
 
+        // Public health (SPHLE) decks: one per exam section.
+        await db.query(`
+            INSERT INTO summaries (slug, title, title_en, question_type, description, r2_prefix, category, is_overview, sort_order, track)
+            VALUES
+                ('ph-biological', 'العلوم الحيوية', 'Biological & Life Sciences', 'biological and life sciences', 'ملخص العلوم الحيوية لأقسام اختبار SPHLE.', 'summaries/ph-biological/', 'الصحة العامة', FALSE, 30, 'public_health'),
+                ('ph-fundamentals', 'أساسيات الصحة العامة', 'Public Health Fundamentals', 'public health fundamentals', 'ملخص أساسيات الصحة العامة لأقسام اختبار SPHLE.', 'summaries/ph-fundamentals/', 'الصحة العامة', FALSE, 31, 'public_health'),
+                ('ph-biostatistics', 'الإحصاء الحيوي', 'Biostatistics', 'biostatistics', 'ملخص الإحصاء الحيوي لأقسام اختبار SPHLE.', 'summaries/ph-biostatistics/', 'الصحة العامة', FALSE, 32, 'public_health'),
+                ('ph-environmental', 'الصحة البيئية والمهنية', 'Environmental & Occupational Health', 'environmental and occupational health', 'ملخص الصحة البيئية والمهنية لأقسام اختبار SPHLE.', 'summaries/ph-environmental/', 'الصحة العامة', FALSE, 33, 'public_health'),
+                ('ph-epidemiology', 'الوبائيات', 'Epidemiology', 'epidemiology', 'ملخص الوبائيات لأقسام اختبار SPHLE.', 'summaries/ph-epidemiology/', 'الصحة العامة', FALSE, 34, 'public_health'),
+                ('ph-management', 'السياسات والإدارة الصحية', 'Health Policy & Management', 'health policy and management', 'ملخص السياسات والإدارة الصحية لأقسام اختبار SPHLE.', 'summaries/ph-management/', 'الصحة العامة', FALSE, 35, 'public_health'),
+                ('ph-behavioral', 'العلوم الاجتماعية والسلوكية', 'Social & Behavioral Health', 'social and behavioral health', 'ملخص العلوم الاجتماعية والسلوكية لأقسام اختبار SPHLE.', 'summaries/ph-behavioral/', 'الصحة العامة', FALSE, 36, 'public_health')
+            ON CONFLICT (slug) DO UPDATE SET
+                title = EXCLUDED.title,
+                title_en = EXCLUDED.title_en,
+                question_type = EXCLUDED.question_type,
+                description = EXCLUDED.description,
+                category = EXCLUDED.category,
+                sort_order = EXCLUDED.sort_order,
+                track = EXCLUDED.track,
+                updated_at = NOW()
+        `);
+
         // Sync authored HTML content (repo files are the source of truth).
         for (const [slug, html] of Object.entries(summaryContent)) {
             await db.query(
@@ -2105,7 +2127,8 @@ const ensureOAuthColumns = async () => {
 //     for "reset my progress", written inside the reset transaction). Reset works with or without the table.
 // 20: check_valid_quiz_source rebuilt to accept RadiologyRecall (radiology track).
 // 21: check_valid_quiz_source rebuilt to accept the PublicHealth* collections (public_health track).
-const SCHEMA_BOOTSTRAP_VERSION = 21;
+// 22: summaries rows for the seven public health (SPHLE) decks.
+const SCHEMA_BOOTSTRAP_VERSION = 22;
 const _versionGuard = newGuardState();
 async function bootstrapAll() {
     // A failed or slow version check must NEVER start the full DDL list (7 Nov 2026: 25 instances x ~100 statements
