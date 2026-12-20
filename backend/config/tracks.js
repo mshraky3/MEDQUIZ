@@ -19,6 +19,7 @@ export const MEDICAL = 'medical';
 export const NURSING = 'nursing';
 export const DENTAL = 'dental';
 export const RADIOLOGY = 'radiology';
+export const PUBLIC_HEALTH = 'public_health';
 
 export const DEFAULT_TRACK = MEDICAL;
 
@@ -112,6 +113,26 @@ export const TRACKS = {
             { key: 'radiation health and safety', labelAr: 'الصحة والسلامة', labelEn: 'Health and Safety', icon: 'shield-check' },
             { key: 'imaging equipment operation', labelAr: 'تشغيل الأجهزة', labelEn: 'Operation of Equipment', icon: 'zap' },
             { key: 'imaging protocol management', labelAr: 'إدارة البروتوكولات', labelEn: 'Protocol Management', icon: 'target' },
+        ],
+    },
+    // Fifth population (2026-12, soft start): public health specialists sitting
+    // the SPHLE. The seven groups are the sections of the SCFHS blueprint.
+    [PUBLIC_HEALTH]: {
+        key: PUBLIC_HEALTH,
+        labelAr: 'الصحة العامة',
+        labelEn: 'Public Health',
+        examAr: 'اختبار SPHLE للصحة العامة',
+        examEn: 'the Saudi Public Health Licensure Examination (SPHLE)',
+        audienceAr: 'طلاب وأخصائيي الصحة العامة',
+        audienceEn: 'public health students and specialists',
+        specialties: [
+            { key: 'biological and life sciences', labelAr: 'العلوم الحيوية', labelEn: 'Biological and Life Sciences', icon: 'lightbulb' },
+            { key: 'public health fundamentals', labelAr: 'أساسيات الصحة العامة', labelEn: 'Public Health Fundamentals', icon: 'shield-check' },
+            { key: 'biostatistics', labelAr: 'الإحصاء الحيوي', labelEn: 'Biostatistics', icon: 'bar-chart' },
+            { key: 'environmental and occupational health', labelAr: 'الصحة البيئية والمهنية', labelEn: 'Environmental and Occupational Health', icon: 'globe' },
+            { key: 'epidemiology', labelAr: 'الوبائيات', labelEn: 'Epidemiology', icon: 'trending-up' },
+            { key: 'health policy and management', labelAr: 'السياسات والإدارة الصحية', labelEn: 'Health Policy and Management', icon: 'clipboard' },
+            { key: 'social and behavioral health', labelAr: 'العلوم الاجتماعية والسلوكية', labelEn: 'Social and Behavioral Health', icon: 'users' },
         ],
     },
 };

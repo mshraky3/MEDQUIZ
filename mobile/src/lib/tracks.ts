@@ -17,7 +17,13 @@ export const MEDICAL = 'medical';
 export const NURSING = 'nursing';
 export const DENTAL = 'dental';
 export const RADIOLOGY = 'radiology';
-export type TrackKey = typeof MEDICAL | typeof NURSING | typeof DENTAL | typeof RADIOLOGY;
+export const PUBLIC_HEALTH = 'public_health';
+export type TrackKey =
+  | typeof MEDICAL
+  | typeof NURSING
+  | typeof DENTAL
+  | typeof RADIOLOGY
+  | typeof PUBLIC_HEALTH;
 export const DEFAULT_TRACK: TrackKey = MEDICAL;
 
 export type TrackDef = {
@@ -129,6 +135,26 @@ export const TRACKS: Record<TrackKey, TrackDef> = {
       { key: 'imaging protocol management', label: { ar: 'إدارة البروتوكولات', en: 'Protocol Management' }, icon: 'target' },
     ],
   },
+  public_health: {
+    key: 'public_health',
+    label: { ar: 'الصحة العامة', en: 'Public Health' },
+    exam: { ar: 'اختبار SPHLE للصحة العامة', en: 'Saudi Public Health Licensure Examination (SPHLE)' },
+    blurb: {
+      ar: 'مسار الصحة العامة لاختبار SPHLE: أسئلة موزعة على أقسام الاختبار السبعة.',
+      en: 'The public health track for the SPHLE: questions across the seven sections of the exam.',
+    },
+    bank: { ar: 'الأسئلة المؤكدة وتجميعات 2026', en: 'Confirmed questions & 2026 recalls' },
+    icon: 'users',
+    specialties: [
+      { key: 'biological and life sciences', label: { ar: 'العلوم الحيوية', en: 'Biological & Life Sciences' }, icon: 'lightbulb' },
+      { key: 'public health fundamentals', label: { ar: 'أساسيات الصحة العامة', en: 'Public Health Fundamentals' }, icon: 'shield-check' },
+      { key: 'biostatistics', label: { ar: 'الإحصاء الحيوي', en: 'Biostatistics' }, icon: 'bar-chart' },
+      { key: 'environmental and occupational health', label: { ar: 'الصحة البيئية والمهنية', en: 'Environmental & Occupational Health' }, icon: 'globe' },
+      { key: 'epidemiology', label: { ar: 'الوبائيات', en: 'Epidemiology' }, icon: 'trending-up' },
+      { key: 'health policy and management', label: { ar: 'السياسات والإدارة الصحية', en: 'Health Policy & Management' }, icon: 'clipboard' },
+      { key: 'social and behavioral health', label: { ar: 'العلوم الاجتماعية والسلوكية', en: 'Social & Behavioral Health' }, icon: 'message-circle' },
+    ],
+  },
 };
 
 // The newest collection each track promotes on the hub and the launcher (mirror of
@@ -139,6 +165,7 @@ export const FEATURED_SOURCE_BY_TRACK: Record<TrackKey, string> = {
   [DENTAL]: 'DentalRecall2025',
   // No featured card yet: its text names a month.
   [RADIOLOGY]: '',
+  [PUBLIC_HEALTH]: '',
 };
 export const featuredSourceFor = (track: unknown): string => FEATURED_SOURCE_BY_TRACK[normalizeTrack(track)];
 // Medical's featured set is December; nursing and dental feature their November sets.

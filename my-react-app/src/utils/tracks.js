@@ -14,6 +14,7 @@ export const MEDICAL = 'medical';
 export const NURSING = 'nursing';
 export const DENTAL = 'dental';
 export const RADIOLOGY = 'radiology';
+export const PUBLIC_HEALTH = 'public_health';
 export const DEFAULT_TRACK = MEDICAL;
 
 export const TRACKS = {
@@ -98,6 +99,26 @@ export const TRACKS = {
             { key: 'radiation health and safety', label: { ar: 'الصحة والسلامة', en: 'Health & Safety' }, icon: 'shield-check' },
             { key: 'imaging equipment operation', label: { ar: 'تشغيل الأجهزة', en: 'Operation of Equipment' }, icon: 'zap' },
             { key: 'imaging protocol management', label: { ar: 'إدارة البروتوكولات', en: 'Protocol Management' }, icon: 'target' },
+        ],
+    },
+    [PUBLIC_HEALTH]: {
+        key: PUBLIC_HEALTH,
+        label: { ar: 'الصحة العامة', en: 'Public Health' },
+        exam: { ar: 'اختبار SPHLE للصحة العامة', en: 'Saudi Public Health Licensure Examination (SPHLE)' },
+        blurb: {
+            ar: 'مسار الصحة العامة لاختبار SPHLE: أسئلة موزعة على أقسام الاختبار السبعة.',
+            en: 'The public health track for the SPHLE: questions across the seven sections of the exam.',
+        },
+        bank: { ar: 'الأسئلة المؤكدة وتجميعات 2026', en: 'Confirmed questions & 2026 recalls' },
+        icon: 'users',
+        specialties: [
+            { key: 'biological and life sciences', label: { ar: 'العلوم الحيوية', en: 'Biological & Life Sciences' }, icon: 'lightbulb' },
+            { key: 'public health fundamentals', label: { ar: 'أساسيات الصحة العامة', en: 'Public Health Fundamentals' }, icon: 'shield-check' },
+            { key: 'biostatistics', label: { ar: 'الإحصاء الحيوي', en: 'Biostatistics' }, icon: 'bar-chart' },
+            { key: 'environmental and occupational health', label: { ar: 'الصحة البيئية والمهنية', en: 'Environmental & Occupational Health' }, icon: 'globe' },
+            { key: 'epidemiology', label: { ar: 'الوبائيات', en: 'Epidemiology' }, icon: 'trending-up' },
+            { key: 'health policy and management', label: { ar: 'السياسات والإدارة الصحية', en: 'Health Policy & Management' }, icon: 'clipboard' },
+            { key: 'social and behavioral health', label: { ar: 'العلوم الاجتماعية والسلوكية', en: 'Social & Behavioral Health' }, icon: 'message-circle' },
         ],
     },
 };

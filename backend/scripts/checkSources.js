@@ -11,7 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { MEDICAL, NURSING, DENTAL } from '../config/tracks.js';
+import { MEDICAL, NURSING, DENTAL, RADIOLOGY, PUBLIC_HEALTH } from '../config/tracks.js';
 import {
     MEDICAL_SOURCES, NURSING_SOURCES, DENTAL_SOURCES, PICKABLE_SOURCES, SELECTABLE_SOURCES, resolveSources,
 } from '../config/sources.js';
@@ -86,7 +86,7 @@ for (const [name, actual, expected] of pickableCases) {
 
 // Anything offerable must also be resolvable, or the picker would hand the
 // server a source it then ignores.
-for (const track of [MEDICAL, NURSING, DENTAL]) {
+for (const track of [MEDICAL, NURSING, DENTAL, RADIOLOGY, PUBLIC_HEALTH]) {
     for (const s of PICKABLE_SOURCES[track]) {
         try {
             assert.deepEqual(resolveSources(s, track), [s]);

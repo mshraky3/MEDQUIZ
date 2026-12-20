@@ -133,7 +133,7 @@ export default function SubscribeScreen() {
     });
   };
 
-  const showSeptember = (user?.track || 'medical') !== 'nursing';
+  const showSeptember = (user?.track || 'medical') === 'medical';
   const allowanceSpent = params.reason === 'free_allowance_exhausted' || user?.free_questions_remaining === 0;
   const riyals = selected ? selected.priceHalalas / 100 : null;
   const perks = (isGroup ? t.groupPerks : t.perks) as string[];

@@ -26,7 +26,7 @@ describe('tracks', () => {
     expect(med.length).toBeGreaterThan(0);
     expect(nur.length).toBeGreaterThan(0);
     expect(med.filter((k) => nur.includes(k))).toEqual([]);
-    expect(TRACK_KEYS.sort()).toEqual(['dental', 'medical', 'nursing', 'radiology']);
+    expect(TRACK_KEYS.sort()).toEqual(['dental', 'medical', 'nursing', 'public_health', 'radiology']);
     const den = specialtyKeys(DENTAL);
     expect(den.length).toBeGreaterThan(0);
     expect(den.filter((k) => med.includes(k) || nur.includes(k))).toEqual([]);

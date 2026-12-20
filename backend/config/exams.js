@@ -28,7 +28,7 @@
  * picker reports it as short and hands its share to the other domains.
  */
 
-import { MEDICAL, NURSING, DENTAL, RADIOLOGY } from './tracks.js';
+import { MEDICAL, NURSING, DENTAL, RADIOLOGY, PUBLIC_HEALTH } from './tracks.js';
 
 export const EXAMS = {
     [MEDICAL]: {
@@ -115,6 +115,37 @@ export const EXAMS = {
             { key: 'health_safety', pct: 25, specialties: ['radiation health and safety'] },
             { key: 'equipment', pct: 25, specialties: ['imaging equipment operation'] },
             { key: 'protocols', pct: 30, specialties: ['imaging protocol management'] },
+        ],
+    },
+    // SPHLE: SCFHS "Saudi Public Health Licensure Examination (SPHLE) Examination
+    // Content Guideline", 2026 file, read 20 Dec 2026:
+    // https://scfhs.org.sa/sites/default/files/2026-03/SPHLE%20applicant%20guide%202026%20%28003%29_0.pdf
+    // 200 four-option questions (up to 10% pilot items in addition), two parts of
+    // 100 (+/-10), 120 minutes each, 30-minute break, pass 500 on 200-800.
+    // Blueprint 5/20/10/15/20/15/15 (each may differ by up to 5%). The guide does
+    // not mention negative marking; none is applied, as for the other exams.
+    [PUBLIC_HEALTH]: {
+        key: 'sphle',
+        track: PUBLIC_HEALTH,
+        confirmed: true,
+        practiceLength: false,
+        questions: 200,
+        parts: 2,
+        questionsPerPart: 100,
+        minutesPerPart: 120,
+        breakMinutes: 30,
+        optionsPerQuestion: 4,
+        pilotUnscoredMaxPct: 10,
+        negativeMarking: false,
+        passMark: { scaleMin: 200, scaleMax: 800, pass: 500 },
+        blueprint: [
+            { key: 'life_sciences', pct: 5, specialties: ['biological and life sciences'] },
+            { key: 'ph_fundamentals', pct: 20, specialties: ['public health fundamentals'] },
+            { key: 'biostatistics', pct: 10, specialties: ['biostatistics'] },
+            { key: 'environmental', pct: 15, specialties: ['environmental and occupational health'] },
+            { key: 'epidemiology', pct: 20, specialties: ['epidemiology'] },
+            { key: 'policy_management', pct: 15, specialties: ['health policy and management'] },
+            { key: 'social_behavioral', pct: 15, specialties: ['social and behavioral health'] },
         ],
     },
 };

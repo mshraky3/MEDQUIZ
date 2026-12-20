@@ -31,7 +31,7 @@
  *     condition at all rather than an allowlist.
  */
 
-import { MEDICAL, NURSING, DENTAL, RADIOLOGY, DEFAULT_TRACK, normalizeTrack } from './tracks.js';
+import { MEDICAL, NURSING, DENTAL, RADIOLOGY, PUBLIC_HEALTH, DEFAULT_TRACK, normalizeTrack } from './tracks.js';
 
 /**
  * Sentinel the client sends for "the whole of my track's bank". Predates the
@@ -70,6 +70,8 @@ export const ALL_SESSION_SOURCES = [
     'MedicalMonthlyRecall', 'MedicalSeptemberRecall', 'MedicalOctoberRecall', 'MedicalNovemberRecall', 'MedicalDecemberRecall',
     'DentalExplained', 'DentalRecall2026', 'DentalRecall2024', 'DentalRecall2025', 'NursingRecall',
     'RadiologyRecall',
+    'PublicHealthConfirmed', 'PublicHealthAugustRecall', 'PublicHealthSeptemberRecall', 'PublicHealthOctoberRecall',
+    'PublicHealthNovemberRecall', 'PublicHealthDecemberRecall', 'PublicHealthBank',
 ];
 
 /**
@@ -90,6 +92,16 @@ export const DENTAL_SOURCES = ['DentalExplained', 'DentalRecall2026', 'DentalRec
 export const RADIOLOGY_SOURCES = ['RadiologyRecall'];
 
 /**
+ * The public health (SPHLE) bank, in recommended study order: the confirmed
+ * questions, then the 2026 recall months (newest first), then the general bank.
+ * One question may sit in several of these (questions.sources). Constrained like dental.
+ */
+export const PUBLIC_HEALTH_SOURCES = [
+    'PublicHealthConfirmed', 'PublicHealthDecemberRecall', 'PublicHealthNovemberRecall', 'PublicHealthOctoberRecall',
+    'PublicHealthSeptemberRecall', 'PublicHealthAugustRecall', 'PublicHealthBank',
+];
+
+/**
  * Which `source` values resolveSources() will honour for a track. A value not
  * listed for the caller's track is ignored, so a crafted one can never reach
  * another bank (and `track` filtering would block it regardless).
@@ -99,6 +111,7 @@ export const SELECTABLE_SOURCES = {
     [NURSING]: NURSING_SOURCES,
     [DENTAL]: DENTAL_SOURCES,
     [RADIOLOGY]: RADIOLOGY_SOURCES,
+    [PUBLIC_HEALTH]: PUBLIC_HEALTH_SOURCES,
 };
 
 /**
@@ -114,6 +127,7 @@ export const PICKABLE_SOURCES = {
     [NURSING]: NURSING_SOURCES,
     [DENTAL]: DENTAL_SOURCES,
     [RADIOLOGY]: RADIOLOGY_SOURCES,
+    [PUBLIC_HEALTH]: PUBLIC_HEALTH_SOURCES,
 };
 
 /**
@@ -130,6 +144,7 @@ export const SOURCE_PRIORITY = {
     [NURSING]: NURSING_SOURCES,
     [DENTAL]: DENTAL_SOURCES,
     [RADIOLOGY]: RADIOLOGY_SOURCES,
+    [PUBLIC_HEALTH]: PUBLIC_HEALTH_SOURCES,
 };
 
 /**
@@ -148,5 +163,6 @@ export function resolveSources(sourceParam, track = DEFAULT_TRACK) {
     }
     if (t === DENTAL) return DENTAL_SOURCES;
     if (t === RADIOLOGY) return RADIOLOGY_SOURCES;
+    if (t === PUBLIC_HEALTH) return PUBLIC_HEALTH_SOURCES;
     return t === MEDICAL ? MEDICAL_SOURCES : null;
 }

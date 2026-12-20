@@ -76,3 +76,26 @@ test('radiology (SRTLE) is a full track: four blueprint sections, its own bank, 
     assert.equal(exam.blueprint.reduce((sum, d) => sum + d.pct, 0), 100);
     assert.deepEqual(exam.blueprint.flatMap((d) => d.specialties), specialtyKeys('radiology'));
 });
+
+test('public health (SPHLE) is a full track: seven blueprint sections, its own bank, its own exam', () => {
+    assert.equal(normalizeTrack('Public_Health'), 'public_health');
+    const keys = [
+        'biological and life sciences', 'public health fundamentals', 'biostatistics',
+        'environmental and occupational health', 'epidemiology', 'health policy and management',
+        'social and behavioral health',
+    ];
+    assert.deepEqual(specialtyKeys('public_health'), keys);
+    for (const key of keys) assert.equal(trackForSpecialty(key), 'public_health');
+    const sources = resolveSources(undefined, 'public_health');
+    assert.equal(sources[0], 'PublicHealthConfirmed');
+    assert.equal(sources.length, 7);
+    for (const s of sources) assert.ok(ALL_SESSION_SOURCES.includes(s) && s.length <= 50, s);
+    assert.deepEqual(resolveSources('PublicHealthBank', 'public_health'), ['PublicHealthBank']);
+    assert.deepEqual(resolveSources('MedicalGameBoy', 'public_health'), sources);
+    const exam = examForTrack('public_health');
+    assert.equal(exam.track, 'public_health');
+    assert.equal(exam.questions, 200);
+    assert.equal(exam.passMark.pass, 500);
+    assert.deepEqual(exam.blueprint.map((d) => d.pct), [5, 20, 10, 15, 20, 15, 15]);
+    assert.deepEqual(exam.blueprint.flatMap((d) => d.specialties), keys);
+});
