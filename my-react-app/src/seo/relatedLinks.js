@@ -99,7 +99,7 @@ export function relatedTargets(p, idx) {
     const studyGuide = `${GUIDES}/how-to-use-a-question-bank`;
     const studyPlan = `${GUIDES}/smle-study-plan`;
 
-    if (p === '/') return [`${EXAMS}/smle`, `${EXAMS}/snle`, `${EXAMS}/dates`, `${EXAMS}/format`, `${EXAMS}/test-day`];
+    if (p === '/') return [`${EXAMS}/smle`, `${EXAMS}/snle`, `${EXAMS}/sphle`, `${EXAMS}/srtle`, `${EXAMS}/dates`, `${EXAMS}/format`, `${EXAMS}/test-day`];
 
     if (p === GUIDES) return [EXAMS, `${EXAMS}/dates`, QUESTIONS_ROOT, PAST_PAPERS_ROOT];
     if (p.startsWith(`${GUIDES}/`)) {

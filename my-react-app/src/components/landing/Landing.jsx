@@ -416,6 +416,18 @@ const Landing = () => {
               ))}
             </div>
 
+            {/* The two newest tracks: a small card to their exam pages. */}
+            <div className="tracks-new">
+              <div>
+                <h3>{t.tracks.newTitle}</h3>
+                <p>{t.tracks.newBody}</p>
+              </div>
+              <ul>
+                <li><Link to="/exams/sphle">SPHLE</Link></li>
+                <li><Link to="/exams/srtle">SRTLE</Link></li>
+              </ul>
+            </div>
+
             {!isAuthenticated && (
               <p className="section-cta-note tracks-note">{t.tracks.ctaNote}</p>
             )}
