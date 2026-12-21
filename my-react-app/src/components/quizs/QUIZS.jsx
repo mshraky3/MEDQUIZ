@@ -12,7 +12,7 @@ import AndroidTestersHubCard from '../landing/AndroidTestersHubCard.jsx';
 import { UserContext } from '../../UserContext';
 import { getTypeLabel } from '../../utils/typeLabels';
 import { getSourceLabel } from '../../utils/sourceLabels';
-import { telegramUrl } from '../../utils/telegramChannels.js';
+import { telegramUrl, trackExamName } from '../../utils/telegramChannels.js';
 import { trackTelegramClick } from '../../utils/telegramClick.js';
 import { featuredSourceFor, featuredIsDecember, specialtiesOf, userTrack, examLabel, bankLabel, trackLabel, normalizeTrack } from '../../utils/tracks.js';
 import { readQuizMode } from '../../utils/quizMode.js';
@@ -523,16 +523,18 @@ const QUIZS = () => {
                             <span>{x.title}</span>
                         </button>
                     ))}
-                    <a
-                        className="hubx-link"
-                        href={telegramUrl(myTrack)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackTelegramClick(myTrack, 'study_home')}
-                    >
-                        <Icon name="telegram" size={17} aria-hidden="true" />
-                        <span>{t.telegramCtaTitle}</span>
-                    </a>
+                    {trackExamName(myTrack) && (
+                        <a
+                            className="hubx-link"
+                            href={telegramUrl(myTrack)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => trackTelegramClick(myTrack, 'study_home')}
+                        >
+                            <Icon name="telegram" size={17} aria-hidden="true" />
+                            <span>{t.telegramCtaTitle}</span>
+                        </a>
+                    )}
                 </nav>
             </div>
 

@@ -297,7 +297,17 @@ const ADD = (props) => {
      */
     const handleChangeTrack = async (user) => {
         const current = normalizeTrack(user.track);
-        const next = TRACK_KEYS.find((k) => k !== current) || current;
+        const others = TRACK_KEYS.filter((k) => k !== current);
+        const typed = window.prompt(
+            `Move "${user.username}" (now ${TRACKS[current].label.en}) to which track?\nType one of: ${others.join(', ')}`,
+            ''
+        );
+        if (typed === null) return;
+        const next = typed.trim().toLowerCase();
+        if (!others.includes(next)) {
+            setError(`Not a track to move to: "${typed}".`);
+            return;
+        }
         if (!window.confirm(
             `Move "${user.username}" from ${TRACKS[current].label.en} to ${TRACKS[next].label.en}?\n\n`
             + `They will immediately see the ${TRACKS[next].label.en} question bank and summaries. `

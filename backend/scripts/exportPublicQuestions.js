@@ -103,11 +103,14 @@ function headline(stem) {
     return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:]$/, '')}…`;
 }
 
-const SPECIALTIES = Object.values(TRACKS).flatMap((track) =>
-    track.specialties.map((s) => ({
+// Soft-start tracks have no public question pages yet.
+const NO_PUBLIC_PAGES = new Set(['radiology', 'public_health']);
+
+const SPECIALTIES = Object.values(TRACKS)
+    .filter((track) => !NO_PUBLIC_PAGES.has(track.key))
+    .flatMap((track) => track.specialties.map((s) => ({
         track: track.key, key: s.key, labelEn: s.labelEn, labelAr: s.labelAr,
-    }))
-);
+    })));
 
 /**
  * How big each collection is in the bank as a whole, and the bank itself.

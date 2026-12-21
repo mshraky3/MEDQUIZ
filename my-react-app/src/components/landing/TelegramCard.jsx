@@ -16,7 +16,8 @@ import './TelegramCard.css';
 const TelegramCard = () => {
     const t = useCopy(telegramCardCopy);
     const user = useContext(UserContext)?.user;
-    const track = user ? userTrack(user) : null;
+    // A track with no channel of its own (radiology) gets the chooser, not an empty name.
+    const track = user && trackExamName(userTrack(user)) ? userTrack(user) : null;
     return (
         <section className={`tgc-card${track ? '' : ' tgc-card--choose'}`} aria-label={t.label}>
             <span className="tgc-icon" aria-hidden="true"><TelegramPlane /></span>

@@ -5,6 +5,7 @@
  */
 import { safeGetItem, safeSetItem } from './safeStorage.js';
 import { userTrack } from './tracks.js';
+import { trackExamName } from './telegramChannels.js';
 
 export const TELEGRAM_NUDGE_KEY = 'sqb_tg_nudge_done';
 
@@ -22,5 +23,7 @@ export function markTelegramNudgeDone() {
 /** The track whose channel to offer, or null when the card must not show. */
 export function telegramNudgeTrack({ user, done }) {
     if (!user || done) return null;
-    return userTrack(user);
+    const track = userTrack(user);
+    // A track with no channel of its own (radiology) is not invited anywhere.
+    return trackExamName(track) ? track : null;
 }

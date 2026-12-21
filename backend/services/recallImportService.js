@@ -10,7 +10,10 @@
  *     again. The existing row is attached to the new collection instead
  *     (`questions.sources`), so one row lives in both collections and the
  *     student's progress is shared.
- *   - Nothing existing is edited except `sources` gaining one value.
+ *   - Nothing existing is edited except `sources` gaining values.
+ *   - A question that belongs to several collections may carry
+ *     `collections: [...]`: it is one row whose `sources` holds the call's
+ *     `source` (the primary one) plus those.
  *
  * planImport() is pure (no database); applyPlan() writes one transaction.
  */
@@ -33,11 +36,24 @@ export function validateQuestion(q, allowedTypes) {
     return null;
 }
 
+/** Every collection a question goes into: the call's `source` first, then its own `collections`. */
+export function collectionsOf(q, source) {
+    return [...new Set([source, ...(Array.isArray(q?.collections) ? q.collections : [])])];
+}
+
+/** Why `collections` is unacceptable, or null (also when the question has none). */
+export function validateCollections(q, allowedSources) {
+    if (q?.collections === undefined || q.collections === null) return null;
+    if (!Array.isArray(q.collections)) return 'collections is not a list';
+    const bad = q.collections.find((c) => !allowedSources.includes(c));
+    return bad === undefined ? null : `collection "${bad}" is not valid for the track`;
+}
+
 /**
  * @param {{id:number, question_text:string, correct_option:string, sources:string[]}[]} existing
  *        every row of the track's bank (id order does not matter)
- * @param {object[]} incoming questions of ONE collection
- * @param {string} source the collection being imported
+ * @param {object[]} incoming questions of one call; each may carry extra `collections`
+ * @param {string} source the primary collection being imported
  */
 export function planImport({ existing, incoming, source }) {
     const byText = new Map();
@@ -50,19 +66,31 @@ export function planImport({ existing, incoming, source }) {
         insert: [], attach: [], alreadyAttached: [], duplicatesInBatch: [],
         multiMatch: [], answerConflicts: [],
     };
-    const seen = new Set();
+    // The first copy of a text wins; a repeat only adds its collections.
+    const batch = new Map();
     for (const q of incoming) {
         const key = normalizeText(q.question_text);
-        if (seen.has(key)) { plan.duplicatesInBatch.push(q.qid ?? null); continue; }
-        seen.add(key);
-        const matches = byText.get(key);
-        if (!matches) { plan.insert.push(q); continue; }
-        if (matches.some((m) => (m.sources || []).includes(source))) {
-            plan.alreadyAttached.push({ qid: q.qid ?? null, id: matches.find((m) => (m.sources || []).includes(source)).id });
+        const first = batch.get(key);
+        if (first) {
+            plan.duplicatesInBatch.push(q.qid ?? null);
+            for (const c of collectionsOf(q, source)) first.collections.add(c);
             continue;
         }
-        const target = matches[0]; // lowest id, deterministic
-        plan.attach.push({ id: target.id, qid: q.qid ?? null });
+        batch.set(key, { q, collections: new Set(collectionsOf(q, source)) });
+    }
+    for (const [key, { q, collections }] of batch) {
+        const wanted = [...collections];
+        const matches = byText.get(key);
+        if (!matches) { plan.insert.push({ ...q, sources: wanted }); continue; }
+        // The row already holding most of them, then the lowest id (matches are id-ordered).
+        const missingFrom = (m) => wanted.filter((c) => !(m.sources || []).includes(c));
+        const target = matches.reduce((best, m) => (missingFrom(m).length < missingFrom(best).length ? m : best));
+        const missing = missingFrom(target);
+        if (missing.length === 0) {
+            plan.alreadyAttached.push({ qid: q.qid ?? null, id: target.id });
+            continue;
+        }
+        plan.attach.push({ id: target.id, qid: q.qid ?? null, collections: missing });
         if (matches.length > 1) plan.multiMatch.push({ qid: q.qid ?? null, ids: matches.map((m) => m.id) });
         if (normalizeText(target.correct_option) !== normalizeText(q.correct_option)) {
             plan.answerConflicts.push({
@@ -95,21 +123,26 @@ export async function applyPlan(client, plan, { source, track }) {
             await client.query(
                 `INSERT INTO questions
                     (question_text, option1, option2, option3, option4,
-                     question_type, correct_option, source, track, explanation)
-                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+                     question_type, correct_option, source, track, explanation, sources)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::text[])`,
                 [q.question_text, q.option1, q.option2, q.option3, q.option4,
-                 q.question_type, q.correct_option, source, track, q.explanation || null]
+                 q.question_type, q.correct_option, source, track, q.explanation || null,
+                 q.sources || [source]]
             );
             inserted += 1;
         }
-        let attached = 0;
+        let attached = 0; // rows that gained at least one collection
         for (const a of plan.attach) {
-            const r = await client.query(
-                `UPDATE questions SET sources = array_append(sources, $2)
-                  WHERE id = $1 AND NOT ($2 = ANY(sources))`,
-                [a.id, source]
-            );
-            attached += r.rowCount ?? 0;
+            let gained = 0;
+            for (const collection of a.collections || [source]) {
+                const r = await client.query(
+                    `UPDATE questions SET sources = array_append(sources, $2)
+                      WHERE id = $1 AND NOT ($2 = ANY(sources))`,
+                    [a.id, collection]
+                );
+                gained += r.rowCount ?? 0;
+            }
+            if (gained) attached += 1;
         }
         await client.query('COMMIT');
         return { inserted, attached };
@@ -122,6 +155,7 @@ export async function applyPlan(client, plan, { source, track }) {
 /**
  * Express handler body shared by the admin route.
  * Body: { source, track, dryRun?, questions: [...] }  (kept under ~80 KB per call)
+ * A question may add `collections: [...]`, the other collections it belongs to.
  */
 export async function runRecallImport({ pool, body, allowedSourcesFor, specialtyKeysFor }) {
     const source = String(body?.source || '');
@@ -137,7 +171,7 @@ export async function runRecallImport({ pool, body, allowedSourcesFor, specialty
     const allowedTypes = specialtyKeysFor(track);
     const bad = [];
     questions.forEach((q, i) => {
-        const why = validateQuestion(q, allowedTypes);
+        const why = validateQuestion(q, allowedTypes) || validateCollections(q, allowedSources);
         if (why) bad.push({ index: i, qid: q?.qid ?? null, why });
     });
     if (bad.length) return { status: 400, json: { success: false, message: 'invalid questions', bad: bad.slice(0, 20), nBad: bad.length } };

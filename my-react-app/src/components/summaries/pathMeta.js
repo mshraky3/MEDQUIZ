@@ -125,6 +125,35 @@ const MILESTONE_COPY = {
         tagline: 'Who needs an operation',
         goal: 'Decide who needs surgery, how urgently, and what has to happen before and after it.',
     },
+    /* ---- Public health track ---- */
+    'ph-biological': {
+        tagline: 'The science underneath',
+        goal: 'Health and disease, immunity, vaccines and the clinical facts the paper still expects.',
+    },
+    'ph-fundamentals': {
+        tagline: 'What public health is',
+        goal: 'History, core functions, Saudi bodies, determinants and health indices.',
+    },
+    'ph-biostatistics': {
+        tagline: 'Read the numbers',
+        goal: 'Data types, summaries, confidence intervals, errors and the choice of test.',
+    },
+    'ph-environmental': {
+        tagline: 'Where people live and work',
+        goal: 'Air, water, waste, occupational disease, infection prevention and disasters.',
+    },
+    'ph-epidemiology': {
+        tagline: 'Who gets ill, and why',
+        goal: 'Rates, risk, study designs, screening, surveillance and outbreaks.',
+    },
+    'ph-management': {
+        tagline: 'Run the system',
+        goal: 'Health systems, economics, quality, policy, planning and evaluation.',
+    },
+    'ph-behavioral': {
+        tagline: 'Change behaviour',
+        goal: 'Behaviour models, communication, health promotion and programme planning.',
+    },
     /* ---- Nursing track ---- */
     'nursing-fundamentals': {
         tagline: 'How a nurse decides',
@@ -317,7 +346,7 @@ const buildMilestones = (sections) => {
             milestoneId: section.id,
             title: stripIndex(subtopic.title),
             covers: subtopic.title_en || '',  // "what you'll learn" — authored in the content files
-            why: WHY[subtopic.id] || 'A high-yield topic on the path — open it to see what it covers.',
+            why: subtopic.why || WHY[subtopic.id] || 'A high-yield topic on the path — open it to see what it covers.',
             minutes: readingMinutes(subtopic),
             questionCount: subtopic.questions?.length || 0,
         };
