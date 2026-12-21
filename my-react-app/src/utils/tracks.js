@@ -89,8 +89,8 @@ export const TRACKS = {
         label: { ar: 'الأشعة', en: 'Radiology' },
         exam: { ar: 'اختبار SRTLE لتقنية الأشعة', en: 'Saudi Radiologic Technologist Licensure Examination (SRTLE)' },
         blurb: {
-            ar: 'مسار جديد في بدايته: مجموعة صغيرة من الأسئلة الآن، وتزيد تباعاً.',
-            en: 'A new track, just starting: a small set of questions for now, with more to come.',
+            ar: 'مسار جديد ما زال ينمو: أسئلة على أقسام اختبار SRTLE الأربعة، ونضيف المزيد تباعاً.',
+            en: 'A new track that is still growing: questions across the four sections of the SRTLE, with more to come.',
         },
         bank: { ar: 'تجميعات الأشعة', en: 'Radiology recalls' },
         icon: 'eye',

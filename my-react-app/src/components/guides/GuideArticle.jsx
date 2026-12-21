@@ -44,6 +44,7 @@ const Block = ({ block, id }) => {
 
 const GuideArticle = ({ guide }) => {
     const { dir } = useLang();
+    const localePath = useLocalePath();
 
     return (
         <article className="guide-article" dir={dir}>
@@ -51,6 +52,7 @@ const GuideArticle = ({ guide }) => {
                 <p className="guides-kicker">{guide.kicker}</p>
                 <h1>{guide.title}</h1>
                 <p>{guide.intro}</p>
+                {guide.cta && <p><a className="guide-cta" href={localePath(guide.cta.href)}>{guide.cta.label}</a></p>}
             </header>
 
             {guide.sections.map((section, si) => (

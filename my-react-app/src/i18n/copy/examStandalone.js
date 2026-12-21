@@ -20,7 +20,9 @@
  * `**bold**` and `[[/path|label]]` inline. Exam names are never translated.
  */
 
-export const STANDALONE_PAGES = ['sdle', 'prometric'];
+export const STANDALONE_PAGES = ['sdle', 'sphle', 'srtle', 'prometric'];
+
+import { NEW_TRACK_PAGES } from './examNewTracks.js';
 
 export const SDLE_PDF = 'https://scfhs.org.sa/sites/default/files/2026-03/SDLE%20Applicant%20Guide_2026_2.pdf';
 const SMLE_PDF = 'https://scfhs.org.sa/sites/default/files/2026-05/Saudi%20Medical%20Licensure%20Examination%20(SMLE)%20Blueprint_2026_0.pdf';
@@ -37,7 +39,7 @@ export const SDLE_SOURCE = {
 
 const standaloneCopy = {
     ar: {
-        label: { sdle: 'SDLE', prometric: 'Prometric' },
+        label: { sdle: 'SDLE', sphle: 'SPHLE', srtle: 'SRTLE', prometric: 'Prometric' },
         sdle: {
             kicker: 'SDLE',
             title: 'اختبار SDLE لطب الأسنان: الشكل ودرجة النجاح والتقديم',
@@ -240,7 +242,7 @@ const standaloneCopy = {
     },
 
     en: {
-        label: { sdle: 'SDLE', prometric: 'Prometric' },
+        label: { sdle: 'SDLE', sphle: 'SPHLE', srtle: 'SRTLE', prometric: 'Prometric' },
         sdle: {
             kicker: 'SDLE',
             title: 'SDLE dental licensing exam: format, pass mark, how to apply',
@@ -441,5 +443,8 @@ const standaloneCopy = {
         }),
     },
 };
+
+Object.assign(standaloneCopy.ar, NEW_TRACK_PAGES.ar);
+Object.assign(standaloneCopy.en, NEW_TRACK_PAGES.en);
 
 export default standaloneCopy;

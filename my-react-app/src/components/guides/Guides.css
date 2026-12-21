@@ -154,3 +154,19 @@
         padding: var(--space-5);
     }
 }
+
+/* Start-free button under an exam page's intro. */
+.guide-article a.guide-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 28px;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.guide-article a.guide-cta:hover { background: #1d4ed8; }
+.guide-article a.guide-cta:focus-visible { outline: 3px solid var(--fg-2563eb); outline-offset: 2px; }

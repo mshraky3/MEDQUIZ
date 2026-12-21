@@ -19,7 +19,7 @@ export const EXAM_KEYS = ['smle', 'snle'];
  * no sub-pages yet) and Prometric, which is a test-centre network, not an exam.
  * Their prose is in i18n/copy/examStandalone.js.
  */
-export const STANDALONE_PAGES = ['sdle', 'prometric'];
+export const STANDALONE_PAGES = ['sdle', 'sphle', 'srtle', 'prometric'];
 
 export const examPath = (exam) => `${EXAMS_ROOT}/${exam}`;
 export const examPagePath = (exam, page) => `${EXAMS_ROOT}/${exam}/${page}`;

@@ -122,7 +122,8 @@ export function guideArticleHtml(guide, { lang = 'ar', hub = null, currentPath =
       <header class="guide-header">
         <p class="guides-kicker">${escapeHtml(guide.kicker)}</p>
         <h1>${inlineHtml(guide.title, lang)}</h1>
-        <p>${inlineHtml(guide.intro, lang)}</p>
+        <p>${inlineHtml(guide.intro, lang)}</p>${guide.cta ? `
+        <p><a class="guide-cta" href="${escapeHtml(localizedPath(guide.cta.href, lang))}">${escapeHtml(guide.cta.label)}</a></p>` : ''}
       </header>
 ${sections}${related}
     </article>
@@ -183,6 +184,8 @@ const FOOTER_NAV_LINKS = [
     { href: '/exams', ar: 'اختبارات الهيئة: الشكل والتوزيع ودرجة النجاح', en: 'The exams: format, blueprint and pass mark' },
     { href: '/exams/snle', ar: 'اختبار SNLE للتمريض: التوزيع ودرجة النجاح والمحاولات', en: 'The SNLE (nursing): blueprint, pass mark and attempts' },
     { href: '/exams/sdle', ar: 'اختبار SDLE لطب الأسنان: الشكل ودرجة النجاح والتقديم', en: 'The SDLE (dental): format, pass mark and eligibility' },
+    { href: '/exams/sphle', ar: 'اختبار SPHLE للصحة العامة: الشكل ودرجة النجاح والتوزيع', en: 'The SPHLE (public health): format, pass mark and blueprint' },
+    { href: '/exams/srtle', ar: 'اختبار SRTLE لتقنية الأشعة: الشكل ودرجة النجاح والتقديم', en: 'The SRTLE (radiology): format, pass mark and eligibility' },
     { href: '/exams/prometric', ar: 'برومترك: مراكز اختبارات SMLE وSNLE وSDLE', en: 'Prometric: the test centres for the SMLE, SNLE and SDLE' },
     { href: '/questions', ar: 'أسئلة تدريبية مجانية', en: 'Free practice questions' },
     { href: '/past-papers', ar: 'تجميعات أسئلة SMLE وSNLE', en: 'SMLE & SNLE question collections' },

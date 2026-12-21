@@ -271,7 +271,7 @@ function buildLlmsTxt(routes) {
 > licensing exams: the SMLE for medicine, the SNLE for nursing and the SDLE for
 > dentistry. A question bank with a written explanation for every answer,
 > illustrated topic summaries, performance analytics, and study guides.
-> Separate tracks — medical, nursing and dental — with their own questions, summaries and analytics.
+> A separate track for each field, with its own questions and analytics.
 
 Where a page states exam
 logistics it names the SCFHS document it was taken from; the Commission's own

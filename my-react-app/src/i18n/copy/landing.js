@@ -28,7 +28,7 @@ const landingCopy = {
             // New-collection notice above the pill, shown while the December SMLE set is the freshest addition.
             newTag: 'جديد',
             newSet: 'تجميعة ديسمبر 2026 الجديدة (1 إلى 13 ديسمبر) لاختبار SMLE، وتجميعات نوفمبر لاختباري SNLE وSDLE',
-            pill: 'ثلاثة مسارات: طب بشري وتمريض وأسنان · ابدأ بـ 10 أسئلة مجانية',
+            pill: 'مسار مستقل لكل تخصص · ابدأ بـ 10 أسئلة مجانية',
             title: 'تدرّب بذكاء، واجتَز اختبار الترخيص بثقة',
             body: 'بنك أسئلة محدّث على نمط البرومترك، مع تفسير واضح لكل إجابة وتحليل فوري يكشف نقاط ضعفك ويرتّب أولويات مراجعتك — كل ما تحتاجه للوصول إلى درجتك المستهدفة في مكان واحد.',
             primary: 'ابدأ بـ 10 أسئلة مجانية',
@@ -96,6 +96,8 @@ const landingCopy = {
             nursingDesc: 'مسار مستقل بأسئلته وملخصاته وتحليلات أدائه الخاصة — منفصل تماماً عن مسار الطب.',
             dentalDesc: 'مسار طب الأسنان لاختبار SDLE: أسئلة موزعة على 13 تخصصاً، ومنها بنك مشروح بالمراجع ومجموعات أسئلة تدريبية إضافية.',
             cardCta: (title) => `ابدأ مسار ${title}`,
+            newTitle: 'مساران جديدان: الصحة العامة والأشعة',
+            newBody: 'تعرّف على شكل كل اختبار وابدأ مجاناً.',
             ctaNote: '10 أسئلة مجانية · بدون بطاقة دفع',
         },
 
@@ -216,7 +218,7 @@ const landingCopy = {
         hero: {
             newTag: 'New',
             newSet: 'New December 2026 recall set (1 to 13 Dec) for the SMLE, plus the November sets for the SNLE and SDLE',
-            pill: 'Three tracks: medicine, nursing and dental · Start with 10 free questions',
+            pill: 'A separate track for each field · Start with 10 free questions',
             title: 'Practise smarter, and walk into your licensing exam confident',
             body: 'A question bank updated to the Prometric style, a clear explanation for every answer, and instant analytics that expose your weak spots and tell you what to revise next — everything you need to hit your target score, in one place.',
             primary: 'Start with 10 free questions',
@@ -286,6 +288,8 @@ const landingCopy = {
             nursingDesc: 'A standalone track with its own questions, summaries and performance analytics — completely separate from the medical track.',
             dentalDesc: 'The dental track for the SDLE: questions across 13 specialties, including an explained bank with references and additional practice collections.',
             cardCta: (title) => `Start the ${title} track`,
+            newTitle: 'Two new tracks: Public Health and Radiology',
+            newBody: 'See how each exam is built and start free.',
             ctaNote: '10 free questions · No payment card',
         },
 

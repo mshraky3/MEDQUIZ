@@ -14,7 +14,7 @@
  *   /exams/{smle,snle}/passing-score
  *   /exams/{smle,snle}/eligibility
  *   /exams/{smle,snle}/attempts
- *   /exams/sdle, /exams/prometric   standalone single pages (copy in examStandalone.js)
+ *   /exams/{sdle,sphle,srtle,prometric}   standalone single pages (examStandalone.js, examNewTracks.js)
  *
  * Pages reuse guideArticleHtml, so an exam page and a study guide render from
  * the same block shapes through the same code. The one thing added here is the
@@ -36,6 +36,7 @@ import examGuidesCopy, {
     sharedPagePath,
 } from '../i18n/copy/examGuides.js';
 import standaloneCopy, { SDLE_SOURCE } from '../i18n/copy/examStandalone.js';
+import { NEW_TRACK_SOURCES } from '../i18n/copy/examNewTracks.js';
 import { STANDALONE_PAGES, standalonePath } from './examPaths.js';
 import { guideArticleHtml } from './prerenderHtml.js';
 import {
@@ -78,6 +79,8 @@ const KEYWORDS = {
         'test-day': 'يوم اختبار SMLE, ما تحتاجه في مركز بروميتريك, هوية اختبار الهيئة, التأخر عن الاختبار',
         'dates': 'مواعيد اختبار SMLE, مواعيد اختبار SNLE, مواعيد اختبار SDLE, فترات اختبارات الهيئة 2027',
         sdle: 'اختبار SDLE, اختبار الرخصة السعودية لطب الأسنان, درجة النجاح في SDLE, توزيع اختبار SDLE, شروط التقديم على SDLE',
+        sphle: 'اختبار SPHLE, اختبار الرخصة السعودية للصحة العامة, درجة النجاح في SPHLE, توزيع اختبار SPHLE, تجميعات SPHLE',
+        srtle: 'اختبار SRTLE, اختبار الرخصة السعودية لتقنية الأشعة, درجة النجاح في SRTLE, توزيع اختبار SRTLE, شروط التقديم على SRTLE',
         prometric: 'اختبار برومترك, برومترك الهيئة السعودية, مراكز برومترك, حجز موعد برومترك, SMLE SNLE SDLE',
         blueprint: (label) => `توزيع اختبار ${label}, ${label} blueprint, مواضيع اختبار ${label}, نسب اختبار ${label}`,
         'passing-score': (label) => `درجة النجاح في ${label}, نتيجة اختبار ${label}, مقياس 200 800, متى تظهر نتيجة ${label}`,
@@ -90,6 +93,8 @@ const KEYWORDS = {
         'test-day': 'SMLE test day, Prometric Saudi, exam ID requirements, arriving late for SMLE',
         'dates': 'SMLE exam dates, SNLE exam dates, SDLE exam dates, SCFHS testing periods 2027',
         sdle: 'SDLE exam, Saudi dental licensing exam, SDLE passing score, SDLE blueprint, SDLE eligibility',
+        sphle: 'SPHLE exam, Saudi public health licensing exam, SPHLE passing score, SPHLE blueprint, SPHLE format',
+        srtle: 'SRTLE exam, Saudi radiology technologist licensing exam, SRTLE passing score, SRTLE blueprint, SRTLE eligibility',
         prometric: 'Prometric Saudi, SCFHS Prometric, Prometric test centre, book Prometric, SMLE SNLE SDLE',
         blueprint: (label) => `${label} blueprint, ${label} content outline, ${label} topics, what is on the ${label}`,
         'passing-score': (label) => `${label} passing score, ${label} results, 200-800 scale, when do ${label} results come out`,
@@ -130,7 +135,10 @@ const withSource = (page, lang, sourceKey) => ({
     sections: [...page.sections, sourceSectionFor(lang, sourceKey)],
 });
 
-/** The standalone pages (SDLE, Prometric), linked from every other exam page. */
+/** Standalone pages that cite one guide; Prometric writes its own source note. */
+const STANDALONE_SOURCES = { sdle: SDLE_SOURCE, ...NEW_TRACK_SOURCES };
+
+/** The standalone pages (SDLE, SPHLE, SRTLE, Prometric), linked from every other exam page. */
 function standaloneCards(lang) {
     const s = standaloneCopy[lang] || standaloneCopy.ar;
     return STANDALONE_PAGES.map((page) => ({ path: standalonePath(page), title: s[page].title }));
@@ -188,9 +196,11 @@ export function resolveExamRoute(path, lang = 'ar') {
         }
         if (STANDALONE_PAGES.includes(key)) {
             const s = standaloneCopy[lang] || standaloneCopy.ar;
-            const src = lang === 'en' ? SDLE_SOURCE.nameEn : SDLE_SOURCE.nameAr;
-            const retrieved = lang === 'en' ? SDLE_SOURCE.retrievedEn : SDLE_SOURCE.retrievedAr;
-            const source = key === 'sdle' ? t.sourceSection(src, SDLE_SOURCE.url, retrieved) : s.prometricSource();
+            const cited = STANDALONE_SOURCES[key];
+            const source = cited
+                ? t.sourceSection(lang === 'en' ? cited.nameEn : cited.nameAr, cited.url,
+                    lang === 'en' ? cited.retrievedEn : cited.retrievedAr)
+                : s.prometricSource();
             const page = { ...s[key], sections: [...s[key].sections, source] };
             return { kind: 'standalone', exam: null, standalone: key, page, cards: standaloneRelated(lang, key) };
         }
