@@ -87,6 +87,21 @@
   color: var(--fg-1e293b);
 }
 
+/* "Different answer" tick under an edited option. The two rules above would
+   stretch the checkbox and embolden the sentence. */
+.admin-page-wrapper .form-group .replaced-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: normal;
+  margin-bottom: 10px;
+}
+
+.admin-page-wrapper .replaced-option input {
+  width: auto;
+  margin: 0;
+}
+
 .admin-page-wrapper textarea::placeholder,
 .admin-page-wrapper input::placeholder {
   color: var(--text-medium);
