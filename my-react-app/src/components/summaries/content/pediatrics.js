@@ -75,7 +75,7 @@ const pediatrics = {
 
                 
                 <div class="topic-deck">
-<h4 class="deck-topic">Teratology of fallot</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Cyanosis worsens with crying or feeding</li><li>Tet spells: Hypoxic spells relieved by squatting</li><li>Poor feeding, failure to thrive</li><li>Murmur of VSD: loud pan-systolic murmur on left upper sternal border</li><li>Pulmonary stenosis</li><li>Right ventricular hypertrophy</li><li>Overriding aorta</li><li>VSD</li><li>Pulmonary stenosis</li><li>Right ventricular hypertrophy</li><li>Overriding aorta</li><li>VSD</li></ul></div><div class="deck-card diag"><span class="deck-card-h">Diagnosis · best test</span><ul><li>Echocardiography (TTE) Confirmatory test for anatomical defects</li><li>CXR: Boot shaped heart, Decrease Vascular marking</li><li>ECG: right axis deviation, RVH</li><li>Oxygenation, Squatting, Morphine, Beta blocker, IV fluid</li><li>Surgery at 3-6 months</li><li>Echocardiography (TTE) Confirmatory test</li><li>ECG: LVH or biventricular hypertrophy</li><li>Small, Asymptomatic VSD may close spontaneously Observation</li><li>Large VSD: Diuretics, VSD, Surgery if not improving after 6-12 months</li><li>Echocardiography (TTE) Confirmatory test</li><li>ECG: LVH or biventricular hypertrophy</li><li>Small, Asymptomatic VSD may close spontaneously Observation</li><li>Large VSD: Diuretics, VSD, Surgery if not improving after 6-12 months</li></ul></div></div>
+<h4 class="deck-topic">Teratology of fallot</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Cyanosis worsens with crying or feeding</li><li>Tet spells: Hypoxic spells relieved by squatting</li><li>Poor feeding, failure to thrive</li><li>Murmur: ejection systolic murmur at the left upper sternal border, from the pulmonary stenosis</li><li>Pulmonary stenosis</li><li>Right ventricular hypertrophy</li><li>Overriding aorta</li><li>VSD</li><li>Pulmonary stenosis</li><li>Right ventricular hypertrophy</li><li>Overriding aorta</li><li>VSD</li></ul></div><div class="deck-card diag"><span class="deck-card-h">Diagnosis · best test</span><ul><li>Echocardiography (TTE) Confirmatory test for anatomical defects</li><li>CXR: Boot shaped heart, Decrease Vascular marking</li><li>ECG: right axis deviation, RVH</li><li>Oxygenation, Squatting, Morphine, Beta blocker, IV fluid</li><li>Surgery at 3-6 months</li><li>Echocardiography (TTE) Confirmatory test</li><li>ECG: LVH or biventricular hypertrophy</li><li>Small, Asymptomatic VSD may close spontaneously Observation</li><li>Large VSD: Diuretics, VSD, Surgery if not improving after 6-12 months</li><li>Echocardiography (TTE) Confirmatory test</li><li>ECG: LVH or biventricular hypertrophy</li><li>Small, Asymptomatic VSD may close spontaneously Observation</li><li>Large VSD: Diuretics, VSD, Surgery if not improving after 6-12 months</li></ul></div></div>
 <h4 class="deck-topic">Transposition of great arteries</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Postnatal cyanosis (first few days)</li><li>Tachypnea</li><li>Single loud S2</li><li>Diminished femoral pulses</li></ul></div><div class="deck-card diag"><span class="deck-card-h">Diagnosis · best test</span><ul><li>Echocardiography (TTE) Confirmatory test for anatomical defects</li><li>CXR: Egg shaped heart, Increase Vascular marking</li><li>Prostaglandin E1 to prevent closure of PDA</li><li>Surgical correction in first 2 weeks of life</li></ul></div></div>
 <h4 class="deck-topic">Teratology of fallot</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Pulmonary stenosis</li><li>Right ventricular hypertrophy</li><li>Overriding aorta</li><li>VSD</li></ul></div><div class="deck-card diag"><span class="deck-card-h">Diagnosis · best test</span><ul><li>Echocardiography (TTE) Confirmatory test</li><li>ECG: LVH or biventricular hypertrophy</li><li>Small, Asymptomatic VSD may close spontaneously Observation</li><li>Large VSD: Diuretics, VSD, Surgery if not improving after 6-12 months</li></ul></div></div>
                 </div>
@@ -182,7 +182,7 @@ const pediatrics = {
             summaryHtml: `
                 <h3>Diabetic Ketoacidosis (DKA)</h3>
                 <ul>
-                    <li><b>Diagnosis (2 of 3)</b>: glucose ≥200 mg/dL · metabolic acidosis (pH &lt;7.3, HCO3 &lt;15) · ketosis</li>
+                    <li><b>Diagnosis (needs all of these)</b>: glucose ≥200 mg/dL · metabolic acidosis (pH &lt;7.3, HCO3 &lt;15) · ketosis</li>
                     <li><b>Clues</b>: dehydration, polyuria/polydipsia, abdominal pain/vomiting, <b>Kussmaul respirations</b>, fruity breath, altered mental status; <b>cerebral edema</b> = most dangerous complication</li>
                 </ul>
                 <div class="sum-callout">
@@ -234,8 +234,8 @@ const pediatrics = {
 
                 
                 <div class="topic-deck">
-<h4 class="deck-topic">Management of dehydration</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Uses in mild to moderate dehydration</li><li>Dose: 50-100 mL/Kg over 4-6 Hours, 10mL/Kg per stool or vomit</li><li>Monitoring for improvement, if not improved start IVF</li><li>Deficit (ml) = Weight (Kg) * Dehydration % * 10</li></ul></div><div class="deck-card mgmt"><span class="deck-card-h">Management</span><ul><li>severe dehydration</li><li>Not tolerating orally</li><li>Unresponsive to ORS</li><li>Avoid anti-diarrheal &amp; anti-emetics unless there is confirmed bacterial infection</li><li>First 10 kg weight = 100ml/Kg/D</li><li>Second 10 kg weight = 50ml/Kg/D</li><li>For every Kg more than 20 Kg = 2ml/Kg/D</li></ul></div></div>
-<h4 class="deck-topic">Management of dehydration</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Deficit (ml) = Weight (Kg) * Dehydration % * 10</li></ul></div><div class="deck-card mgmt"><span class="deck-card-h">Management</span><ul><li>First 10 kg weight = 100ml/Kg/D</li><li>Second 10 kg weight = 50ml/Kg/D</li><li>For every Kg more than 20 Kg = 2ml/Kg/D</li></ul></div></div>
+<h4 class="deck-topic">Management of dehydration</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Uses in mild to moderate dehydration</li><li>Dose: 50-100 mL/Kg over 4-6 Hours, 10mL/Kg per stool or vomit</li><li>Monitoring for improvement, if not improved start IVF</li><li>Deficit (ml) = Weight (Kg) * Dehydration % * 10</li></ul></div><div class="deck-card mgmt"><span class="deck-card-h">Management</span><ul><li>severe dehydration</li><li>Not tolerating orally</li><li>Unresponsive to ORS</li><li>Avoid anti-diarrheal &amp; anti-emetics unless there is confirmed bacterial infection</li><li>First 10 kg weight = 100ml/Kg/D</li><li>Second 10 kg weight = 50ml/Kg/D</li><li>For every Kg more than 20 Kg = 20ml/Kg/D</li></ul></div></div>
+<h4 class="deck-topic">Management of dehydration</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Deficit (ml) = Weight (Kg) * Dehydration % * 10</li></ul></div><div class="deck-card mgmt"><span class="deck-card-h">Management</span><ul><li>First 10 kg weight = 100ml/Kg/D</li><li>Second 10 kg weight = 50ml/Kg/D</li><li>For every Kg more than 20 Kg = 20ml/Kg/D</li></ul></div></div>
                 </div>
 <h3>Toxicities</h3>
                 <table>
@@ -373,7 +373,7 @@ const pediatrics = {
                     </tbody>
                 </table>
                 <ul>
-                    <li><b>Short stature</b>: growth velocity &lt;4–5 cm/yr abnormal; bone age vs chronological. Delayed bone age → GH deficiency, hypothyroidism, malnutrition, chronic illness; normal bone age → familial / constitutional</li>
+                    <li><b>Short stature</b>: growth velocity &lt;4–5 cm/yr abnormal; bone age vs chronological. Delayed bone age → constitutional delay, GH deficiency, hypothyroidism, malnutrition, chronic illness; normal bone age → familial short stature</li>
                 </ul>
             
                 <section class="topic deck-enrich">
@@ -971,7 +971,7 @@ const pediatrics = {
                 <h3>Neonatal Sepsis &amp; NEC</h3>
                 <ul>
                     <li><b>Early-onset (&lt;72 h)</b>: GBS (most common), E. coli; RF maternal GBS, chorioamnionitis, prolonged ROM &gt;18 h → <b>ampicillin + gentamicin</b></li>
-                    <li><b>Late-onset (3 d–3 mo)</b>: GBS, S. aureus/CONS, Listeria → <b>vancomycin + cefotaxime</b></li>
+                    <li><b>Late-onset (3 d–3 mo)</b>: GBS, S. aureus/CONS, Listeria → <b>ampicillin + cefotaxime or gentamicin</b> (add vancomycin if hospital or line infection)</li>
                     <li><b>NEC</b>: prematurity (most important), formula feeding; bloody stools, <b>pneumatosis intestinalis</b>; portal venous gas/pneumoperitoneum (perforation) → NPO, NG decompression, antibiotics, surgery if perforation</li>
                 </ul>
 
@@ -997,7 +997,7 @@ const pediatrics = {
                 <ul>
                     <li><b>RDS</b> (preterm, surfactant deficiency): ground-glass CXR, air bronchograms → surfactant + CPAP; antenatal steroids</li>
                     <li><b>TTN</b> (term, C/S): delayed lung fluid clearance, perihilar streaking, resolves 24–72 h</li>
-                    <li><b>Meconium aspiration</b>: term/post-term, patchy infiltrates → suction if non-vigorous, NO for PPHN</li>
+                    <li><b>Meconium aspiration</b>: term/post-term, patchy infiltrates → no routine tracheal suction (positive-pressure ventilation if not breathing well), inhaled NO for PPHN</li>
                     <li><b>Neonatal seizures</b>: most common cause HIE; 1st-line <b>phenobarbital</b>; treat glucose/calcium</li>
                 </ul>
             
