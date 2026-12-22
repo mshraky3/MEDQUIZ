@@ -48,6 +48,7 @@ import { notifyBackendError, configureAlertThrottle } from './services/errorNoti
 import { recomputeSessionSummary } from './services/sessionSummary.js';
 import { saveFinalQuiz } from './services/finalQuizSave.js';
 import { validationMode, judgeAttempts, judgeAnswer, loadQuestionsById, summarizeJudgements } from './services/attemptValidation.js';
+import { planOptionRenames, renameSavedAnswers, countSavedAnswers } from './services/optionRename.js';
 import { deleteAccountData, DELETION_OUTCOME } from './services/accountDeletionService.js';
 import { resetUserProgress, recordProgressReset, ensureProgressResetLogTable } from './services/progressResetService.js';
 // Shared logging + the "no silent 500" interceptor. logger and
@@ -5845,7 +5846,9 @@ app.put('/questions/:id', adminAuth, async (req, res) => {
         question_type,
         correct_option,
         source,
-        explanation
+        explanation,
+        // Option numbers (1-4) whose new text is a DIFFERENT answer, not a correction.
+        replaced_options = []
     } = req.body;
 
     // Input validation
@@ -5855,6 +5858,10 @@ app.put('/questions/:id', adminAuth, async (req, res) => {
 
     if (!question_text || !option1 || !option2 || !option3 || !option4 || !correct_option) {
         return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    if (!Array.isArray(replaced_options) || !replaced_options.every((n) => [1, 2, 3, 4].includes(n))) {
+        return res.status(400).json({ message: "replaced_options must list option numbers 1 to 4" });
     }
 
     // Keep track in lockstep with question_type: re-filing a question under a
@@ -5871,8 +5878,37 @@ app.put('/questions/:id', adminAuth, async (req, res) => {
     // it, so the admin form can remove one deliberately.
     const setsExplanation = Object.prototype.hasOwnProperty.call(req.body, 'explanation');
 
+    // The edit and the rename of saved answers are one transaction: see services/optionRename.js.
+    let client;
+    let broken;
     try {
-        const result = await db.query(
+        client = await db.connect();
+        await client.query('BEGIN');
+
+        const current = await client.query(
+            'SELECT option1, option2, option3, option4 FROM questions WHERE id = $1 FOR UPDATE',
+            [id]
+        );
+        if (current.rows.length === 0) {
+            await client.query('ROLLBACK');
+            return res.status(404).json({ message: "Question not found" });
+        }
+
+        const plan = planOptionRenames(current.rows[0], { option1, option2, option3, option4 }, replaced_options);
+        if (plan.ambiguous) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({
+                message: "Cannot tell which old option each new text corrects. Reword one option per save, or mark it as a different answer."
+            });
+        }
+
+        // The admin form keeps the old text as the key when the correct option is reworded.
+        const keyIsOption = [option1, option2, option3, option4].includes(correct_option);
+        const key = keyIsOption
+            ? correct_option
+            : plan.renames.find((r) => r.from === correct_option)?.to ?? correct_option;
+
+        const result = await client.query(
             `UPDATE questions
              SET question_text = $1,
                  option1 = $2,
@@ -5887,13 +5923,14 @@ app.put('/questions/:id', adminAuth, async (req, res) => {
              WHERE id = $12
              RETURNING *`,
             [question_text, option1, option2, option3, option4,
-                question_type, correct_option, source, impliedTrack,
+                question_type, key, source, impliedTrack,
                 setsExplanation, explanation || null, id]
         );
 
-        if (result.rows.length === 0) {
-            return res.status(404).json({ message: "Question not found" });
-        }
+        const renamed = await renameSavedAnswers(client, id, plan.renames);
+        const keptOldText = await countSavedAnswers(client, id, plan.keptOld);
+
+        await client.query('COMMIT');
 
         // Invalidate every track's cache — a question can move between banks
         // on edit, so clearing only one of them could strand a stale row.
@@ -5901,11 +5938,16 @@ app.put('/questions/:id', adminAuth, async (req, res) => {
 
         res.json({
             message: "Question updated successfully",
-            question: result.rows[0]
+            question: result.rows[0],
+            savedAnswers: { renamed, keptOldText }
         });
     } catch (err) {
+        // A connection that cannot even roll back is dropped, not returned to the pool.
+        await client?.query('ROLLBACK').catch((rollbackError) => { broken = rollbackError; });
         console.error("Error updating question:", err);
         res.status(500).json({ message: "Server error" });
+    } finally {
+        client?.release(broken);
     }
 });
 

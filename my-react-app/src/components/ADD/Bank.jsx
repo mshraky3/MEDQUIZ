@@ -36,6 +36,8 @@ const Bank = () => {
   });
   const [loading, setLoading] = useState(true);
   const [successMessage, setSuccessMessage] = useState("");
+  // Option numbers (1-4) the admin marked as a different answer, not a correction.
+  const [replacedOptions, setReplacedOptions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0); // Track current question index
   // Which bank is being browsed. /api/all-questions serves one track per
   // request, so switching this refetches rather than filtering client-side —
@@ -73,6 +75,7 @@ const Bank = () => {
 
   const startEditing = (question) => {
     setEditingQuestion(question.id);
+    setReplacedOptions([]);
     setFormData({
       question_text: question.question_text,
       option1: question.option1,
@@ -118,6 +121,8 @@ const Bank = () => {
       // Never send the key when the current value could not be read — the
       // backend leaves the column alone when the field is absent.
       if (payload.explanation === null) delete payload.explanation;
+      const original = allQuestions.find((q) => q.id === editingQuestion);
+      payload.replaced_options = replacedOptions.filter((n) => isNewOptionText(original, n));
       const response = await axios.put(
         `${Globals.URL}/questions/${editingQuestion}`,
         payload
@@ -126,12 +131,25 @@ const Bank = () => {
         prev.map((q) => (q.id === editingQuestion ? response.data.question : q))
       );
       cancelEditing();
-      setSuccessMessage("Question updated successfully!");
-      setTimeout(() => setSuccessMessage(""), 3000);
+      const saved = response.data.savedAnswers;
+      const note = saved && (saved.renamed || saved.keptOldText)
+        ? ` Saved answers: ${saved.renamed} renamed, ${saved.keptOldText} kept the old text.`
+        : "";
+      setSuccessMessage(`Question updated successfully!${note}`);
+      setTimeout(() => setSuccessMessage(""), note ? 8000 : 3000);
     } catch (error) {
       console.error("Error updating question:", error);
+      window.alert(error.response?.data?.message || "The question was not saved.");
     }
   };
+
+  // True when option n now holds a text that none of the stored options had.
+  const isNewOptionText = (original, n) =>
+    !!original && ![original.option1, original.option2, original.option3, original.option4]
+      .includes(formData[`option${n}`]);
+
+  const toggleReplaced = (n) =>
+    setReplacedOptions((prev) => (prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n]));
 
   // A saved edit can make the open question drop out of the filtered list, so
   // the position is clamped instead of trusted.
@@ -226,26 +244,25 @@ const Bank = () => {
                       </div>
                       <div className="form-group">
                         <label>Options:</label>
-                        <input
-                          name="option1"
-                          value={formData.option1}
-                          onChange={handleInputChange}
-                        />
-                        <input
-                          name="option2"
-                          value={formData.option2}
-                          onChange={handleInputChange}
-                        />
-                        <input
-                          name="option3"
-                          value={formData.option3}
-                          onChange={handleInputChange}
-                        />
-                        <input
-                          name="option4"
-                          value={formData.option4}
-                          onChange={handleInputChange}
-                        />
+                        {[1, 2, 3, 4].map((n) => (
+                          <React.Fragment key={n}>
+                            <input
+                              name={`option${n}`}
+                              value={formData[`option${n}`]}
+                              onChange={handleInputChange}
+                            />
+                            {isNewOptionText(currentQuestion, n) && (
+                              <label className="replaced-option">
+                                <input
+                                  type="checkbox"
+                                  checked={replacedOptions.includes(n)}
+                                  onChange={() => toggleReplaced(n)}
+                                />
+                                Different answer, not a correction (students who picked the old one keep it)
+                              </label>
+                            )}
+                          </React.Fragment>
+                        ))}
                       </div>
                       <div className="form-group">
                         <label>Question Type:</label>
