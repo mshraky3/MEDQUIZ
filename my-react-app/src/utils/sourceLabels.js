@@ -10,7 +10,7 @@ export const SOURCE_LABELS = {
     ar: {
         // medical track — the newest collection, added after the 2026H2
         // rebuild's three, drawn from raw Telegram exam-recall text.
-        MedicalDecemberRecall: 'تجميعة ديسمبر 2026 (1 إلى 13 ديسمبر)',
+        MedicalDecemberRecall: 'تجميعة ديسمبر 2026 (1 إلى 20 ديسمبر)',
         MedicalNovemberRecall: 'تجميعة نوفمبر 2026',
         MedicalOctoberRecall: 'تجميعة أكتوبر 2026',
         MedicalSeptemberRecall: 'تجميعة سبتمبر 2026',
@@ -55,7 +55,7 @@ export const SOURCE_LABELS = {
         GameBoy: 'GameBoy',
     },
     en: {
-        MedicalDecemberRecall: 'December 2026 Recalls (1–13 Dec)',
+        MedicalDecemberRecall: 'December 2026 Recalls (1–20 Dec)',
         MedicalNovemberRecall: 'November 2026 Recalls',
         MedicalOctoberRecall: 'October 2026 Recalls',
         MedicalSeptemberRecall: 'September 2026 Recalls',
