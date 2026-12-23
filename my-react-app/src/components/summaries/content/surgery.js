@@ -290,13 +290,13 @@ const surgery = {
                         <tr><td>Imaging</td><td>Age &lt;30 or pregnant</td><td>US</td></tr>
                         <tr><td>Biopsy</td><td>Solid mass</td><td>Core needle biopsy</td></tr>
                         <tr><td>Biopsy</td><td>Cystic mass</td><td>Fine needle aspiration</td></tr>
-                        <tr><td>Staging</td><td colspan="2">TNM; CT CAP for distant mets; sentinel LN biopsy for nodal staging</td></tr>
+                        <tr><td>Staging</td><td colspan="2">TNM; CT CAP for distant mets; sentinel LN biopsy for nodal staging (if axilla clinically negative)</td></tr>
                     </tbody>
                 </table>
 
                 
                 <div class="topic-deck">
-<h4 class="deck-topic">Breast cancer</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Breast lump: Hard, immobile, irregular in the upper outer quadrant</li><li>Skin changes: skin tethering, peaudorange, ulceration</li><li>Nipple changes: Retraction or inversion, bloody spontaneous unilateral discharge</li><li>Palpable Axillary LN</li></ul></div><div class="deck-card diag"><span class="deck-card-h">Diagnosis · best test</span><ul><li>Mammogram:<ul class="sub"><li>All women aged between 40-50 every 2 years</li><li>All women aged between 50-69 every 1-2 years</li></ul></li><li>History, physical examination, imaging &amp; biopsy</li><li>Imaging:<ul class="sub"><li>Age ≥30 Mammogram +- US</li><li>Age &lt;30 or pregnant US</li></ul></li><li>Family history (1st degree relative): start screening 10 years before the age the relative was diagnosed</li><li>Solid mass Core needle biopsy</li><li>Cystic mass Fine needle aspiration</li><li>TNM (Tumor, node, metastasis)</li><li>CT chest/abdomen/ pelvis with contrast Distant metastasis</li><li>Clinical examination &amp; sentinel lymph node biopsy Lymph Node metastasis</li></ul></div></div>
+<h4 class="deck-topic">Breast cancer</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Breast lump: Hard, immobile, irregular in the upper outer quadrant</li><li>Skin changes: skin tethering, peaudorange, ulceration</li><li>Nipple changes: Retraction or inversion, bloody spontaneous unilateral discharge</li><li>Palpable Axillary LN</li></ul></div><div class="deck-card diag"><span class="deck-card-h">Diagnosis · best test</span><ul><li>Mammogram:<ul class="sub"><li>All women aged between 40-50 every 2 years</li><li>All women aged between 50-69 every 1-2 years</li></ul></li><li>History, physical examination, imaging &amp; biopsy</li><li>Imaging:<ul class="sub"><li>Age ≥30 Mammogram +- US</li><li>Age &lt;30 or pregnant US</li></ul></li><li>Family history (1st degree relative): start screening 10 years before the age the relative was diagnosed</li><li>Solid mass Core needle biopsy</li><li>Cystic mass Fine needle aspiration</li><li>TNM (Tumor, node, metastasis)</li><li>CT chest/abdomen/ pelvis with contrast Distant metastasis</li><li>Clinical examination &amp; sentinel lymph node biopsy (if axilla clinically negative) Lymph Node metastasis</li></ul></div></div>
                 </div>
 <h3>Phyllodes Tumor</h3>
                 <ul>
@@ -786,7 +786,7 @@ const surgery = {
                         <tr><td>Tertiary</td><td>Post-transplant, ↑Ca + ↑PTH</td></tr>
                     </tbody>
                 </table>
-                <p>Persistently ↑Ca and ↑PTH months after parathyroidectomy → missed adenoma/hyperplasia → re-exploration.</p>
+                <p>Persistently ↑Ca and ↑PTH months after parathyroidectomy → missed adenoma/hyperplasia → localise with imaging, then re-exploration.</p>
 
                 <h3>Adrenal</h3>
                 <ul>
@@ -1250,7 +1250,7 @@ const surgery = {
                     <tbody>
                         <tr><td>Pyloric stenosis</td><td>Non-bilious vomiting, olive-shaped epigastric mass, dehydration</td><td>Correct fluids and electrolytes first, then pyloromyotomy (Ramstedt)</td></tr>
                         <tr><td>Wilms tumor</td><td>Large abdominal mass from the kidney, lung mets common</td><td>Nephrectomy + chemo/radiation</td></tr>
-                        <tr><td>Phimosis</td><td>Foreskin ballooning on voiding, white scarred ring, cannot retract</td><td>Circumcision / topical steroids</td></tr>
+                        <tr><td>Phimosis</td><td>Foreskin ballooning on voiding, white scarred ring, cannot retract</td><td>Circumcision (topical steroids if no scarring)</td></tr>
                         <tr><td>Congenital lobar emphysema</td><td>Newborn respiratory distress, hyperlucent lobe, mediastinal shift</td><td>Thoracotomy + lobectomy</td></tr>
                     </tbody>
                 </table>
@@ -1779,7 +1779,7 @@ const surgery = {
                 <ul>
                     <li><b>Renal colic</b>: severe unilateral colicky flank pain + hematuria + unable to sit still → <b>CT abdomen/pelvis WITHOUT contrast</b> (first-line)</li>
                     <li><b>Uric acid stones</b>: radiolucent on X-ray, acoustic shadowing on US (tumors/clots/sloughed papilla do NOT shadow)</li>
-                    <li><b>Urethral injury</b>: membranous urethra most susceptible; blood at meatus → retrograde urethrogram → <b>suprapubic catheter</b> (Foley contraindicated)</li>
+                    <li><b>Urethral injury</b>: membranous urethra most susceptible; blood at meatus → retrograde urethrogram → if injured, <b>suprapubic catheter</b> (Foley contraindicated)</li>
                 </ul>
 
                 
@@ -1795,7 +1795,7 @@ const surgery = {
                 <section class="topic deck-enrich">
                     <h3>More from the study deck</h3>
                     <p class="deck-intro">Extra material for this step that spans more than one topic above.</p>
-<h4 class="deck-topic">Urology</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Urethral diseases: • Most susceptible part of urethral injury → Membranous urethra • Urethral injury → retrograde urethrogram → suprapubic catheter (to allow bladder drainage without using the injured urethra) • Foley catheter C/I in urethral injury</li><li>Autosomal dominant polycystic kidney disease (ADPKD) • Symptoms:<ul class="sub"><li>Recurrent UTI, Hematuria</li><li>Back or side pain</li><li>Abdominal distension • US: Bilateral multiple, anechoic, round renal cysts throughout the parenchyma</li></ul></li><li>Benign prostatic hyperplasia (BPH) • Symptoms: Lower urinary tract symptoms: Urinary retention, hematuria. • Diagnosis: history, symptom score, rectal exam, urinalysis (US supports) • Treatment:<ul class="sub"><li>In urine retention → Foley catheterization &amp; urine culture (to rule out UTI)</li><li>Alpha blocker therapy → initial treatment</li><li>Trans-urethral resection of the prostate → Definitive treatment</li></ul></li><li>Prostate cancer: • Symptoms:<ul class="sub"><li>Lower urinary tract symptoms: Urinary retention, hematuria.</li><li>Constitutional symptoms</li><li>Metastatic symptoms: Bone pain, Lymphedema</li></ul></li><li>Note: Most common site of prostate cancer metastasis → Spine • Back pain + Urinary symptoms (Think about metastasized prostate cancer)</li></ul></div></div>
+<h4 class="deck-topic">Urology</h4><div class="deck-cards"><div class="deck-card clin"><span class="deck-card-h">Clinical</span><ul><li>Urethral diseases: • Most susceptible part of urethral injury → Membranous urethra • Urethral injury → retrograde urethrogram → if injured, suprapubic catheter (to allow bladder drainage without using the injured urethra) • Foley catheter C/I in urethral injury</li><li>Autosomal dominant polycystic kidney disease (ADPKD) • Symptoms:<ul class="sub"><li>Recurrent UTI, Hematuria</li><li>Back or side pain</li><li>Abdominal distension • US: Bilateral multiple, anechoic, round renal cysts throughout the parenchyma</li></ul></li><li>Benign prostatic hyperplasia (BPH) • Symptoms: Lower urinary tract symptoms: Urinary retention, hematuria. • Diagnosis: history, symptom score, rectal exam, urinalysis (US supports) • Treatment:<ul class="sub"><li>In urine retention → Foley catheterization &amp; urine culture (to rule out UTI)</li><li>Alpha blocker therapy → initial treatment</li><li>Trans-urethral resection of the prostate → Definitive treatment</li></ul></li><li>Prostate cancer: • Symptoms:<ul class="sub"><li>Lower urinary tract symptoms: Urinary retention, hematuria.</li><li>Constitutional symptoms</li><li>Metastatic symptoms: Bone pain, Lymphedema</li></ul></li><li>Note: Most common site of prostate cancer metastasis → Spine • Back pain + Urinary symptoms (Think about metastasized prostate cancer)</li></ul></div></div>
                 </section>
             `,
             questions: [
