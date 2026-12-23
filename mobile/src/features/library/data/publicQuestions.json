@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-20",
+  "generatedAt": "2026-12-23",
   "perSpecialty": 24,
   "minExplanation": 500,
   "count": 240,
-  "bankTotal": 16897,
+  "bankTotal": 18639,
   "collections": [
     {
       "source": "DentalExplained",
@@ -32,25 +32,31 @@
     {
       "source": "MedicalSeptemberRecall",
       "track": "medical",
-      "total": 3471,
+      "total": 3462,
       "published": 0
     },
     {
       "source": "MedicalMonthlyRecall",
       "track": "medical",
-      "total": 2081,
+      "total": 2079,
       "published": 0
     },
     {
       "source": "MedicalNovemberRecall",
       "track": "medical",
-      "total": 1964,
+      "total": 1886,
+      "published": 0
+    },
+    {
+      "source": "MedicalDecemberRecall",
+      "track": "medical",
+      "total": 1761,
       "published": 0
     },
     {
       "source": "MedicalOctoberRecall",
       "track": "medical",
-      "total": 1481,
+      "total": 1475,
       "published": 0
     },
     {
@@ -62,19 +68,13 @@
     {
       "source": "MedicalConfirmed",
       "track": "medical",
-      "total": 1101,
+      "total": 1100,
       "published": 34
-    },
-    {
-      "source": "MedicalDecemberRecall",
-      "track": "medical",
-      "total": 629,
-      "published": 0
     },
     {
       "source": "MedicalGameBoy",
       "track": "medical",
-      "total": 544,
+      "total": 536,
       "published": 9
     },
     {
@@ -94,6 +94,54 @@
       "track": "nursing",
       "total": 591,
       "published": 26
+    },
+    {
+      "source": "PublicHealthBank",
+      "track": "public_health",
+      "total": 623,
+      "published": 0
+    },
+    {
+      "source": "PublicHealthConfirmed",
+      "track": "public_health",
+      "total": 367,
+      "published": 0
+    },
+    {
+      "source": "PublicHealthSeptemberRecall",
+      "track": "public_health",
+      "total": 69,
+      "published": 0
+    },
+    {
+      "source": "PublicHealthDecemberRecall",
+      "track": "public_health",
+      "total": 62,
+      "published": 0
+    },
+    {
+      "source": "PublicHealthNovemberRecall",
+      "track": "public_health",
+      "total": 62,
+      "published": 0
+    },
+    {
+      "source": "PublicHealthAugustRecall",
+      "track": "public_health",
+      "total": 44,
+      "published": 0
+    },
+    {
+      "source": "PublicHealthOctoberRecall",
+      "track": "public_health",
+      "total": 33,
+      "published": 0
+    },
+    {
+      "source": "RadiologyRecall",
+      "track": "radiology",
+      "total": 840,
+      "published": 0
     }
   ],
   "questions": [
