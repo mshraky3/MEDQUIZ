@@ -313,7 +313,7 @@ const pediatrics = {
                         <li>Conscious: 15 g fast-acting carbs (glucose tablets, juice)</li>
                         <li>Recheck in 15 min; repeat if still &lt;70</li>
                         <li>Unconscious: glucagon 0.5 mg (&lt;25 kg) or 1 mg (≥25 kg) IM/SC</li>
-                        <li>IV access: D10 push (D25 only in older children), then D5 infusion</li>
+                        <li>IV access: D10/D25 push, then D5 infusion</li>
                     </ol>
                 </div>
 
