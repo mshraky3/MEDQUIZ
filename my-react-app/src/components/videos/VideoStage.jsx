@@ -52,7 +52,7 @@ export default function VideoStage({ section, label, progress, isSubscriber, t }
                 <strong className="stage-title"><bdi dir="ltr">{video.short}</bdi></strong>
                 <span className="stage-sub">
                     {/* A one-video lesson often has the video's own name. */}
-                    {lesson.title !== video.short && <bdi dir="ltr">{lesson.title}</bdi>}
+                    {lesson.title.toLowerCase() !== video.short.toLowerCase() && <bdi dir="ltr">{lesson.title}</bdi>}
                     <span>{t.partOf(video.part, lesson.videos.length)}</span>
                 </span>
                 <span className="stage-go">

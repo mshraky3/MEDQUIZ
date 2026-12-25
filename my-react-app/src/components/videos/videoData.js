@@ -12,7 +12,7 @@ import apiClient from '../../utils/apiClient.js';
 export const VIDEO_BASE = import.meta.env.VITE_VIDEO_BASE || '';
 
 /** Tracks whose videos are released. The others say "coming soon". */
-export const RELEASED = { medical: 'SMLE', nursing: 'SNLE', dental: 'SDLE', public_health: 'SPHLE' };
+export const RELEASED = { medical: 'SMLE', nursing: 'SNLE', dental: 'SDLE', public_health: 'SPHLE', radiology: 'SRTLE' };
 
 // The study path also has a section for each branch of medicine (Cardiology,
 // Nephrology...). The exam has four specialties, so their videos go in Medicine.
@@ -35,6 +35,8 @@ export const VIDEO_SECTION = {
     'removable prosthodontics': 'removable-prosthodontics', orthodontics: 'orthodontics', 'pediatric dentistry': 'pediatric-dentistry',
     'oral surgery': 'oral-surgery', 'oral medicine and radiology': 'oral-medicine-and-radiology',
     'medical dentistry': 'medical-dentistry', 'professionalism and infection control': 'professionalism-and-infection-control',
+    'radiology professional practice': 'rad-practice', 'radiation health and safety': 'rad-safety',
+    'imaging equipment operation': 'rad-equipment', 'imaging protocol management': 'rad-protocols',
 };
 export const typeOfSection = (id) => Object.keys(VIDEO_SECTION).find((key) => VIDEO_SECTION[key] === id);
 

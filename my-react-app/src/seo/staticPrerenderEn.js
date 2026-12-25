@@ -72,12 +72,12 @@ export function enLandingHtml({ guidesTeaser = '', questionsTeaser = '' } = {}) 
           <p>You choose your track when you create an account. The medical track covers internal medicine, surgery, paediatrics and obstetrics &amp; gynaecology for the SMLE. The nursing track covers nursing fundamentals, medical-surgical nursing, maternal and newborn nursing, paediatric nursing, mental health and pharmacology with dosage calculations for the SNLE. Each track has its own questions, summaries and analytics.</p>
         </section>
         <section>
-          <h2>Video lessons for the SMLE, SNLE, SDLE and SPHLE</h2>
+          <h2>Video lessons for the SMLE, SNLE, SDLE, SPHLE and SRTLE</h2>
           <p>Short lessons narrated in English that show how the exam asks and where marks are lost, each video with its own questions. The first lesson of every topic is free once you create an account.</p>
         </section>
         <section>
           <h2>Dentistry, public health and radiology</h2>
-          <p>There are also tracks for the dental <a href="/en/exams/sdle">SDLE</a>, the public health <a href="/en/exams/sphle">SPHLE</a> and the radiology <a href="/en/exams/srtle">SRTLE</a>. The radiology track is questions only for now, with no video lessons.</p>
+          <p>There are also tracks for the dental <a href="/en/exams/sdle">SDLE</a>, the public health <a href="/en/exams/sphle">SPHLE</a> and the radiology <a href="/en/exams/srtle">SRTLE</a>.</p>
         </section>
         <section>
           <h2>What you get inside</h2>

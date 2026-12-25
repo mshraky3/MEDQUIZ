@@ -9,7 +9,7 @@
 import { listKeys, presign, readText, videoStores } from './videoStorage.js';
 import { logger } from '../utils/observability.js';
 
-const PRIMARY = { SMLE: 'oci', SNLE: 'r2', SDLE: 'r2', SPHLE: 'r2' };
+const PRIMARY = { SMLE: 'oci', SNLE: 'r2', SDLE: 'r2', SPHLE: 'r2', SRTLE: 'oci' };
 const STANDBY = 'b2';
 const CACHE_MS = 5 * 60_000;
 const CACHE_MAX = 300;

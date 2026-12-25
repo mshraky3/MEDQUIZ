@@ -3,12 +3,12 @@
 //   - answers the app's API calls with sample data, so no real server or database is touched
 //   - signs in a sample student (add ?plan=guest to see the public pages signed out,
 //     ?plan=free to see the locked look, ?plan=paid to go back,
-//     ?track=nursing, dental or public_health for the other students; ?track=medical goes back)
+//     ?track=nursing, dental, public_health or radiology for the other students; ?track=medical goes back)
 // Never part of a build: the plugin only hooks the dev server.
 import fs from 'node:fs';
 import path from 'node:path';
 
-const PART = /^\/(SMLE|SNLE|SDLE|SPHLE)\/([a-z0-9-]+(?:\/v4)?)\/out\/([A-Za-z0-9-]+)\.(mp4|vtt|jpg)$/;
+const PART = /^\/(SMLE|SNLE|SDLE|SPHLE|SRTLE)\/([a-z0-9-]+(?:\/v4)?)\/out\/([A-Za-z0-9-]+)\.(mp4|vtt|jpg)$/;
 const TYPES = { mp4: 'video/mp4', vtt: 'text/vtt; charset=utf-8', jpg: 'image/jpeg' };
 const LABELS = { title: 'Start', cue: 'How the exam asks', trap: 'Traps', outro: 'Before you answer' };
 
@@ -17,7 +17,7 @@ const norm = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '
 
 function lessonFiles(root) {
     const out = [];
-    for (const exam of ['SMLE', 'SNLE', 'SDLE', 'SPHLE']) {
+    for (const exam of ['SMLE', 'SNLE', 'SDLE', 'SPHLE', 'SRTLE']) {
         const examDir = path.join(root, exam);
         if (!fs.existsSync(examDir)) continue;
         for (const folder of fs.readdirSync(examDir)) {
@@ -126,6 +126,8 @@ const SAMPLES = {
     dental: sample(['endodontics', 'restorative dentistry', 'dental materials', 'periodontics', 'implant dentistry',
         'fixed prosthodontics', 'removable prosthodontics', 'orthodontics', 'pediatric dentistry', 'oral surgery',
         'oral medicine and radiology', 'medical dentistry', 'professionalism and infection control']),
+    radiology: sample(['radiology professional practice', 'radiation health and safety', 'imaging equipment operation',
+        'imaging protocol management']),
 };
 
 /** Sample numbers for the signed-in screens. They are invented, for layout only. */

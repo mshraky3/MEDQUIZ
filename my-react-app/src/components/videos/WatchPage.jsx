@@ -139,7 +139,7 @@ export default function WatchPage() {
                         <h1><bdi dir="ltr">{lesson.videos[index].short}</bdi></h1>
                         <p>
                             <Link to={`/videos?s=${section.id}`}>{specialty}</Link>
-                            {lesson.title !== lesson.videos[index].short && <bdi dir="ltr">{lesson.title}</bdi>}
+                            {lesson.title.toLowerCase() !== lesson.videos[index].short.toLowerCase() && <bdi dir="ltr">{lesson.title}</bdi>}
                             <span>{t.partOf(detail.part, lesson.videos.length)}</span>
                         </p>
                     </header>

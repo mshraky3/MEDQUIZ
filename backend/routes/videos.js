@@ -13,7 +13,7 @@ import { checkSubscriptionAccess } from '../services/paymentService.js';
 import { createVideoLibrary } from '../services/videoLibrary.js';
 import { logger } from '../utils/observability.js';
 
-const EXAM_OF_TRACK = { medical: 'SMLE', nursing: 'SNLE', dental: 'SDLE', public_health: 'SPHLE' };
+const EXAM_OF_TRACK = { medical: 'SMLE', nursing: 'SNLE', dental: 'SDLE', public_health: 'SPHLE', radiology: 'SRTLE' };
 
 async function isSubscriber(db, accountId) {
     const result = await db.query(

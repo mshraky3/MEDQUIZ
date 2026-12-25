@@ -40,7 +40,7 @@ const landingCopy = {
             body: 'بنك أسئلة محدّث على نمط البرومترك، مع تفسيرات مكتوبة وتحليل فوري يكشف نقاط ضعفك ويرتّب أولويات مراجعتك.',
             // Website only.
             videoTitle: ['شاهد الدرس،', 'حلّ أسئلته،', 'وادخل اختبارك واثقاً'],
-            videoBody: 'دروس فيديو قصيرة وبنك أسئلة لاختبارات الترخيص السعودية: SMLE وSNLE وSDLE وSPHLE. وأسئلة SRTLE متاحة أيضاً.',
+            videoBody: 'دروس فيديو قصيرة وبنك أسئلة لاختبارات الترخيص السعودية: SMLE وSNLE وSDLE وSPHLE وSRTLE.',
             note: '10 أسئلة وأول درس من كل تخصص مجاناً. بدون بطاقة دفع.',
             primary: 'ابدأ بـ 10 أسئلة مجانية',
             // سطر صغير تحت الأزرار لمن لم يقرّر بعد: 78 من 120 اختاروا مساراً
@@ -189,7 +189,7 @@ const landingCopy = {
                 { label: 'مدة الوصول', sqb: 'شهر أو 4 أشهر أو سنة — تختار أنت', files: 'روابط تنتهي وملفات تضيع', courses: 'فترة محدودة' },
             ],
             // Website only.
-            videoRow: { label: 'دروس الفيديو', sqb: 'دروس قصيرة ومع كل فيديو أسئلته (SRTLE أسئلة فقط حالياً)', files: 'غالباً لا يوجد', courses: 'محاضرات طويلة غالباً' },
+            videoRow: { label: 'دروس الفيديو', sqb: 'دروس قصيرة ومع كل فيديو أسئلته', files: 'غالباً لا يوجد', courses: 'محاضرات طويلة غالباً' },
             cta: 'جرّب SQB بـ 10 أسئلة مجانية',
             ctaNote: 'قارن بنفسك قبل أن تدفع ريالاً واحداً',
         },
@@ -206,7 +206,7 @@ const landingCopy = {
             // Website only.
             payOnce: 'ادفع مرة واحدة، ولا شيء يتجدد تلقائياً',
             payOnceBody: 'شهر أو أربعة أشهر أو سنة. السنة كاملة بأقل من ستة ريالات في الأسبوع.',
-            videosIncluded: 'كل دروس الفيديو لاختبارك مع أسئلتها (SRTLE أسئلة فقط حالياً)',
+            videosIncluded: 'كل دروس الفيديو لاختبارك مع أسئلتها',
             // The three price cards. Same numbers as amount / perMonth below;
             // landingPrices.test.js keeps them together.
             tiers: {
@@ -317,7 +317,7 @@ const landingCopy = {
             body: 'A question bank updated to the Prometric style, written explanations, and instant analytics that expose your weak spots and tell you what to revise next.',
             // Website only.
             videoTitle: ['Watch the lesson,', 'answer its questions,', 'walk in ready'],
-            videoBody: 'Short video lessons and a question bank for the Saudi licensing exams: SMLE, SNLE, SDLE and SPHLE. SRTLE questions are here too.',
+            videoBody: 'Short video lessons and a question bank for the Saudi licensing exams: SMLE, SNLE, SDLE, SPHLE and SRTLE.',
             note: '10 questions and the first lesson of every topic, free. No payment card.',
             primary: 'Start with 10 free questions',
             // A quiet line under the buttons for anyone not ready: 78 of the
@@ -466,7 +466,7 @@ const landingCopy = {
                 { label: 'How long you keep access', sqb: 'A month, four months or a year — your choice', files: 'Links expire and files get lost', courses: 'A limited window' },
             ],
             // Website only.
-            videoRow: { label: 'Video lessons', sqb: 'Short lessons, each video with its own questions (SRTLE is questions only for now)', files: 'Usually none', courses: 'Usually long lectures' },
+            videoRow: { label: 'Video lessons', sqb: 'Short lessons, each video with its own questions', files: 'Usually none', courses: 'Usually long lectures' },
             cta: 'Try SQB with 10 free questions',
             ctaNote: 'See it for yourself before you pay a riyal',
         },
@@ -483,7 +483,7 @@ const landingCopy = {
             // Website only.
             payOnce: 'Pay once. Nothing renews by itself',
             payOnceBody: 'A month, four months or a year. A full year comes to less than six riyals a week.',
-            videosIncluded: 'Every video lesson for your exam, with its questions (SRTLE is questions only for now)',
+            videosIncluded: 'Every video lesson for your exam, with its questions',
             tiers: {
                 unit: 'SAR',
                 best: 'Best value',

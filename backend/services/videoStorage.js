@@ -1,7 +1,7 @@
 /**
  * The private buckets the video lessons live in (all S3-compatible).
  *
- * Oracle holds SMLE, R2 holds SNLE, SDLE and SPHLE, Backblaze B2 holds a
+ * Oracle holds SMLE and SRTLE, R2 holds SNLE, SDLE and SPHLE, Backblaze B2 holds a
  * standby copy of everything, and the lesson text (catalog, questions, posters).
  * Signing is AWS Signature V4 in the query string with node's own crypto, so the
  * same function signs the links a browser plays and the reads this server makes.
