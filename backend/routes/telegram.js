@@ -4,6 +4,8 @@
  * route here declares its own full path.
  */
 
+import { notifyBackendError, notifyJobErrors } from '../services/errorNotificationService.js';
+import { isTransientConnectionError } from '../utils/observability.js';
 import express from 'express';
 import crypto from 'crypto';
 import { adminAuth } from '../middleware/adminAuth.js';
@@ -135,6 +137,12 @@ router.post('/api/telegram/webhook', verifyTelegramSecret, async (req, res) => {
         else if (update.poll_answer) await handlePollAnswer(req.db, update.poll_answer);
     } catch (err) {
         logger.error('telegram webhook error:', err);
+        // Answered 200 below, so nothing else would report it. "403" = the user
+        // blocked the bot. The update itself (names, chat text) is not passed on.
+        if (!String(err?.message).includes('403') && !isTransientConnectionError(err)) {
+            await notifyBackendError(err, { originalUrl: '/api/telegram/webhook', method: 'POST', headers: {} }, { webhook: 'telegram' })
+                .catch(() => {});
+        }
     }
     // Always 200 regardless of outcome — Telegram retries aggressively on
     // non-2xx, and a bug on our side shouldn't turn into a retry storm.
@@ -158,6 +166,7 @@ router.get('/api/cron/telegram-daily', cronAuth, async (req, res) => {
         const result = await runDailyChannelPostJob(req.db);
         // Rides along on the same schedule: one explained question a day (capped inside).
         const explained = await runDailyExplainedPostJob(req.db).catch((err) => ({ sent: false, error: err.message }));
+        await notifyJobErrors('/api/cron/telegram-daily', [...(result.results || []), result, explained]);
         res.json({ success: true, ...result, explained });
     } catch (err) {
         logger.error('cron/telegram-daily error:', err);
@@ -168,6 +177,7 @@ router.get('/api/cron/telegram-daily', cronAuth, async (req, res) => {
 router.get('/api/cron/telegram-weekly', cronAuth, async (req, res) => {
     try {
         const result = await runWeeklyWeakTopicsJob(req.db, { outOfTime: cronDeadline() });
+        await notifyJobErrors('/api/cron/telegram-weekly', result.errors);
         res.json({ success: true, ...result });
     } catch (err) {
         logger.error('cron/telegram-weekly error:', err);

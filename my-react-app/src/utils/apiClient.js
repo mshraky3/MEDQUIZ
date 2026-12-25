@@ -5,7 +5,8 @@
 
 import axios from 'axios';
 import Globals from '../global.js';
-import { setupAxiosInterceptor, reportApiError } from './errorTracking';
+import { reportApiError } from './errorTracking';
+import './axiosReporting.js';
 import { markNavigatingAway } from './navigationState.js';
 import { safeGetItem, safeRemoveItem } from './safeStorage.js';
 import { isAboutStoredSession } from './sessionExpiry.js';
@@ -131,7 +132,7 @@ apiClient.interceptors.response.use(
 
 // Also set up the interceptor on the default axios instance
 // This catches errors from components using axios directly
-setupAxiosInterceptor(axios);
+// (Its error reporting comes from axiosReporting.js, imported above.)
 axios.interceptors.response.use(
     (response) => response,
     (error) => {

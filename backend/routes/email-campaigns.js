@@ -4,6 +4,7 @@
  * - Cron routes: run daily/hourly to send campaigns to real users
  */
 
+import { notifyJobErrors } from '../services/errorNotificationService.js';
 import express from 'express';
 import {
     sendWelcomeEmail,
@@ -269,6 +270,7 @@ router.get('/api/cron/welcome-emails', cronAuth, async (req, res) => {
             }
         }
 
+        await notifyJobErrors('/api/cron/welcome-emails', errors);
         res.json({ success: true, sent, errors });
     } catch (err) {
         logger.error('cron/welcome-emails error:', err);
@@ -470,6 +472,7 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
         results.stoppedEarly = true;
         logger.warn('cron/daily-emails stopped at its time budget; the next run continues');
     }
+    await notifyJobErrors('/api/cron/daily-emails', results.errors);
     res.json({ success: true, ...results });
 });
 
@@ -584,6 +587,7 @@ router.get('/api/cron/lifecycle-emails', cronAuth, async (req, res) => {
         out.stoppedEarly = true;
         logger.warn('cron/lifecycle-emails stopped at its time budget; the next run continues');
     }
+    await notifyJobErrors('/api/cron/lifecycle-emails', out.errors);
     res.json({ success: true, ...out });
 });
 

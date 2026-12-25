@@ -1,6 +1,8 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
+import '../../utils/axiosReporting.js';
+import { reportCaught } from '../../utils/errorTracking.js';
 import { trackFunnel } from '../../utils/analytics.js';
 import { callbackSignal, safeStatus, scrubGatewayText } from '../../utils/paymentSignals.js';
 import Globals from '../../global.js';
@@ -90,6 +92,7 @@ const PaymentCallback = () => {
                     });
                 }
             } catch (err) {
+                reportCaught('payment-callback', err);
                 setState('failed');
                 setMessage(reasonText(err.response?.data?.reason));
                 // /verify answers 402 for a payment that does not check out,

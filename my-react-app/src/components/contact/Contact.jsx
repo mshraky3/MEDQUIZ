@@ -1,4 +1,5 @@
 import React, { useState, useContext } from 'react';
+import { reportFetchFailure } from '../../utils/errorTracking.js';
 import { Link } from 'react-router-dom';
 import Icon from '../common/Icon.jsx';
 import Spinner from '../common/Spinner.jsx';
@@ -65,6 +66,7 @@ const Contact = () => {
                     username: user?.username || null
                 })
             });
+            if (!response.ok) reportFetchFailure('/api/contact', 'POST', response);
 
             if (response.ok) {
                 setSuccess(true);
@@ -73,6 +75,8 @@ const Contact = () => {
                 throw new Error(t.failed);
             }
         } catch (error) {
+            // A refused request was reported above; this is a dead connection or a code fault.
+            if (error.name === 'TypeError') reportFetchFailure('/api/contact', 'POST', error);
             console.error('Error sending message:', error);
             // Fallback to email client
             const subject = encodeURIComponent(form.subject || t.mailSubject);

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useContext } from 'react';
 import Icon from '../common/Icon.jsx';
 import { useNavigate, useParams, useLocation, useSearchParams, Link } from 'react-router-dom';
 import axios from 'axios';
+import '../../utils/axiosReporting.js';
+import { reportCaught } from '../../utils/errorTracking.js';
 import { safeTrack, trackFunnel } from '../../utils/analytics.js';
 import Globals from '../../global.js';
 import Spinner from '../common/Spinner.jsx';
@@ -331,6 +333,7 @@ const Signup = () => {
                 throw new Error(response.data.message || t.errCreate);
             }
         } catch (error) {
+            reportCaught('signup', error);
             if (!token) trackFunnel('signup_otp_failed', { message: error.response?.data?.message || error.message });
             setError(error.response?.data?.message || error.message || t.errCreate);
         } finally {

@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { safeGetItem, safeSetItem } from '../../utils/safeStorage.js';
 import { cueAt, shortCues } from './captions.js';
 import { clock } from './videoData.js';
+import { reportIssue } from '../../utils/errorTracking.js';
 import './VideoPlayer.css';
 
 export const SKIP = 10;
@@ -305,7 +306,16 @@ export default function VideoPlayer({
                     onWaiting={() => setWaiting(true)}
                     onPlaying={() => setWaiting(false)}
                     onCanPlay={() => setWaiting(false)}
-                    onError={() => setBroken(true)}
+                    onError={(e) => {
+                        setBroken(true);
+                        // 1 = stopped by the user, 2 = their connection. 3 and 4 mean our file or link is bad.
+                        const code = e.currentTarget.error?.code;
+                        if (code >= 3) {
+                            reportIssue('VIDEO_PLAYBACK_ERROR', `A lesson video would not play (media error ${code})`, {
+                                info: { file: String(src).split('?')[0].split('/').pop() },
+                            });
+                        }
+                    }}
                 >
                     <track ref={trackRef} kind="captions" srcLang="en" label="English" src={track} />
                 </video>
