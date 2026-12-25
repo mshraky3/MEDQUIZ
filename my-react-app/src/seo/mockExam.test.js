@@ -41,7 +41,7 @@ test('prices come from the landing price card, without the hidden group plans', 
         assert.equal(note, value.note);
         assert.equal(lines.length, 3);
         assert.ok(lines.every((l) => !/group|جماعي/i.test(l)));
-        assert.ok(lines.join(' ').includes('129') && lines.join(' ').includes('299'));
+        assert.ok(lines.join(' ').includes('179') && lines.join(' ').includes('299'));
     }
 });
 

@@ -143,19 +143,19 @@ export const PLANS = {
         kind: 'individual',
         months: 1,
         seats: 1,
-        priceHalalas: Number(process.env.PLAN_MONTHLY_PRICE_HALALAS || 5000),
+        priceHalalas: Number(process.env.PLAN_MONTHLY_PRICE_HALALAS || 7900),
     },
     four_month: {
         id: 'four_month',
         kind: 'individual',
         months: 4,
         seats: 1,
-        priceHalalas: Number(process.env.PLAN_4MONTH_PRICE_HALALAS || 12900),
+        priceHalalas: Number(process.env.PLAN_4MONTH_PRICE_HALALAS || 17900),
         // Presentation only — the "was" price the pickers strike through. It is
         // never compared against a real payment: verification uses
         // priceHalalas alone, so a wrong value here can only mis-draw a label,
         // never accept or reject money. Set to 0/unset to hide the offer.
-        compareAtHalalas: Number(process.env.PLAN_4MONTH_COMPARE_HALALAS || 20000),
+        compareAtHalalas: Number(process.env.PLAN_4MONTH_COMPARE_HALALAS || 0),
     },
     annual: {
         id: 'annual',
@@ -169,14 +169,14 @@ export const PLANS = {
         kind: 'group',
         months: 4,
         seats: 3,
-        priceHalalas: Number(process.env.PLAN_GROUP3_PRICE_HALALAS || 25000),
+        priceHalalas: Number(process.env.PLAN_GROUP3_PRICE_HALALAS || 39900),
     },
     group_5: {
         id: 'group_5',
         kind: 'group',
         months: 4,
         seats: 5,
-        priceHalalas: Number(process.env.PLAN_GROUP5_PRICE_HALALAS || 29900),
+        priceHalalas: Number(process.env.PLAN_GROUP5_PRICE_HALALAS || 59900),
     },
 };
 

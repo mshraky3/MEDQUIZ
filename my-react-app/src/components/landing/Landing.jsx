@@ -190,7 +190,7 @@ const Landing = () => {
       key: 'four',
       name: tierCopy.four.name,
       price: nd ? nd.plans.fourMonth.price : tierCopy.four.price,
-      was: nd ? nd.plans.fourMonth.was : tierCopy.four.was,
+      was: nd ? nd.plans.fourMonth.was : null,
       months: 4,
     },
     {

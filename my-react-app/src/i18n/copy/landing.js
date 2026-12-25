@@ -56,7 +56,7 @@ const landingCopy = {
                 'تفسيرات مكتوبة للإجابات',
                 '10 أسئلة مجانية بلا حد زمني',
                 'أول درس من كل تخصص مجاني للأبد',
-                'من 50 ريالاً شهرياً',
+                'من 79 ريالاً شهرياً',
                 'بدون تجديد تلقائي',
             ],
             // Rendered only when config/examDates.js has a real, verified future
@@ -182,7 +182,7 @@ const landingCopy = {
             colFiles: 'ملفات وتجميعات متناثرة',
             colCourses: 'الدورات التحضيرية',
             rows: [
-                { label: 'التكلفة', sqb: 'من 50 ريالاً شهرياً — و299 للسنة كاملة', files: 'مجانية لكن مبعثرة وغير موثوقة', courses: 'آلاف الريالات' },
+                { label: 'التكلفة', sqb: 'من 79 ريالاً شهرياً — و299 للسنة كاملة', files: 'مجانية لكن مبعثرة وغير موثوقة', courses: 'آلاف الريالات' },
                 { label: 'تحديث المحتوى', sqb: 'تجميعات جديدة كل شهر', files: 'غير منتظم', courses: 'ينتهي بانتهاء الدورة' },
                 { label: 'شرح الإجابات', sqb: 'تفسيرات مكتوبة: الفكرة والتشخيص والعلاج', files: 'إجابات بلا شرح غالباً', courses: 'يعتمد على المحاضر' },
                 { label: 'تحليل الأداء والأخطاء', sqb: 'تحليلات تلقائية بعد كل جلسة', files: 'يدوي — إن وُجد', courses: 'غير متوفر غالباً' },
@@ -214,8 +214,8 @@ const landingCopy = {
                 best: 'الأوفر',
                 was: 'بدلاً من',
                 about: (n) => `نحو ${n} ريالاً للشهر`,
-                month: { name: 'شهر', price: '50', note: 'لمن اختباره قريب' },
-                four: { name: '4 أشهر', price: '129', was: '200' },
+                month: { name: 'شهر', price: '79', note: 'لمن اختباره قريب' },
+                four: { name: '4 أشهر', price: '179' },
                 year: { name: 'سنة كاملة', price: '299' },
             },
             points: [
@@ -226,9 +226,9 @@ const landingCopy = {
             ],
             priceCardLabel: 'تفاصيل الاشتراك',
             plan: 'شهر · 4 أشهر · سنة — دفعة واحدة في كل الحالات',
-            amount: '50',
+            amount: '79',
             currency: 'ريال / شهر',
-            perMonth: 'أربعة أشهر بـ 129 ريالاً بدلاً من 200 · 299 ريالاً للسنة · واشتراكات جماعية للأصدقاء',
+            perMonth: 'أربعة أشهر بـ 179 ريالاً · 299 ريالاً للسنة · واشتراكات جماعية للأصدقاء',
             included: [
                 'بنك أسئلة شامل لاختبارك، يُحدَّث باستمرار',
                 'تفسيرات مكتوبة للإجابات',
@@ -241,12 +241,12 @@ const landingCopy = {
             // The public shop window for the group plans. Prices here must stay
             // in step with PLANS.group_3 / group_5 in backend/services/paymentService.js.
             group: {
-                badge: 'وفّر حتى ٥٣٪ للحساب',
+                badge: 'وفّر حتى ٣٣٪ للحساب',
                 title: 'تذاكرون مجموعة؟ الاشتراك الجماعي أرخص بكثير',
                 body: 'دفعة واحدة تفعّل حسابك فوراً وتعطيك روابط دعوة لبقية المقاعد، توزّعها على أصدقائك. كل المقاعد تنتهي في نفس التاريخ، وكل رابط يفتح حساباً واحداً فقط.',
                 tiers: [
-                    { label: '3 حسابات · 4 أشهر', price: '250 ريال', each: '83 ريالاً للحساب' },
-                    { label: '5 حسابات · 4 أشهر', price: '299 ريال', each: '60 ريالاً للحساب' },
+                    { label: '3 حسابات · 4 أشهر', price: '399 ريال', each: '133 ريالاً للحساب' },
+                    { label: '5 حسابات · 4 أشهر', price: '599 ريال', each: '120 ريالاً للحساب' },
                 ],
                 cta: 'اعرض الاشتراكات الجماعية',
             },
@@ -286,7 +286,7 @@ const landingCopy = {
                 body: 'أنشئ حسابك، أكّد بريدك، وابدأ فوراً بـ 10 أسئلة مجانية — من بنك أسئلة بشروحات مكتوبة، ويُحدَّث بتجميعات شهرية.',
                 primary: 'إنشاء حساب',
                 secondary: 'تسجيل الدخول',
-                note: '10 أسئلة مجانية · ثم من 50 ريالاً شهرياً · دفع آمن عبر ميسر · بدون تجديد تلقائي',
+                note: '10 أسئلة مجانية · ثم من 79 ريالاً شهرياً · دفع آمن عبر ميسر · بدون تجديد تلقائي',
             },
         },
 
@@ -335,7 +335,7 @@ const landingCopy = {
                 'Written explanations for the answers',
                 '10 free questions, with no time limit',
                 'The first lesson of every specialty, free for good',
-                'From SAR 50 a month',
+                'From SAR 79 a month',
                 'No auto-renewal',
             ],
             // Rendered only when config/examDates.js has a real, verified future
@@ -459,7 +459,7 @@ const landingCopy = {
             colFiles: 'Scattered files and collections',
             colCourses: 'Prep courses',
             rows: [
-                { label: 'Cost', sqb: 'From SAR 50 a month — SAR 299 for a whole year', files: 'Free, but scattered and unreliable', courses: 'Thousands of riyals' },
+                { label: 'Cost', sqb: 'From SAR 79 a month — SAR 299 for a whole year', files: 'Free, but scattered and unreliable', courses: 'Thousands of riyals' },
                 { label: 'Content updates', sqb: 'New recall sets every month', files: 'Irregular', courses: 'Ends when the course ends' },
                 { label: 'Answer explanations', sqb: 'Written explanations: concept, diagnosis, management', files: 'Usually answers with no reasoning', courses: 'Depends on the lecturer' },
                 { label: 'Performance and error analysis', sqb: 'Automatic analytics after every session', files: 'Manual — if at all', courses: 'Usually not offered' },
@@ -489,8 +489,8 @@ const landingCopy = {
                 best: 'Best value',
                 was: 'instead of',
                 about: (n) => `About SAR ${n} a month`,
-                month: { name: 'One month', price: '50', note: 'For an exam that is close' },
-                four: { name: 'Four months', price: '129', was: '200' },
+                month: { name: 'One month', price: '79', note: 'For an exam that is close' },
+                four: { name: 'Four months', price: '179' },
                 year: { name: 'A full year', price: '299' },
             },
             points: [
@@ -501,9 +501,9 @@ const landingCopy = {
             ],
             priceCardLabel: 'Subscription details',
             plan: 'A month, four months or a year — one payment either way',
-            amount: '50',
+            amount: '79',
             currency: 'SAR / month',
-            perMonth: 'Four months for SAR 129, down from 200 · SAR 299 for a year · group plans for study partners',
+            perMonth: 'Four months for SAR 179 · SAR 299 for a year · group plans for study partners',
             included: [
                 'A full question bank for your exam, updated continually',
                 'Written explanations for the answers',
@@ -516,12 +516,12 @@ const landingCopy = {
             // The public shop window for the group plans. Prices here must stay
             // in step with PLANS.group_3 / group_5 in backend/services/paymentService.js.
             group: {
-                badge: 'Save up to 53% per seat',
+                badge: 'Save up to 33% per seat',
                 title: 'Studying as a group? A group plan costs far less each',
                 body: 'One payment activates your own account straight away and gives you invite links for the other seats to hand out. Every seat ends on the same date, and each link opens exactly one account.',
                 tiers: [
-                    { label: '3 accounts · 4 months', price: 'SAR 250', each: 'SAR 83 per account' },
-                    { label: '5 accounts · 4 months', price: 'SAR 299', each: 'SAR 60 per account' },
+                    { label: '3 accounts · 4 months', price: 'SAR 399', each: 'SAR 133 per account' },
+                    { label: '5 accounts · 4 months', price: 'SAR 599', each: 'SAR 120 per account' },
                 ],
                 cta: 'See the group plans',
             },
@@ -561,7 +561,7 @@ const landingCopy = {
                 body: 'Create your account, confirm your email, and start with 10 free questions — from a bank with written explanations, updated with monthly collections.',
                 primary: 'Create an account',
                 secondary: 'Log in',
-                note: '10 free questions · then from SAR 50 a month · Secure payment via Moyasar · No auto-renewal',
+                note: '10 free questions · then from SAR 79 a month · Secure payment via Moyasar · No auto-renewal',
             },
         },
 

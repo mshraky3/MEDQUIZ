@@ -223,10 +223,16 @@ test('the struck-through "was" price is the real base price, never the old 200 a
 });
 
 test('a 3-riyal cut is not advertised as a discount', () => {
-    // group_5 goes 299 -> 296: it takes the new price but draws no "was".
-    const g5 = byId(listPlansForDisplay('group', DURING)).group_5;
-    assert.equal(g5.priceHalalas, 29600);
-    assert.equal(g5.compareAtHalalas, 0);
+    // A base of 299 against an offer of 296: it takes the offer price but draws no "was".
+    const base = PLANS.group_5.priceHalalas;
+    PLANS.group_5.priceHalalas = 29900;
+    try {
+        const g5 = byId(listPlansForDisplay('group', DURING)).group_5;
+        assert.equal(g5.priceHalalas, 29600);
+        assert.equal(g5.compareAtHalalas, 0);
+    } finally {
+        PLANS.group_5.priceHalalas = base;
+    }
 });
 
 test('a group is compared against the individual price of TODAY', () => {

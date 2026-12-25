@@ -6,7 +6,7 @@ test('the three price cards quote the same prices as the rest of the page', () =
     for (const lang of ['ar', 'en']) {
         const { tiers, amount, perMonth } = landingCopy[lang].value;
         assert.equal(tiers.month.price, amount);
-        for (const number of [tiers.four.price, tiers.four.was, tiers.year.price]) {
+        for (const number of [tiers.four.price, tiers.year.price]) {
             assert.ok(perMonth.includes(number), `${lang}: ${number} missing from perMonth`);
         }
     }

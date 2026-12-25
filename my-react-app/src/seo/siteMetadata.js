@@ -355,7 +355,7 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
     // lists a person's own seats and invite links.
     '/groups': {
         title: 'الاشتراك الجماعي | SQB',
-        description: 'اشتراك جماعي في SQB لك ولأصدقائك: 3 حسابات بـ 250 ريالاً أو 5 حسابات بـ 299 ريالاً لمدة أربعة أشهر، بدفعة واحدة وروابط دعوة توزّعها بنفسك.',
+        description: 'اشتراك جماعي في SQB لك ولأصدقائك: 3 حسابات بـ 399 ريالاً أو 5 حسابات بـ 599 ريالاً لمدة أربعة أشهر، بدفعة واحدة وروابط دعوة توزّعها بنفسك.',
         keywords: 'اشتراك جماعي SMLE, بنك أسئلة للمجموعات, اشتراك SQB للأصدقاء, خصم مجموعات',
         alternates: ['ar-SA', 'ar', 'x-default'],
         structuredData: [
@@ -370,8 +370,8 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
         <h1>الاشتراك الجماعي</h1>
         <p>دفعة واحدة تفعّل حسابك مباشرة وتعطيك روابط دعوة لبقية المقاعد توزّعها على أصدقائك. كل المقاعد تنتهي في نفس التاريخ، وكل رابط يفتح حساباً واحداً فقط.</p>
         <ul>
-          <li>3 حسابات لمدة 4 أشهر — 250 ريالاً (83 ريالاً للحساب)</li>
-          <li>5 حسابات لمدة 4 أشهر — 299 ريالاً (60 ريالاً للحساب)</li>
+          <li>3 حسابات لمدة 4 أشهر — 399 ريالاً (133 ريالاً للحساب)</li>
+          <li>5 حسابات لمدة 4 أشهر — 599 ريالاً (120 ريالاً للحساب)</li>
         </ul>
       </main>
     `
@@ -827,7 +827,7 @@ const enOverlay = {
     '/privacy': { title: 'Privacy Policy | SQB', description: 'How SQB collects, uses and protects your personal data.' },
     '/terms': { title: 'Terms of Service | SQB', description: 'The terms that govern your use of the SQB platform.' },
     '/refund-policy': { title: 'Refund Policy | SQB', description: 'When and how you can request a refund for an SQB subscription.' },
-    '/groups': { title: 'Group plans | SQB', description: 'Share one SQB subscription with your study group: 3 accounts for SAR 250 or 5 for SAR 299 over four months, one payment, invite links you hand out yourself.' },
+    '/groups': { title: 'Group plans | SQB', description: 'Share one SQB subscription with your study group: 3 accounts for SAR 399 or 5 for SAR 599 over four months, one payment, invite links you hand out yourself.' },
     '/guides': { title: 'SMLE, SNLE & SDLE study guides | SQB', description: 'Practical guides for the Saudi Commission exams: SMLE, SNLE and SDLE study plans, high-yield topics, and how to review your wrong questions.' },
     '/exams': { title: 'The Saudi licensing exams: SMLE and SNLE | SQB', description: 'Format, blueprint, passing score, eligibility, attempts and test day for the SMLE and SNLE, transcribed from the SCFHS applicant guides.' },
     '/mock-exam': { title: 'Free SMLE and SNLE mock exams | SQB', description: 'A short timed SMLE or SNLE mock with no account, your score by section and every answer explained.' },
