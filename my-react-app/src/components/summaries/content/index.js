@@ -21,7 +21,7 @@
 // (or loadPath() in pathMeta.js), both of which cache per track, so it is one
 // network round-trip on first visit and a resolved promise afterwards.
 // ---------------------------------------------------------------------------
-import { MEDICAL, NURSING, DENTAL, PUBLIC_HEALTH, normalizeTrack } from '../../../utils/tracks.js';
+import { MEDICAL, NURSING, DENTAL, PUBLIC_HEALTH, RADIOLOGY, normalizeTrack } from '../../../utils/tracks.js';
 
 // Order matters — it is the order the sections appear in the guided path.
 const LOADERS = {
@@ -76,6 +76,13 @@ const LOADERS = {
         () => import('./publicHealthEpidemiology.js'),
         () => import('./publicHealthManagement.js'),
         () => import('./publicHealthBehavioral.js'),
+    ],
+    // The four SRTLE sections, in blueprint order.
+    [RADIOLOGY]: [
+        () => import('./radiologyProfessionalPractice.js'),
+        () => import('./radiologySafety.js'),
+        () => import('./radiologyEquipment.js'),
+        () => import('./radiologyProtocols.js'),
     ],
 };
 
