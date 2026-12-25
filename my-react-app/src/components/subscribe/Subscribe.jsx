@@ -1,6 +1,8 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import axios from 'axios';
+import '../../utils/axiosReporting.js';
+import { reportIssue, reportCaught } from '../../utils/errorTracking.js';
 import { trackFunnel } from '../../utils/analytics.js';
 import {
     createdPaymentSignal, failureMessage, readInvalidFields, rememberAttempt,
@@ -166,6 +168,7 @@ const Subscribe = () => {
             } catch (err) {
                 if (cancelled) return;
                 console.error('Subscribe init failed:', err);
+                reportCaught('subscribe-config', err);
                 trackFunnel('subscribe_form_error', { stage: 'config', message: String(err?.message || err).slice(0, 100) });
                 setError(t.loadError);
                 setStatus('error');
@@ -330,6 +333,7 @@ const Subscribe = () => {
                     if (!form) {
                         if (Date.now() >= deadline) {
                             trackFunnel('subscribe_form_blocked', { plan: plan.id, ms: Date.now() - formStartedAt });
+                            reportIssue('PAYMENT_FORM_ERROR', 'The card form did not appear', { info: { plan: plan.id } });
                             setStatus('blocked');
                             return;
                         }
@@ -367,6 +371,9 @@ const Subscribe = () => {
             } catch (err) {
                 if (cancelled) return;
                 console.error('Subscribe form init failed:', err);
+                reportIssue('PAYMENT_FORM_ERROR', `The card form failed to load: ${String(err?.message || err).slice(0, 100)}`, {
+                    stack: err?.stack, info: { plan: plan.id },
+                });
                 trackFunnel('subscribe_form_error', {
                     stage: 'form_init', plan: plan.id, ms: Date.now() - formStartedAt,
                     message: String(err?.message || err).slice(0, 100),

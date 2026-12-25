@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Icon from '../common/Icon.jsx';
 import axios from 'axios';
+import '../../utils/axiosReporting.js';
 import Globals from '../../global.js';
 import { useCopy, useLang } from '../../i18n';
 import quizCopy from '../../i18n/copy/quiz.js';

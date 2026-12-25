@@ -1,6 +1,8 @@
 import React, { useState, useContext, useEffect } from 'react';
 import Icon from '../common/Icon.jsx';
 import axios from 'axios';
+import '../../utils/axiosReporting.js';
+import { reportCaught } from '../../utils/errorTracking.js';
 import './Login.css';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import Globals from '../../global.js';
@@ -157,6 +159,7 @@ const Login = () => {
         navigate(redirectTo, { state: response.data });
       })
       .catch((err) => {
+        reportCaught('login', err);
         const newAttempts = failedAttempts + 1;
         setFailedAttempts(newAttempts);
         if (err.response?.data?.accountDeleted) {

@@ -229,6 +229,9 @@ function isTransportFailure(error) {
     if (code === 'ERR_NETWORK' || code === 'ECONNABORTED' || code === 'ETIMEDOUT') return true;
     const msg = String(error?.message || '').toLowerCase();
     return msg.includes('network error')
+        || msg.includes('failed to fetch')                 // fetch(), Chrome
+        || msg.includes('load failed')                     // fetch(), Safari
+        || msg.includes('networkerror when attempting')    // fetch(), Firefox
         || msg.includes('request aborted')
         || msg.startsWith('timeout of');
 }
@@ -558,9 +561,22 @@ function determineErrorType(error, response) {
 }
 
 /**
+ * Request and response bodies never leave the page: a failed login or signup
+ * carries the password, the alert mail never showed them, and an unsent report
+ * waits in localStorage.
+ */
+export function withoutBodies(report) {
+    const rest = { ...report };
+    delete rest.requestData;
+    delete rest.responseData;
+    return rest;
+}
+
+/**
  * Send error report to backend
  */
-async function sendErrorReport(errorData) {
+async function sendErrorReport(report) {
+    const errorData = withoutBodies(report);
     try {
         const baseUrl = getApiBaseUrl();
         const response = await fetch(`${baseUrl}${ERROR_REPORT_ENDPOINT}`, {
@@ -653,6 +669,16 @@ async function flushOfflineQueue() {
  * @param {Object} response - Response object if available
  */
 export function reportApiError(error, config = {}, response = null) {
+    // Runs inside axios interceptors: a fault in here must never replace the
+    // caller's own error.
+    try {
+        return buildApiReport(error, config, response);
+    } catch (e) {
+        return Promise.resolve({ success: false, message: 'Reporter failed' });
+    }
+}
+
+function buildApiReport(error, config, response) {
     // The page is leaving. Everything still in flight is about to be killed by
     // the navigation, and none of it says anything about the server.
     if (isNavigatingAway()) {
@@ -835,6 +861,10 @@ export function reportUnhandledRejection(event) {
     try {
         const error = event.reason;
         if (isStaleChunkError(error?.message)) return;
+        // An HTTP answer nobody caught: the interceptor has already judged it,
+        // and a 401 or 404 is not a crash.
+        if (error?.isAxiosError && error.response) return;
+        if (isBrowser && navigator.onLine === false) return;
         // Injected extension scripts share this page's event loop, and their
         // rejections land on our window. They are not this app's to fix, and
         // they arrived in enough volume to crowd out real alerts.
@@ -1019,7 +1049,9 @@ export function initErrorTracking() {
     try {
         const savedQueue = localStorage.getItem('errorQueue');
         if (savedQueue) {
-            offlineQueue = JSON.parse(savedQueue);
+            // Queues written before bodies were dropped may still hold them.
+            offlineQueue = JSON.parse(savedQueue).map(withoutBodies);
+            localStorage.setItem('errorQueue', JSON.stringify(offlineQueue));
             // Try to flush if online
             if (navigator.onLine) {
                 flushOfflineQueue();
@@ -1032,6 +1064,56 @@ export function initErrorTracking() {
     if (CONFIG.enableConsoleLog) {
         console.log('[ErrorTracking] Initialized global error handlers');
     }
+}
+
+/**
+ * A failure the app handled itself but the student still sees: a video that will
+ * not play, a payment form that will not draw. Sent once per 15 minutes per
+ * type and message, never while offline or leaving, and it never throws.
+ */
+export function reportIssue(errorType, message, { endpoint = null, stack, info } = {}) {
+    try {
+        if (!isBrowser || isNavigatingAway() || navigator.onLine === false) return;
+        const key = getContentErrorKey(errorType, message, endpoint);
+        if (!canReportError(key)) return;
+        markReported(key);
+        sendErrorReport({
+            errorType,
+            message,
+            endpoint,
+            method: null,
+            statusCode: 500,
+            page: getCurrentPage(),
+            userAgent: getUserAgent(),
+            ...getUserInfo(),
+            timestamp: new Date().toISOString(),
+            stackTrace: stack,
+            additionalInfo: info,
+        });
+    } catch (e) {
+        // Reporting is best effort.
+    }
+}
+
+const CODE_FAULTS = ['TypeError', 'ReferenceError', 'RangeError', 'SyntaxError'];
+
+/**
+ * For a catch block that shows "something went wrong": report it only when it is
+ * a fault in our code. Refused and failed requests are the interceptor's job.
+ */
+export function reportCaught(where, error) {
+    if (!CODE_FAULTS.includes(error?.name) || error.isAxiosError || error.response) return;
+    if (isTransportFailure(error) || isStaleChunkError(error.message)) return;
+    reportIssue('CAUGHT_CODE_ERROR', `${where}: ${error.message}`, { stack: error.stack });
+}
+
+/** For screens that call fetch() directly, which no interceptor sees. */
+export function reportFetchFailure(url, method, failure) {
+    const response = failure?.status ? { status: failure.status } : null;
+    const error = response
+        ? { message: `Request failed with status code ${response.status}`, response }
+        : failure;
+    return reportApiError(error, { url, method }, response);
 }
 
 /**

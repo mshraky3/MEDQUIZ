@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { loadPath } from '../summaries/pathMeta.js';
 import { safeGetItem, safeSetItem } from '../../utils/safeStorage.js';
 import apiClient from '../../utils/apiClient.js';
+import { reportCaught, reportIssue } from '../../utils/errorTracking.js';
 
 // Set only by the local preview, which serves the videos from a folder. Empty
 // everywhere else: the server says what there is, and until its video storage is
@@ -85,6 +86,7 @@ export const loadVideo = async (id) => {
     if (VIDEO_BASE) return getJson(`${VIDEO_BASE}/video/${id}.json`);
     const { data } = await apiClient.get(`/api/videos/${encodeURIComponent(id)}`);
     // Captions come as text: a <track> can't read them from the storage buckets.
+    if (data.media?.mp4 && !data.captions) reportIssue('CAPTIONS_ERROR', 'A lesson video came without captions', { info: { video: id } });
     if (data.captions) data.media.vtt = URL.createObjectURL(new Blob([data.captions], { type: 'text/vtt' }));
     return data;
 };
@@ -142,7 +144,10 @@ export function useVideoLibrary(track) {
                 const sections = exam ? arrange(path, videos, exam) : [];
                 setLibrary({ status: sections.length ? 'ready' : 'soon', sections });
             })
-            .catch(() => alive && setLibrary({ status: 'off', sections: [] }));
+            .catch((err) => {
+                reportCaught('video-library', err);
+                if (alive) setLibrary({ status: 'off', sections: [] });
+            });
         return () => { alive = false; };
     }, [track]);
 

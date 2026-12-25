@@ -8,6 +8,7 @@
  * `req.db` (the pg Pool) is attached by a small middleware at mount time.
  */
 
+import { notifyBackendError } from '../services/errorNotificationService.js';
 import { SESSION_USABLE_SQL } from '../services/sessionLifecycle.js';
 import express from 'express';
 import { logger } from '../utils/observability.js';
@@ -153,6 +154,9 @@ router.post('/verify', requirePaymentEnabled, resolveSession, async (req, res) =
         const result = await verifyAndActivate(req.db, paymentId, req.accountId);
         if (!result.success) {
             // Payment did not check out (not paid / wrong amount / wrong account).
+            // "not_paid" is a declined card. Anything else may be money taken with
+            // no access given, so it is reported.
+            if (result.reason !== 'not_paid') await reportNotActivated(req, result.reason, paymentId);
             return res.status(402).json(result);
         }
         return res.json(result);
@@ -170,12 +174,29 @@ router.post('/verify', requirePaymentEnabled, resolveSession, async (req, res) =
  * Moyasar webhook receiver. Authenticated by comparing payload.secret_token
  * against MOYASAR_WEBHOOK_SECRET (no raw body / HMAC needed for Moyasar).
  */
+// Reasons a paid webhook can give for not activating anything.
+const UNACTIVATED_REASONS = ['no_account_id', 'unknown_plan', 'amount_mismatch', 'currency_mismatch'];
+
+/** Never throws, and passes on neither the request body nor the webhook secret. */
+async function reportNotActivated(req, reason, paymentId) {
+    const err = Object.assign(new Error(`A payment was not activated: ${reason}`), {
+        name: 'PAYMENT_NOT_ACTIVATED',
+        statusCode: 500,
+    });
+    await notifyBackendError(err, { originalUrl: req.originalUrl.split('?')[0], method: req.method, headers: {} }, {
+        reason, paymentId: String(paymentId || '').slice(0, 60),
+    }).catch(() => {});
+}
+
 router.post('/webhook', requirePaymentEnabled, async (req, res) => {
     try {
         if (!verifyWebhookToken(req.body?.secret_token)) {
             return res.status(401).json({ success: false, message: 'Invalid webhook token.' });
         }
         const result = await handleWebhookEvent(req.db, req.body);
+        if (UNACTIVATED_REASONS.includes(result.reason)) {
+            await reportNotActivated(req, result.reason, req.body?.data?.id);
+        }
         return res.status(200).json({ success: true, ...result });
     } catch (error) {
         logger.error('[payment/webhook] error:', error);

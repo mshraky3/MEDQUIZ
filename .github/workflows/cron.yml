@@ -68,14 +68,32 @@ jobs:
         run: |
           set -uo pipefail
 
-          # --fail so a 4xx/5xx turns the run red instead of passing silently;
+          # A 4xx/5xx or no answer turns the run red instead of passing silently;
           # --max-time because a hung serverless cold start must not pin a runner.
           call() {
             echo "--> $1"
-            curl --fail --silent --show-error --max-time 120 \
+            code=$(curl --silent --show-error --max-time 120 -o /tmp/cron-body -w '%{http_code}' \
               -H "Authorization: Bearer ${CRON_SECRET}" \
-              "${API_BASE}$1"
+              "${API_BASE}$1") || true
+            cat /tmp/cron-body 2>/dev/null || true
+            rm -f /tmp/cron-body
             echo
+            case "$code" in
+              2??|3??) return 0 ;;
+              500|503) ;;          # the API has already mailed these itself
+              *) report "$1" "$code" ;;
+            esac
+            echo "::error::$1 answered HTTP $code"
+            return 1
+          }
+
+          # Timeouts, gateway errors and a wrong secret never reach the API's own
+          # alerting. Same mail path and throttle as every other error report.
+          report() {
+            curl --silent --max-time 30 -X POST "${API_BASE}/api/error-report" \
+              -H 'Content-Type: application/json' \
+              -d "{\"errorType\":\"CRON_CALL_FAILED\",\"message\":\"Scheduled job $1 failed with HTTP $2\",\"endpoint\":\"$1\",\"method\":\"GET\",\"statusCode\":500}" \
+              >/dev/null || true
           }
 
           # Map either the firing schedule or the manual choice onto a group.

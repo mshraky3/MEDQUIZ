@@ -1,6 +1,7 @@
 // Subtitles: read the lesson's .vtt once and use it twice, for the lines on the
 // player and for the transcript under it.
 import { useEffect, useState } from 'react';
+import { reportIssue } from '../../utils/errorTracking.js';
 
 const seconds = (stamp) => stamp.trim().split(':').reduce((total, part) => total * 60 + Number(part.replace(',', '.')), 0);
 
@@ -18,7 +19,8 @@ const LIMIT = 90;
 /** A long cue would cover the slide, so show it a sentence at a time. */
 export const shortCues = (cues) => cues.flatMap((cue) => {
     if (cue.text.length <= LIMIT) return [cue];
-    const pieces = cue.text.split(/(?<=[.!?;:,])\s+/)
+    // Split after punctuation. No regex lookbehind: Safari before 16.4 cannot even parse it.
+    const pieces = cue.text.match(/\S.*?(?:[.!?;:,](?=\s)|$)/g)
         .flatMap((p) => (p.length <= LIMIT ? [p] : p.match(new RegExp(`.{1,${LIMIT}}(\\s|$)|\\S+`, 'g'))));
     const lines = pieces.reduce((out, piece) => {
         const last = out[out.length - 1];
@@ -51,9 +53,16 @@ export function useCues(url) {
         setCues([]);
         if (url) {
             fetch(url)
-                .then((res) => (res.ok ? res.text() : ''))
-                .then((text) => alive && setCues(parseVtt(text)))
-                .catch(() => {});
+                .then((res) => (res.ok ? res.text() : Promise.reject(new Error(String(res.status)))))
+                .then((text) => {
+                    if (!alive) return;
+                    const lines = parseVtt(text);
+                    setCues(lines);
+                    if (!lines.length) reportIssue('CAPTIONS_ERROR', 'The captions file has no lines');
+                })
+                .catch(() => {
+                    if (alive) reportIssue('CAPTIONS_ERROR', 'The captions could not be loaded');
+                });
         }
         return () => { alive = false; };
     }, [url]);

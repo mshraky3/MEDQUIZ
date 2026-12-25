@@ -12,6 +12,7 @@ import express from 'express';
 import { checkSubscriptionAccess } from '../services/paymentService.js';
 import { createVideoLibrary } from '../services/videoLibrary.js';
 import { logger } from '../utils/observability.js';
+import { notifyBackendError } from '../services/errorNotificationService.js';
 
 const EXAM_OF_TRACK = { medical: 'SMLE', nursing: 'SNLE', dental: 'SDLE', public_health: 'SPHLE', radiology: 'SRTLE' };
 
@@ -55,7 +56,14 @@ export function videosRouter(library = createVideoLibrary()) {
             }
 
             const content = await library.content(video);
-            if (!content) return res.status(404).json({ message: 'Video not found' });
+            if (!content) {
+                // Listed in the catalog but its page data is missing: our fault, though the answer is a 404.
+                const missing = Object.assign(new Error(`Video ${video.id} is listed but has no lesson data`), {
+                    name: 'VIDEO_DATA_MISSING', statusCode: 500,
+                });
+                await notifyBackendError(missing, { originalUrl: '/api/videos/:id', method: 'GET', headers: {} }).catch(() => {});
+                return res.status(404).json({ message: 'Video not found' });
+            }
             return res.json({ ...video, ...content });
         } catch (error) {
             return fail(res, error);
