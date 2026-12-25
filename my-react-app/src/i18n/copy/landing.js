@@ -34,7 +34,7 @@ const landingCopy = {
         hero: {
             // New-collection notice above the pill, shown while the December SMLE set is the freshest addition.
             newTag: 'جديد',
-            newSet: 'تجميعة ديسمبر 2026 الجديدة (1 إلى 20 ديسمبر) لاختبار SMLE، وتجميعات نوفمبر لاختباري SNLE وSDLE',
+            newSet: 'تجميعة ديسمبر 2026 الجديدة (1 إلى 23 ديسمبر) لاختبار SMLE، وتجميعات نوفمبر لاختباري SNLE وSDLE',
             pill: 'مسار مستقل لكل تخصص · ابدأ بـ 10 أسئلة مجانية',
             title: 'تدرّب بذكاء، واجتَز اختبار الترخيص بثقة',
             body: 'بنك أسئلة محدّث على نمط البرومترك، مع تفسيرات مكتوبة وتحليل فوري يكشف نقاط ضعفك ويرتّب أولويات مراجعتك.',
@@ -327,7 +327,7 @@ const landingCopy = {
         },
         hero: {
             newTag: 'New',
-            newSet: 'New December 2026 recall set (1 to 20 Dec) for the SMLE, plus the November sets for the SNLE and SDLE',
+            newSet: 'New December 2026 recall set (1 to 23 Dec) for the SMLE, plus the November sets for the SNLE and SDLE',
             pill: 'A separate track for each field · Start with 10 free questions',
             title: 'Practise smarter, and walk into your licensing exam confident',
             body: 'A question bank updated to the Prometric style, written explanations, and instant analytics that expose your weak spots and tell you what to revise next.',
