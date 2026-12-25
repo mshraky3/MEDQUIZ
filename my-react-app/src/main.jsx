@@ -96,6 +96,8 @@ const QuestionReports = lazy(() => import('./components/ADD/QuestionReports.jsx'
 const SuccessStoriesAdmin = lazy(() => import('./components/ADD/SuccessStoriesAdmin.jsx'));
 const ForgotPassword = lazy(() => import('./components/login/ForgotPassword'));
 const SummariesPage = lazy(() => import('./components/summaries/SummariesPage.jsx'));
+const VideosPage = lazy(() => import('./components/videos/VideosPage.jsx'));
+const WatchPage = lazy(() => import('./components/videos/WatchPage.jsx'));
 const Subscribe = lazy(() => import('./components/subscribe/Subscribe.jsx'));
 const PaymentCallback = lazy(() => import('./components/subscribe/PaymentCallback.jsx'));
 const GroupsPage = lazy(() => import('./components/groups/GroupsPage.jsx'));
@@ -257,6 +259,8 @@ const router = createBrowserRouter([{
   withBoundary('/exam', <RequireAuth>{lazyEl(<ExamModePage />)}</RequireAuth>),
   authed('/analysis', <Analysis />),
   authed('/wrong-questions', <WrongQuestions />),
+  authed('/videos', <VideosPage />),
+  authed('/videos/:videoId', <WatchPage />),
   authed('/summaries', <SummariesPage />),
   authed('/summaries/:slug', <SummariesPage />),
   // Checkout and its result page get the same treatment as login/signup above:

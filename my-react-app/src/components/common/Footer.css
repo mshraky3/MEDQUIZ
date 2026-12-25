@@ -1,7 +1,6 @@
-/* Compact, mobile-first footer.
-   The previous version was four link columns with a heading each, which
-   unrolled into a very long block on a phone. This is one wrapping link row
-   plus three icon buttons — see Footer.jsx for the reasoning.
+/* Compact footer. Three rows: brand + ways to reach us, page links, then
+   legal links + small print. Two text sizes (14px links, 13px small print),
+   one control height (44px).
    Logical properties throughout: the site renders RTL and LTR. */
 
 .footer {
@@ -10,18 +9,10 @@
   position: static;
   inset: auto;
   background: var(--surface);
-  border-top: 1px solid rgba(35, 109, 237, 0.18);
-  padding: 1.4rem 1.25rem 1.1rem;
+  border-top: 1px solid var(--border-color);
+  padding: 12px 16px;
   width: 100%;
   margin-top: auto;
-}
-
-.footer-inner {
-  max-width: var(--container-wide);
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
 }
 
 /* ── Brand + reach ───────────────────────────────────────────── */
@@ -30,7 +21,9 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
+  gap: 8px 16px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--line-0f172a-a080);
 }
 
 .footer-brand { min-width: 0; }
@@ -38,112 +31,140 @@
 .footer-logo {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 0.98rem;
+  gap: 8px;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1.3;
   color: var(--primary-dark-ink, var(--primary-dark));
 }
 
 .footer-tagline {
-  margin: 0.2rem 0 0;
+  margin: 0;
   color: var(--text-light);
-  font-size: 0.78rem;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .footer-reach {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 8px;
   flex-wrap: wrap;
+}
+
+/* The three icons and the language switch share one shape. */
+.footer-icon-btn,
+.footer .footer-lang-toggle {
+  height: 44px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-medium);
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .footer-icon-btn {
   display: grid;
   place-items: center;
-  /* 40px keeps every tap target at the accessible minimum on a phone, which
-     the old inline text links did not manage. */
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  border: 1px solid var(--line-0f172a-a100);
-  background: var(--bg-f8fafc);
-  color: var(--text-medium);
+  width: 44px;
   text-decoration: none;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
-.footer-icon-btn:hover {
+.footer .footer-lang-toggle { font-size: 13px; }
+
+.footer-icon-btn:hover,
+.footer .footer-lang-toggle:hover {
   color: var(--primary-dark-ink, var(--primary-dark));
-  border-color: rgba(35, 109, 237, 0.35);
+  border-color: var(--primary-dark-ink, var(--primary-dark));
   background: var(--bg-236ded-a060);
 }
 
-.footer-lang-toggle { margin-inline-start: 0.15rem; }
-
 /* ── Links ───────────────────────────────────────────────────── */
-.footer-nav {
+.footer-nav,
+.footer-legal-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1.1rem;
-  padding-block: 0.75rem;
-  border-block: 1px solid var(--line-0f172a-a080);
+  column-gap: 22px;
 }
 
-.footer-nav a {
-  color: var(--text-light);
-  font-size: 0.8rem;
+.footer-nav a,
+.footer-legal-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--text-medium);
   text-decoration: none;
-  /* Comfortable hit area without turning the row into a stack of buttons. */
-  padding-block: 3px;
   transition: color 0.2s ease;
 }
 
-.footer-nav a:hover { color: var(--primary-dark-ink, var(--primary-dark)); }
+.footer-legal-links a {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.footer-nav a:hover,
+.footer-legal-links a:hover {
+  color: var(--primary-dark-ink, var(--primary-dark));
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer a:focus-visible {
+  outline: 2px solid var(--primary-dark-ink, var(--primary-dark));
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
 
 /* ── Legal ───────────────────────────────────────────────────── */
-.footer-bottom { text-align: center; }
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 24px;
+  border-block-start: 1px solid var(--line-0f172a-a080);
+}
 
-.footer-bottom p {
+.footer-fine p {
+  margin: 0;
   color: var(--text-light);
-  font-size: 0.74rem;
+  font-size: 13px;
   line-height: 1.6;
-  margin: 0.15rem 0;
 }
 
-.footer-legal-entity {
-  color: var(--fg-334155);
-  font-weight: 600;
-}
+/* Laptop: the edges line up with the top bar (full width, 32px sides). */
+@media (min-width: 1024px) {
+  .footer { padding-inline: 32px; }
 
-.footer-disclaimer { color: var(--text-light); }
+  .footer-fine {
+    padding-block-start: 6px;
+    text-align: end;
+  }
+}
 
 @media (max-width: 640px) {
-  .footer { padding: 1.15rem 1rem 1rem; }
+  .footer { padding-block-start: 10px; }
 
-  .footer-top {
-    /* Brand above, reach row below — side by side at this width leaves the
-       tagline two words per line. */
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.7rem;
-  }
+  /* Name and buttons fit one row once the tagline steps aside. */
+  .footer-tagline { display: none; }
 
-  .footer-nav {
-    /* Two columns beat one long list and beat a ragged wrap. */
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.15rem 1rem;
-  }
+  .footer-nav,
+  .footer-legal-links { column-gap: 18px; }
 
-  .footer-nav a { font-size: 0.82rem; padding-block: 5px; }
+  .footer-fine { padding-block-start: 4px; }
+}
 
-  .footer-bottom p { font-size: 0.71rem; }
+/* Home page only: its fixed "start free / log in" bar (Landing.css, same
+   breakpoint) would otherwise sit on top of the small print. */
+@media (max-width: 768px) {
+  .landing-body + .footer { padding-block-end: 92px; }
 }
 
 /* Phone: every link in these lists is at least 32px tall (touch target). */
 @media (max-width: 640px) {
-  .footer-nav a,
   .pq-list a,
   .pq-siblings a,
   .pq-sibling-links a,

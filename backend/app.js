@@ -34,6 +34,7 @@ import androidTestersRouter, { androidTestersAdminRouter, androidTestersPublicRo
 import groupRoutes from './routes/groups.js';
 import trialRouter from './routes/trial.js';
 import telegramRouter from './routes/telegram.js';
+import videosRouter from './routes/videos.js';
 import { checkMilestones } from './services/notificationService.js';
 import {
     revenueSnapshot, subscriptionSnapshot, conversionSnapshot,
@@ -8265,6 +8266,9 @@ app.use('/api/groups', (req, res, next) => { req.db = db; next(); }, groupRoutes
 // Retired trial heartbeat — answers 410 so tabs left open across the deploy
 // stop retrying. See routes/trial.js.
 app.use('/api/trial', requireSession, (req, res, next) => { req.db = db; next(); }, trialRouter);
+
+// Video lessons from the private buckets. Off until the VIDEO_* variables are set.
+app.use('/api/videos', requireSession, (req, res, next) => { req.db = db; next(); }, videosRouter());
 // Telegram bot/channel: webhook, cron endpoints, admin test/setup routes —
 // each declares its own full path (see routes/telegram.js), same mount style
 // as emailCampaignsRouter below.

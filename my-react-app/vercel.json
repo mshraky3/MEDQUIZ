@@ -47,6 +47,8 @@
         { "source": "/exam", "destination": "/" },
         { "source": "/analysis", "destination": "/" },
         { "source": "/wrong-questions", "destination": "/" },
+        { "source": "/videos", "destination": "/" },
+        { "source": "/videos/:videoId", "destination": "/" },
         { "source": "/summaries", "destination": "/" },
         { "source": "/summaries/:slug", "destination": "/" },
         { "source": "/subscribe", "destination": "/" },

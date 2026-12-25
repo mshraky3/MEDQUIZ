@@ -1,14 +1,24 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { visualizer } from 'rollup-plugin-visualizer'
+import localPreview from './dev/localPreview.js'
 
 // ANALYZE=1 npm run build to get stats.html — previously ran (and wrote a
 // 649KB stats.html into the repo) on every single production build.
 const analyze = process.env.ANALYZE === '1'
 
+// Local video preview (dev server only). Set SQB_VIDEO_DIR to the private video
+// folder; the app then talks to sample data instead of any real server.
+const videoDir = process.env.SQB_VIDEO_DIR
+if (videoDir) {
+  process.env.VITE_API_URL = 'http://localhost:5188/mock-api'
+  process.env.VITE_VIDEO_BASE = '/local-videos'
+}
+
 export default defineConfig({
   plugins: [
     react(),
+    ...(videoDir ? [localPreview(videoDir)] : []),
     ...(analyze ? [visualizer()] : [])
   ],
   build: {
