@@ -5,7 +5,7 @@ import { useCopy, useLang } from '../../i18n';
 import Icon from '../common/Icon.jsx';
 import Spinner from '../common/Spinner.jsx';
 import { getTypeLabel } from '../../utils/typeLabels';
-import { userTrack } from '../../utils/tracks.js';
+import { specialtiesOf, userTrack } from '../../utils/tracks.js';
 import videoCopy from './videoCopy.js';
 import SpecialtyTabs from './SpecialtyTabs.jsx';
 import VideoLine, { PlayMark } from './VideoLine.jsx';
@@ -41,6 +41,7 @@ export default function VideosPage() {
         || nextUp(sections, progress, isSubscriber)?.section
         || sections[0];
     const name = (s) => getTypeLabel(typeOfSection(s.id), lang);
+    const iconOf = (s) => (userTrack(user) === 'dental' && specialtiesOf('dental').find((x) => x.key === typeOfSection(s.id))?.icon) || s.icon;
     const watchedOf = (videos) => videos.filter((v) => isDone(progress, v)).length;
 
     const up = nextUp([section], progress, isSubscriber);
@@ -76,7 +77,7 @@ export default function VideosPage() {
                     label={t.specialties}
                     value={section.id}
                     onChange={(id) => setParams({ s: id }, { replace: true })}
-                    items={sections.map((s) => ({ id: s.id, icon: s.icon, label: t.shortNames[s.id] || name(s), title: name(s) }))}
+                    items={sections.map((s) => ({ id: s.id, icon: iconOf(s), label: t.shortNames[s.id] || name(s), title: name(s) }))}
                 />
 
                 <div className="lib" role="tabpanel" aria-label={name(section)}>

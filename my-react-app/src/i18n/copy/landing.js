@@ -96,8 +96,6 @@ const landingCopy = {
             nursingDesc: 'مسار مستقل بأسئلته وملخصاته وتحليلات أدائه الخاصة — منفصل تماماً عن مسار الطب.',
             dentalDesc: 'مسار طب الأسنان لاختبار SDLE: أسئلة موزعة على 13 تخصصاً، ومنها بنك مشروح بالمراجع ومجموعات أسئلة تدريبية إضافية.',
             cardCta: (title) => `ابدأ مسار ${title}`,
-            newTitle: 'مساران جديدان: الصحة العامة والأشعة',
-            newBody: 'تعرّف على شكل كل اختبار وابدأ مجاناً.',
             ctaNote: '10 أسئلة مجانية · بدون بطاقة دفع',
         },
 
@@ -288,8 +286,6 @@ const landingCopy = {
             nursingDesc: 'A standalone track with its own questions, summaries and performance analytics — completely separate from the medical track.',
             dentalDesc: 'The dental track for the SDLE: questions across 13 specialties, including an explained bank with references and additional practice collections.',
             cardCta: (title) => `Start the ${title} track`,
-            newTitle: 'Two new tracks: Public Health and Radiology',
-            newBody: 'See how each exam is built and start free.',
             ctaNote: '10 free questions · No payment card',
         },
 

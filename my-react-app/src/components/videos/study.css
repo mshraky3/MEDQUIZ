@@ -53,6 +53,19 @@
     .spec-switch:has(> :nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .spec-switch:has(> :nth-child(7)) button { padding-inline: 12px; }
     .spec-switch:has(> :nth-child(7)) .tab-name { font-size: 1rem; }
+    /* Nursing's six: two rows of three. */
+    .spec-switch:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Dentistry's thirteen: three rows that swipe sideways, a column peeking to say there is more. */
+@container folder (max-width: 879px) {
+    .spec-switch:has(> :nth-child(8)) {
+        grid-template-columns: none; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: max(148px, 30%);
+        overflow-x: auto; scroll-snap-type: x proximity; padding: 3px; margin: -3px;
+    }
+    .spec-switch:has(> :nth-child(8)) button { scroll-snap-align: start; padding-inline: 10px; }
+}
+@container folder (min-width: 880px) {
+    .spec-switch:has(> :nth-child(8)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 /* ------------------------------------------------------ one video, one line */

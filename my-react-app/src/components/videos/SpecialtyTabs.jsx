@@ -1,11 +1,21 @@
 // The specialties as a row of buttons; the open one is filled in. Two across on
 // a phone, one row on anything wider.
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Icon from '../common/Icon.jsx';
 import './study.css';
 
 export default function SpecialtyTabs({ items, value, onChange, label }) {
     const list = useRef(null);
+
+    // Where the row swipes sideways, the open tab is brought into view (the page itself stays put).
+    useEffect(() => {
+        const row = list.current;
+        const on = row?.querySelector('[aria-selected="true"]');
+        if (!on || row.scrollWidth <= row.clientWidth) return;
+        const a = on.getBoundingClientRect();
+        const b = row.getBoundingClientRect();
+        if (a.left < b.left || a.right > b.right) row.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+    }, [value, items.length]);
 
     // Arrow keys move between tabs, as the tab pattern asks.
     const onKeyDown = (e) => {

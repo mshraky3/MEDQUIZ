@@ -12,7 +12,7 @@ import apiClient from '../../utils/apiClient.js';
 export const VIDEO_BASE = import.meta.env.VITE_VIDEO_BASE || '';
 
 /** Tracks whose videos are released. The others say "coming soon". */
-export const RELEASED = { medical: 'SMLE', public_health: 'SPHLE' };
+export const RELEASED = { medical: 'SMLE', nursing: 'SNLE', dental: 'SDLE', public_health: 'SPHLE' };
 
 // The study path also has a section for each branch of medicine (Cardiology,
 // Nephrology...). The exam has four specialties, so their videos go in Medicine.
@@ -27,6 +27,14 @@ export const VIDEO_SECTION = {
     'biological and life sciences': 'ph-biological', 'public health fundamentals': 'ph-fundamentals', biostatistics: 'ph-biostatistics',
     'environmental and occupational health': 'ph-environmental', epidemiology: 'ph-epidemiology',
     'health policy and management': 'ph-management', 'social and behavioral health': 'ph-behavioral',
+    'nursing fundamentals': 'nursing-fundamentals', 'medical surgical nursing': 'medical-surgical-nursing',
+    'maternal and newborn nursing': 'maternal-newborn-nursing', 'pediatric nursing': 'pediatric-nursing',
+    'mental health nursing': 'mental-health-nursing', 'nursing pharmacology': 'nursing-pharmacology',
+    endodontics: 'endodontics', 'restorative dentistry': 'restorative-dentistry', 'dental materials': 'dental-materials',
+    periodontics: 'periodontics', 'implant dentistry': 'implant-dentistry', 'fixed prosthodontics': 'fixed-prosthodontics',
+    'removable prosthodontics': 'removable-prosthodontics', orthodontics: 'orthodontics', 'pediatric dentistry': 'pediatric-dentistry',
+    'oral surgery': 'oral-surgery', 'oral medicine and radiology': 'oral-medicine-and-radiology',
+    'medical dentistry': 'medical-dentistry', 'professionalism and infection control': 'professionalism-and-infection-control',
 };
 export const typeOfSection = (id) => Object.keys(VIDEO_SECTION).find((key) => VIDEO_SECTION[key] === id);
 

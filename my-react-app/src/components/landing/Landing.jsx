@@ -8,7 +8,7 @@ import InstallPrompt from '../common/InstallPrompt.jsx';
 import { Reveal } from './useScrollReveal.jsx';
 import Globals from '../../global.js';
 import { UserContext } from '../../UserContext';
-import { TRACKS, MEDICAL, NURSING, DENTAL, pick } from '../../utils/tracks.js';
+import { TRACKS, MEDICAL, NURSING, DENTAL, PUBLIC_HEALTH, RADIOLOGY, pick } from '../../utils/tracks.js';
 import { useCopy, useLang, LanguageToggle, LocaleLink as Link, formatNumber, formatDate } from '../../i18n';
 import ThemeToggle from '../../theme/ThemeToggle.jsx';
 import landingCopy from '../../i18n/copy/landing.js';
@@ -129,6 +129,26 @@ const Landing = () => {
       exam: pick(TRACKS[DENTAL].exam, lang),
       desc: t.tracks.dentalDesc,
       specialties: TRACKS[DENTAL].specialties.map((sp) => pick(sp.label, lang)),
+      ready: true,
+    },
+    {
+      key: PUBLIC_HEALTH,
+      icon: TRACKS[PUBLIC_HEALTH].icon,
+      title: pick(TRACKS[PUBLIC_HEALTH].label, lang),
+      exam: pick(TRACKS[PUBLIC_HEALTH].exam, lang),
+      examPage: '/exams/sphle',
+      desc: pick(TRACKS[PUBLIC_HEALTH].blurb, lang),
+      specialties: TRACKS[PUBLIC_HEALTH].specialties.map((sp) => pick(sp.label, lang)),
+      ready: true,
+    },
+    {
+      key: RADIOLOGY,
+      icon: TRACKS[RADIOLOGY].icon,
+      title: pick(TRACKS[RADIOLOGY].label, lang),
+      exam: pick(TRACKS[RADIOLOGY].exam, lang),
+      examPage: '/exams/srtle',
+      desc: pick(TRACKS[RADIOLOGY].blurb, lang),
+      specialties: TRACKS[RADIOLOGY].specialties.map((sp) => pick(sp.label, lang)),
       ready: true,
     },
   ];
@@ -389,7 +409,9 @@ const Landing = () => {
                     <span className="track-tile-icon"><Icon name={st.icon} size={22} /></span>
                     <div>
                       <h3>{st.title}</h3>
-                      <span className="track-tile-exam">{st.exam}</span>
+                      {st.examPage
+                        ? <Link to={st.examPage} className="track-tile-exam">{st.exam}</Link>
+                        : <span className="track-tile-exam">{st.exam}</span>}
                     </div>
                     <span className={`track-tile-badge${st.ready ? '' : ' is-soon'}`}>
                       {st.ready ? t.tracks.ready : t.tracks.soon}
@@ -414,18 +436,6 @@ const Landing = () => {
                   )}
                 </article>
               ))}
-            </div>
-
-            {/* The two newest tracks: a small card to their exam pages. */}
-            <div className="tracks-new">
-              <div>
-                <h3>{t.tracks.newTitle}</h3>
-                <p>{t.tracks.newBody}</p>
-              </div>
-              <ul>
-                <li><Link to="/exams/sphle">SPHLE</Link></li>
-                <li><Link to="/exams/srtle">SRTLE</Link></li>
-              </ul>
             </div>
 
             {!isAuthenticated && (

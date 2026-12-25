@@ -1567,25 +1567,29 @@
    The platform serves medical and nursing students from one deployment. This
    section states that split high on the page, and — while a track's bank is
    still being loaded — says so rather than implying content that isn't there. */
+/* Five tracks, all the same width: three, then two centred. */
 .tracks-grid {
   margin-top: 24px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 20px;
 }
 
+.tracks-grid > .track-tile {
+  flex: 0 0 calc((100% - 40px) / 3);
+  min-width: 0;
+}
+
 @media (max-width: 1080px) {
-  .tracks-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .tracks-grid > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .tracks-grid > .track-tile {
+    flex-basis: calc((100% - 20px) / 2);
   }
 }
 
 @media (max-width: 860px) {
-  .tracks-grid {
-    grid-template-columns: 1fr;
+  .tracks-grid > .track-tile {
+    flex-basis: 100%;
   }
 }
 
@@ -1766,34 +1770,3 @@
   opacity: 0.55;
 }
 
-/* The two newest tracks, under the track tiles. Semantic tokens: light and dark. */
-.tracks-new {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin-block-start: 16px;
-  padding: 16px 20px;
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.tracks-new h3 { margin: 0; font-size: 17px; color: var(--text-dark); }
-.tracks-new p { margin: 2px 0 0; font-size: 14px; color: var(--text-medium); }
-.tracks-new ul { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.tracks-new a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 96px;
-  border: 1px solid var(--fg-2563eb);
-  border-radius: 12px;
-  color: var(--fg-2563eb);
-  font-weight: 900;
-  text-decoration: none;
-}
-.tracks-new a:hover { background: var(--surface-2); }
-.tracks-new a:focus-visible { outline: 3px solid var(--fg-2563eb); outline-offset: 2px; }

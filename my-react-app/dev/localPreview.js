@@ -2,7 +2,7 @@
 //   - serves the videos, captions and posters from that folder (nothing is copied into the repo)
 //   - answers the app's API calls with sample data, so no real server or database is touched
 //   - signs in a sample student (add ?plan=free to any page to see the locked look,
-//     ?track=public_health for the SPHLE student; ?track=medical goes back)
+//     ?track=nursing, dental or public_health for the other students; ?track=medical goes back)
 // Never part of a build: the plugin only hooks the dev server.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -71,8 +71,12 @@ function cues(file) {
     }).filter(Boolean);
 }
 
+// Reading every lesson takes many seconds, so it is done once per server.
+let all;
+const lessons = (root) => (all ||= lessonFiles(root).map(describe));
+
 function detail(root, id) {
-    const hit = lessonFiles(root).map(describe).find((d) => d.entry.id === id);
+    const hit = lessons(root).find((d) => d.entry.id === id);
     if (!hit) return null;
     const { data, out, entry } = hit;
     const list = cues(`${out}.vtt`);
@@ -110,12 +114,25 @@ const SAMPLE_PH = {
     },
 };
 
+const sample = (names) => ({
+    topics: names.slice(0, 3).map((question_type, i) => ({ question_type, total_answered: 48 - i * 13, accuracy: 62 + i * 6 })),
+    questionsByType: Object.fromEntries(names.map((name, i) => [name, 300 + i * 40])),
+});
+const SAMPLES = {
+    public_health: SAMPLE_PH,
+    nursing: sample(['nursing fundamentals', 'medical surgical nursing', 'maternal and newborn nursing', 'pediatric nursing',
+        'mental health nursing', 'nursing pharmacology']),
+    dental: sample(['endodontics', 'restorative dentistry', 'dental materials', 'periodontics', 'implant dentistry',
+        'fixed prosthodontics', 'removable prosthodontics', 'orthodontics', 'pediatric dentistry', 'oral surgery',
+        'oral medicine and radiology', 'medical dentistry', 'professionalism and infection control']),
+};
+
 /** Sample numbers for the signed-in screens. They are invented, for layout only. */
 function sampleApi(url, track) {
-    const ph = track === 'public_health';
-    if (ph && url.startsWith('/topic-analysis/')) return SAMPLE_PH.topics;
-    if (ph && url.startsWith('/api/track-content-status')) {
-        return { track, hasQuestions: true, hasSummaries: true, selectableSources: [], questionsByType: SAMPLE_PH.questionsByType };
+    const own = SAMPLES[track];
+    if (own && url.startsWith('/topic-analysis/')) return own.topics;
+    if (own && url.startsWith('/api/track-content-status')) {
+        return { track, hasQuestions: true, hasSummaries: true, selectableSources: [], questionsByType: own.questionsByType };
     }
     if (url.startsWith('/user-analysis/')) return { total_quizzes: 6, total_questions_answered: 118, avg_accuracy: 64 };
     if (url.startsWith('/topic-analysis/')) {
@@ -159,11 +176,11 @@ localStorage.setItem('sessionToken','local-preview');})();`,
                 res.setHeader('Content-Type', 'application/json; charset=utf-8');
                 res.end(JSON.stringify(body));
             };
-            server.middlewares.use('/mock-api', (req, res) => send(res, sampleApi(req.url, /previewTrack=public_health/.test(req.headers.cookie || '') ? 'public_health' : 'medical')));
+            server.middlewares.use('/mock-api', (req, res) => send(res, sampleApi(req.url, /previewTrack=(\w+)/.exec(req.headers.cookie || '')?.[1])));
             server.middlewares.use('/local-videos', (req, res) => {
                 const url = decodeURIComponent(req.url.split('?')[0]);
                 if (url === '/catalog.json') {
-                    return send(res, lessonFiles(root).map((f) => describe(f).entry));
+                    return send(res, lessons(root).map((d) => d.entry));
                 }
                 const one = /^\/video\/([A-Za-z0-9-]+)\.json$/.exec(url);
                 if (one) {
