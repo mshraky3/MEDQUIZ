@@ -61,6 +61,8 @@ const landingCopy = {
             ],
             // Rendered only when config/examDates.js has a real, verified future
             // date — otherwise ExamCountdown renders nothing.
+            pickExam: 'اختر اختبارك',
+            freeTopic: 'أول درس من كل تخصص مجاني',
             examCountdown: (days) => `فترة الاختبار القادمة تبدأ بعد ${days === 1 ? 'يوم واحد' : days === 2 ? 'يومين' : `${days} ${days <= 10 ? 'أيام' : 'يوماً'}`}`,
         },
 
@@ -127,6 +129,21 @@ const landingCopy = {
             ctaNote: '10 أسئلة مجانية · بدون بطاقة دفع',
         },
 
+        // The numbers under the hero (website only).
+        stats: { videos: 'درس فيديو', exams: 'اختبارات ترخيص', free: 'أسئلة مجانية للتجربة', price: 'ريالاً في الشهر' },
+
+        // Lesson, question, result (website only). The figures in the third
+        // picture are an example and are labelled as one.
+        how: {
+            title: 'من الدرس إلى الدرجة في ثلاث خطوات',
+            example: 'مثال توضيحي',
+            steps: [
+                { title: 'شاهد الدرس', desc: 'دروس قصيرة تريك كيف يسأل الاختبار، وأين تضيع الدرجة.' },
+                { title: 'حلّ أسئلته', desc: 'مع كل فيديو أسئلته، ثم أسئلة البنك بوضع المذاكرة أو الاختبار.' },
+                { title: 'اعرف ضعفك', desc: 'تحليل بعد كل جلسة يريك ما تراجعه أولاً، وتعيد ما أخطأت فيه.' },
+            ],
+        },
+
         // The first lesson of every topic is free (website only).
         topics: {
             title: 'أول درس من كل تخصص مجاني',
@@ -190,6 +207,17 @@ const landingCopy = {
             payOnce: 'ادفع مرة واحدة، ولا شيء يتجدد تلقائياً',
             payOnceBody: 'شهر أو أربعة أشهر أو سنة. السنة كاملة بأقل من ستة ريالات في الأسبوع.',
             videosIncluded: 'كل دروس الفيديو لاختبارك مع أسئلتها (SRTLE أسئلة فقط حالياً)',
+            // The three price cards. Same numbers as amount / perMonth below;
+            // landingPrices.test.js keeps them together.
+            tiers: {
+                unit: 'ريالاً',
+                best: 'الأوفر',
+                was: 'بدلاً من',
+                about: (n) => `نحو ${n} ريالاً للشهر`,
+                month: { name: 'شهر', price: '50', note: 'لمن اختباره قريب' },
+                four: { name: '4 أشهر', price: '129', was: '200' },
+                year: { name: 'سنة كاملة', price: '299' },
+            },
             points: [
                 { icon: 'trending-down', title: 'ثمن المحاولة الثانية أعلى من الاشتراك بكثير' },
                 { icon: 'target', title: 'لا تدخل الاختبار وأنت تجهل نقاط ضعفك' },
@@ -312,6 +340,8 @@ const landingCopy = {
             ],
             // Rendered only when config/examDates.js has a real, verified future
             // date — otherwise ExamCountdown renders nothing.
+            pickExam: 'Choose your exam',
+            freeTopic: 'First lesson of every topic free',
             examCountdown: (days) => `Next exam window in ${days} day${days === 1 ? '' : 's'}`,
         },
 
@@ -377,6 +407,20 @@ const landingCopy = {
             ctaNote: '10 free questions · No payment card',
         },
 
+        // The numbers under the hero (website only).
+        stats: { videos: 'video lessons', exams: 'licensing exams', free: 'free questions to try', price: 'SAR a month' },
+
+        // Lesson, question, result (website only).
+        how: {
+            title: 'From lesson to score in three steps',
+            example: 'An example',
+            steps: [
+                { title: 'Watch the lesson', desc: 'Short lessons that show how the exam asks, and where marks are lost.' },
+                { title: 'Answer its questions', desc: 'Every video has its own, then the bank in study mode or exam mode.' },
+                { title: 'See your weak spots', desc: 'A breakdown after every session shows what to revise first, and what to redo.' },
+            ],
+        },
+
         // The first lesson of every topic is free (website only).
         topics: {
             title: 'The first lesson of every topic is free',
@@ -440,6 +484,15 @@ const landingCopy = {
             payOnce: 'Pay once. Nothing renews by itself',
             payOnceBody: 'A month, four months or a year. A full year comes to less than six riyals a week.',
             videosIncluded: 'Every video lesson for your exam, with its questions (SRTLE is questions only for now)',
+            tiers: {
+                unit: 'SAR',
+                best: 'Best value',
+                was: 'instead of',
+                about: (n) => `About SAR ${n} a month`,
+                month: { name: 'One month', price: '50', note: 'For an exam that is close' },
+                four: { name: 'Four months', price: '129', was: '200' },
+                year: { name: 'A full year', price: '299' },
+            },
             points: [
                 { icon: 'trending-down', title: 'A second attempt costs far more than a subscription' },
                 { icon: 'target', title: "Don't walk in blind to your own weak spots" },

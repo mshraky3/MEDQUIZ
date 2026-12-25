@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { LocaleLink as Link } from '../../i18n';
 import { safeTrack } from '../../utils/analytics.js';
 import PlayMark from './PlayMark.jsx';
@@ -42,6 +42,14 @@ const LessonDemo = ({ t, showCta, onCta }) => {
     const picked = OPTIONS.find((o) => o.key === chosen);
     const answered = scene === 'question' && picked;
 
+    // Shortly after the page opens, the clue words light up one by one, the way
+    // the lessons teach them. Once; the answer stays the visitor's to give.
+    const [live, setLive] = useState(false);
+    useEffect(() => {
+        const timer = setTimeout(() => setLive(true), 1400);
+        return () => clearTimeout(timer);
+    }, []);
+
     const choose = (option) => {
         if (chosen) return;
         setChosen(option.key);
@@ -80,7 +88,7 @@ const LessonDemo = ({ t, showCta, onCta }) => {
                     </>
                 )}
                 {scene === 'question' && (
-                    <div className={picked ? 'ld-q is-answered' : 'ld-q'}>
+                    <div className={picked ? 'ld-q is-answered' : live ? 'ld-q is-live' : 'ld-q'}>
                         <p className="ld-stem">
                             {STEM.map(([text, clue]) => (clue ? <mark key={text}>{text}</mark> : <span key={text}>{text}</span>))}
                         </p>

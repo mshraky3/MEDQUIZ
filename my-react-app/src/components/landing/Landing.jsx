@@ -5,6 +5,7 @@ import Icon from '../common/Icon.jsx';
 import LessonDemo from './LessonDemo.jsx';
 import TopicBoard from './TopicBoard.jsx';
 import PlayMark from './PlayMark.jsx';
+import { Ecg, HeroStage, CountUp, TopicMarquee, HowItWorks } from './LandingVisuals.jsx';
 import ExamCountdown from './ExamCountdown.jsx';
 import InstallPrompt from '../common/InstallPrompt.jsx';
 import Globals from '../../global.js';
@@ -79,6 +80,8 @@ const EXPLANATION_SAMPLE = {
   ],
 };
 
+const EXAM_ICONS = { SMLE: 'stethoscope', SNLE: 'pill', SDLE: 'shield-check', SPHLE: 'globe', SRTLE: 'zap' };
+
 const Landing = () => {
   const navigate = useNavigate();
   const { user, sessionToken, logout } = useContext(UserContext);
@@ -116,9 +119,10 @@ const Landing = () => {
       desc: descOf[key] || pick(track.blurb, lang),
       page: `/exams/${code.toLowerCase()}`,
       videos: VIDEO_COUNTS[key] || 0,
-      specialties: track.specialties.map((sp) => pick(sp.label, lang)),
+      specialties: track.specialties.map((sp) => ({ name: pick(sp.label, lang), icon: sp.icon })),
     };
   });
+  const videoTotal = exams.reduce((sum, e) => sum + e.videos, 0);
 
   // Bank size and deck count, counted from the database on request rather than
   // typed into the copy. /api/public/stats has existed (and been cached) for a
@@ -166,19 +170,37 @@ const Landing = () => {
   // While the offer is on, the price card, the group tiers and the "cost" row
   // of the comparison read their numbers from the server instead of the static
   // copy — otherwise the page would say 129 in one place and 96 in another.
-  const ndPricingLine = nd
-    ? tnd.pricing.line(nd.plans.fourMonth.price, nd.plans.fourMonth.was, nd.plans.annual.price, nd.plans.annual.was)
-    : null;
   const ndGroupTiers = nd
     ? [nd.plans.group3, nd.plans.group5].filter(Boolean).map((g) => tnd.pricing.tier(g.seats, g.months, g.price, g.perSeat))
     : null;
   const ndGroupPct = nd
     ? Math.max(0, ...[nd.plans.group3, nd.plans.group5].filter(Boolean).map((g) => g.seatSavingPct))
     : 0;
-  // The longer plans, one per line. The group plans stay out while hidden.
-  const longerPlans = ndPricingLine
-    ? [ndPricingLine]
-    : t.value.perMonth.split('·').map((part) => part.trim()).filter((part) => SHOW_GROUP_PLANS || !/group|جماعي/i.test(part));
+  // The three price cards. During a priced offer the numbers come from the
+  // server, so the page never quotes one price here and charges another.
+  const tierCopy = t.value.tiers;
+  const tiers = [
+    {
+      key: 'month',
+      name: tierCopy.month.name,
+      price: nd ? nd.plans.monthly : tierCopy.month.price,
+      note: tierCopy.month.note,
+    },
+    {
+      key: 'four',
+      name: tierCopy.four.name,
+      price: nd ? nd.plans.fourMonth.price : tierCopy.four.price,
+      was: nd ? nd.plans.fourMonth.was : tierCopy.four.was,
+      months: 4,
+    },
+    {
+      key: 'year',
+      name: tierCopy.year.name,
+      price: nd ? nd.plans.annual.price : tierCopy.year.price,
+      was: nd ? nd.plans.annual.was : null,
+      months: 12,
+    },
+  ];
   // Row 0 is the cost row in both languages; the videos come right after it.
   const compareRows = [t.compare.rows[0], t.compare.videoRow, ...t.compare.rows.slice(1)];
 
@@ -228,8 +250,8 @@ const Landing = () => {
             {/* The landing page has its own topbar (no navbar on "/"), so the
                 language switch has to live here too — it is the first thing a
                 visitor in the wrong language needs. */}
-            <ThemeToggle />
-            <LanguageToggle compact />
+            <ThemeToggle variant="dark" />
+            <LanguageToggle compact variant="dark" />
             {isAuthenticated ? (
               <button className="btn ghost topbar-btn" onClick={handleContinue}>
                 {t.topbar.account}
@@ -279,7 +301,11 @@ const Landing = () => {
                 </>
               ) : (
                 <>
-                  <h1>{t.hero.videoTitle.map((line) => <span key={line}>{line} </span>)}</h1>
+                  <h1>
+                    {t.hero.videoTitle.map((line, i) => (
+                      <span key={line}>{i === t.hero.videoTitle.length - 1 ? <mark>{line}</mark> : line} </span>
+                    ))}
+                  </h1>
                   <p className="lx-lead">{t.hero.videoBody}</p>
                 </>
               )}
@@ -288,21 +314,48 @@ const Landing = () => {
               <div className="lx-cta" ref={heroCta}>
                 {isAuthenticated ? (
                   <>
-                    <button className="btn primary" onClick={handleContinue}>{t.heroReturning.primary}</button>
-                    <button className="btn outline" onClick={handleLogout}>{t.heroReturning.secondary}</button>
+                    <button className="btn lx-btn-white" onClick={handleContinue}>{t.heroReturning.primary}</button>
+                    <button className="btn lx-btn-clear" onClick={handleLogout}>{t.heroReturning.secondary}</button>
                   </>
                 ) : (
-                  <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('hero')}>
-                    {t.tracks.start}
-                  </Link>
+                  <>
+                    <Link to="/signup" className="btn lx-btn-white" onClick={() => trackSignupClick('hero')}>
+                      {t.tracks.start}
+                      <Icon name="chevron-left" size={20} strokeWidth={3} className="lx-go" />
+                    </Link>
+                    <a className="btn lx-btn-clear lx-pick" href="#exams">{t.hero.pickExam}</a>
+                  </>
                 )}
               </div>
               {!isAuthenticated && <p className="lx-note">{t.hero.note}</p>}
               {!isAuthenticated && <ExamCountdown copy={t.hero.examCountdown} />}
             </div>
-            <LessonDemo t={t.demo} showCta={!isAuthenticated} onCta={trackSignupClick} />
+            <HeroStage>
+              <LessonDemo t={t.demo} showCta={!isAuthenticated} onCta={trackSignupClick} />
+              <div className="lx-chip is-video" aria-hidden="true">
+                <span className="lx-chip-play"><PlayMark size={18} /></span>
+                <span>
+                  <strong>{formatNumber(videoTotal, lang)} {t.stats.videos}</strong>
+                  <i className="lx-chip-bar" />
+                </span>
+              </div>
+              <div className="lx-chip is-free" aria-hidden="true">
+                <span className="lx-chip-tick"><Icon name="check" size={16} strokeWidth={3} /></span>
+                <strong>{t.hero.freeTopic}</strong>
+              </div>
+            </HeroStage>
           </div>
+          <Ecg />
         </section>
+
+        <div className="lx-wrap">
+          <ul className="lx-stats">
+            <li><strong><CountUp value={videoTotal} lang={lang} /></strong><span>{t.stats.videos}</span></li>
+            <li><strong><CountUp value={exams.length} lang={lang} /></strong><span>{t.stats.exams}</span></li>
+            <li><strong><CountUp value={10} lang={lang} /></strong><span>{t.stats.free}</span></li>
+            <li><strong><CountUp value={Number(t.value.amount)} lang={lang} /></strong><span>{t.stats.price}</span></li>
+          </ul>
+        </div>
 
         {/* A live offer comes first: a visitor who arrives for the occasion
             should not have to scroll past the product pitch to find it.
@@ -331,17 +384,18 @@ const Landing = () => {
 
         {/* Each card preselects its track at signup and skips the picker there
             (see Signup.jsx): the click here already was that choice. */}
-        <section className="lx-band lx-white" aria-labelledby="exams-h">
+        <section className="lx-band" id="exams" aria-labelledby="exams-h">
           <div className="lx-wrap">
-            <div className="lx-head">
+            <div className="lx-head is-center">
               <h2 id="exams-h">{t.tracks.title}</h2>
               <p>{t.tracks.body}</p>
             </div>
             <div className="lx-exams">
               {exams.map((e) => (
-                <article key={e.key} className="lx-exam">
+                <article key={e.key} className="lx-exam" data-exam={e.code}>
+                  <span className="lx-exam-art" aria-hidden="true"><Icon name={EXAM_ICONS[e.code]} size={150} strokeWidth={1.4} /></span>
                   <h3><span className="lx-code">{e.code}</span> <span className="lx-field">{e.title}</span></h3>
-                  <p className={e.videos > 0 ? 'lx-count' : 'lx-count is-none'}>
+                  <p className="lx-count">
                     {e.videos > 0 ? <PlayMark /> : <Icon name="help-circle" size={16} />}
                     {e.videos > 0 ? t.tracks.videos(formatNumber(e.videos, lang)) : t.tracks.noVideos}
                   </p>
@@ -350,7 +404,7 @@ const Landing = () => {
                     {!isAuthenticated && (
                       <Link
                         to={`/signup?track=${e.key}`}
-                        className="btn primary"
+                        className="btn lx-btn-white"
                         aria-label={t.tracks.cardCta(e.title)}
                         onClick={() => trackSignupClick(`tracks_${e.key}`)}
                       >
@@ -362,6 +416,16 @@ const Landing = () => {
                 </article>
               ))}
             </div>
+          </div>
+          <TopicMarquee exams={exams} />
+        </section>
+
+        <section className="lx-band lx-white" aria-labelledby="how-h">
+          <div className="lx-wrap">
+            <div className="lx-head is-center">
+              <h2 id="how-h">{t.how.title}</h2>
+            </div>
+            <HowItWorks t={t.how} topics={exams[0].specialties.map((sp) => sp.name)} lang={lang} />
           </div>
         </section>
 
@@ -383,27 +447,39 @@ const Landing = () => {
               {liveStats?.contentUpdatedAt && <p>{t.hero.liveUpdated(formatDate(liveStats.contentUpdatedAt, lang))}</p>}
             </div>
             <RecallAnnouncement />
-            <div className="lx-inside">
-              <div>
+            <div className="lx-bento">
+              {/* Yellow means the exam's own words: that is what a recall is. */}
+              <div className="lx-tile is-recalls">
+                <div>
+                  <h3>{t.inside.recalls}</h3>
+                  <p>{t.inside.recallsDesc}</p>
+                  <Link to="/past-papers" className="lx-link">{t.inside.recallsLink}</Link>
+                </div>
+                <div className="lx-slips" aria-hidden="true">
+                  <span><i /><i /><i /></span>
+                  <span><i /><i /><i /></span>
+                  <span><i /><i /><i /></span>
+                </div>
+              </div>
+              <div className="lx-tile is-bank">
                 <h3>{liveStats ? t.hero.liveQuestions(formatNumber(liveStats.questionsTotal, lang)) : t.inside.bank}</h3>
                 <p>{t.inside.bankDesc}</p>
                 <Link to="/questions" className="lx-link">{t.inside.bankLink}</Link>
               </div>
-              <div>
-                <h3>{t.inside.recalls}</h3>
-                <p>{t.inside.recallsDesc}</p>
-                <Link to="/past-papers" className="lx-link">{t.inside.recallsLink}</Link>
-              </div>
-              <div>
+              <div className="lx-tile is-decks">
+                <span className="lx-tile-icon" aria-hidden="true"><Icon name="book-open" size={28} /></span>
                 <h3>{liveStats?.summaryDecks > 0 ? t.hero.liveDecks(formatNumber(liveStats.summaryDecks, lang)) : t.inside.decks}</h3>
                 <p>{t.inside.decksDesc}</p>
               </div>
-              <div>
+              <div className="lx-tile is-mocks">
+                <span className="lx-tile-icon" aria-hidden="true"><Icon name="clock" size={28} /></span>
                 <h3>{t.inside.mocks}</h3>
                 <p>{t.inside.mocksDesc}</p>
-                {MOCK_EXAM_KEYS.map((key) => (
-                  <Link key={key} to={`/mock-exam/${key}`} className="lx-link">{tm.promoTitle(MOCKS[key].exam)}</Link>
-                ))}
+                <div className="lx-mocks">
+                  {MOCK_EXAM_KEYS.map((key) => (
+                    <Link key={key} to={`/mock-exam/${key}`} className="lx-link">{tm.promoTitle(MOCKS[key].exam)}</Link>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -489,29 +565,34 @@ const Landing = () => {
           </div>
         </section>
 
-        <section className="lx-band lx-white" aria-labelledby="price-h">
+        <section className="lx-band lx-tint" aria-labelledby="price-h">
           <div className="lx-wrap">
-            <div className="lx-price">
-              <div>
-                <div className="lx-head">
-                  <h2 id="price-h">{t.value.payOnce}</h2>
-                  <p>{t.value.payOnceBody}</p>
-                </div>
-                <ul className="lx-included">
-                  {[t.value.videosIncluded, ...t.value.included].map((item) => (
-                    <li key={item}><Icon name="check" size={18} aria-hidden="true" />{item}</li>
-                  ))}
-                </ul>
-              </div>
-              <aside className="lx-price-card" aria-label={t.value.priceCardLabel}>
-                <p className="lx-amount"><strong>{t.value.amount}</strong> {t.value.currency}</p>
-                <ul className="lx-plans">
-                  {longerPlans.map((line) => <li key={line}>{line}</li>)}
-                </ul>
-                <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('price_card')}>{t.value.cta}</Link>
-                <p className="lx-note">{t.value.note}</p>
-              </aside>
+            <div className="lx-head is-center">
+              <h2 id="price-h">{t.value.payOnce}</h2>
+              <p>{t.value.payOnceBody}</p>
             </div>
+
+            <ul className="lx-tiers" aria-label={t.value.priceCardLabel}>
+              {tiers.map((tier) => (
+                <li key={tier.key} className={tier.key === 'year' ? 'lx-tier is-best' : 'lx-tier'}>
+                  {tier.key === 'year' && <span className="lx-best">{tierCopy.best}</span>}
+                  <h3>{tier.name}</h3>
+                  <p className="lx-amount"><strong>{tier.price}</strong> {tierCopy.unit}</p>
+                  <p className="lx-tier-note">
+                    {tier.months ? tierCopy.about(Math.round(Number(tier.price) / tier.months)) : tier.note}
+                  </p>
+                  <p className="lx-was">{tier.was ? <>{tierCopy.was} <s>{tier.was}</s></> : null}</p>
+                  <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('price_card')}>{t.tracks.start}</Link>
+                </li>
+              ))}
+            </ul>
+            <p className="lx-note lx-price-note">{t.value.note}</p>
+
+            <ul className="lx-included">
+              {[t.value.videosIncluded, ...t.value.included].map((item) => (
+                <li key={item}><Icon name="check" size={18} strokeWidth={3} aria-hidden="true" />{item}</li>
+              ))}
+            </ul>
 
             {SHOW_GROUP_PLANS && (
               <aside className="lx-price-card lx-group" aria-label={t.value.group.title}>
@@ -560,6 +641,7 @@ const Landing = () => {
             </div>
             {!isAuthenticated && <p className="lx-note">{t.ctaBand.visitor.note}</p>}
           </div>
+          <Ecg />
         </section>
 
         <div className={heroCtaGone ? 'mobile-cta is-on' : 'mobile-cta'}>
