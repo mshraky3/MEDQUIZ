@@ -33,6 +33,7 @@ const TrackModal = ({ studyTrack, onSelect, onConfirm }) => {
                             <button
                                 type="button"
                                 key={key}
+                                data-track={key}
                                 className={`track-modal-option${selected ? ' is-selected' : ''}`}
                                 aria-pressed={selected}
                                 onClick={() => onSelect(key)}

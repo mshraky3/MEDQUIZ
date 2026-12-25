@@ -232,3 +232,17 @@ body:has(.track-modal) .cookie-consent-overlay {
     .track-modal-option-exam  { grid-area: exam; }
     .track-modal-option-desc  { grid-area: desc; }
 }
+
+/* Each exam in the colour it has on the home page. */
+.track-modal-option[data-track='medical'] { --ex: #1d46c9; }
+.track-modal-option[data-track='nursing'] { --ex: #0b6158; }
+.track-modal-option[data-track='dental'] { --ex: #5b21b6; }
+.track-modal-option[data-track='public_health'] { --ex: #9a3607; }
+.track-modal-option[data-track='radiology'] { --ex: #9d1250; }
+.track-modal-option[data-track] { border-block-start: 5px solid var(--ex); }
+.track-modal-option[data-track] .track-modal-option-icon { background: var(--ex); color: #fff; }
+.track-modal-option[data-track] .track-modal-option-exam { color: var(--ex); }
+.track-modal-option[data-track]:is(:hover, .is-selected) { border-color: var(--ex); }
+.track-modal-option[data-track].is-selected { box-shadow: 0 0 0 2px var(--ex), 0 12px 26px rgba(15, 23, 74, 0.18); }
+.track-modal-option[data-track] .track-modal-option-mark { background: var(--ex); }
+:root[data-theme='dark'] .track-modal-option[data-track] .track-modal-option-exam { color: color-mix(in srgb, var(--ex), white 55%); }
