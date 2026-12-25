@@ -45,6 +45,11 @@ import publicHealthEnvironmental from './publicHealthEnvironmental.js';
 import publicHealthEpidemiology from './publicHealthEpidemiology.js';
 import publicHealthManagement from './publicHealthManagement.js';
 import publicHealthBehavioral from './publicHealthBehavioral.js';
+// Radiology (SRTLE) track: same generator
+import radiologyPractice from './radiologyPractice.js';
+import radiologySafety from './radiologySafety.js';
+import radiologyEquipment from './radiologyEquipment.js';
+import radiologyProtocols from './radiologyProtocols.js';
 
 const summaryContent = {
     'ph-biological': publicHealthBiological,
@@ -54,6 +59,10 @@ const summaryContent = {
     'ph-epidemiology': publicHealthEpidemiology,
     'ph-management': publicHealthManagement,
     'ph-behavioral': publicHealthBehavioral,
+    'rad-practice': radiologyPractice,
+    'rad-safety': radiologySafety,
+    'rad-equipment': radiologyEquipment,
+    'rad-protocols': radiologyProtocols,
     'restorative-dentistry': restorativeDentistry,
     endodontics,
     periodontics,
