@@ -61,15 +61,23 @@ export function enLandingHtml({ guidesTeaser = '', questionsTeaser = '' } = {}) 
         <header class="seo-hero">
           <p class="seo-kicker">SQB</p>
           <h1>Practise for the SMLE, SNLE and Prometric exams</h1>
-          <p>A question bank matched to the current Saudi Commission exam style, a written explanation for every answer, and analytics that name the specialty losing you marks — for doctors, nurses and medical students preparing in Saudi Arabia and abroad.</p>
+          <p>A question bank matched to the current Saudi Commission exam style, written explanations, and analytics that name the specialty losing you marks — for doctors, nurses and medical students preparing in Saudi Arabia and abroad.</p>
         </header>
         <section>
           <h2>Why candidates use SQB</h2>
-          <p>Because it puts structured practice, progress tracking and targeted revision in one place. Every question carries a full explanation — the concept behind it, how the presentation is distinguished, how it is diagnosed and how it is managed — so a question you get wrong turns into something that works on ten more.</p>
+          <p>Because it puts structured practice, progress tracking and targeted revision in one place. An explained question gives you the concept behind it, how the presentation is distinguished, how it is diagnosed and how it is managed, so a question you get wrong turns into something that works on ten more.</p>
         </section>
         <section>
           <h2>Two separate tracks: medicine and nursing</h2>
           <p>You choose your track when you create an account. The medical track covers internal medicine, surgery, paediatrics and obstetrics &amp; gynaecology for the SMLE. The nursing track covers nursing fundamentals, medical-surgical nursing, maternal and newborn nursing, paediatric nursing, mental health and pharmacology with dosage calculations for the SNLE. Each track has its own questions, summaries and analytics.</p>
+        </section>
+        <section>
+          <h2>Video lessons for the SMLE, SNLE, SDLE and SPHLE</h2>
+          <p>Short lessons narrated in English that show how the exam asks and where marks are lost, each video with its own questions. The first lesson of every topic is free once you create an account.</p>
+        </section>
+        <section>
+          <h2>Dentistry, public health and radiology</h2>
+          <p>There are also tracks for the dental <a href="/en/exams/sdle">SDLE</a>, the public health <a href="/en/exams/sphle">SPHLE</a> and the radiology <a href="/en/exams/srtle">SRTLE</a>. The radiology track is questions only for now, with no video lessons.</p>
         </section>
         <section>
           <h2>What you get inside</h2>

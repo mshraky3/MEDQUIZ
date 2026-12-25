@@ -1,7 +1,8 @@
 // Local preview only. Active when SQB_VIDEO_DIR points at the private video folder:
 //   - serves the videos, captions and posters from that folder (nothing is copied into the repo)
 //   - answers the app's API calls with sample data, so no real server or database is touched
-//   - signs in a sample student (add ?plan=free to any page to see the locked look,
+//   - signs in a sample student (add ?plan=guest to see the public pages signed out,
+//     ?plan=free to see the locked look, ?plan=paid to go back,
 //     ?track=nursing, dental or public_health for the other students; ?track=medical goes back)
 // Never part of a build: the plugin only hooks the dev server.
 import fs from 'node:fs';
@@ -129,6 +130,9 @@ const SAMPLES = {
 
 /** Sample numbers for the signed-in screens. They are invented, for layout only. */
 function sampleApi(url, track) {
+    if (url.startsWith('/api/public/stats')) {
+        return { success: true, questionsTotal: 12345, summaryDecks: 40, contentUpdatedAt: '2026-12-23' };
+    }
     const own = SAMPLES[track];
     if (own && url.startsWith('/topic-analysis/')) return own.topics;
     if (own && url.startsWith('/api/track-content-status')) {
@@ -162,7 +166,9 @@ export default function localPreview(root) {
                 injectTo: 'head-prepend',
                 children: `(function(){var q=new URLSearchParams(location.search).get('plan');
 if(q)localStorage.setItem('previewPlan',q);
-var free=localStorage.getItem('previewPlan')==='free';
+var plan=localStorage.getItem('previewPlan');
+if(plan==='guest'){localStorage.removeItem('user');localStorage.removeItem('sessionToken');return;}
+var free=plan==='free';
 var w=new URLSearchParams(location.search).get('track');
 if(w)localStorage.setItem('previewTrack',w);
 var track=localStorage.getItem('previewTrack')||'medical';

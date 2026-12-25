@@ -4,7 +4,7 @@
  *
  * TO REMOVE: this file, components/landing/RecallAnnouncement.* and the one
  * <RecallAnnouncement /> line in Landing.jsx. The card also hides itself after
- * SHOW_UNTIL (RecallAnnouncement.jsx), so forgetting only leaves dead code.
+ * SHOW_UNTIL (landing/recallNews.js), so forgetting only leaves dead code.
  *
  * Honest wording only: these sets are compiled from candidates’ memory, have no
  * written explanations, are never described as verified or reviewed (the nursing

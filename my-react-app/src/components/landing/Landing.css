@@ -1,900 +1,227 @@
-@keyframes floatSoft {
+/* The landing page. Its own parts are lx- (sections), ld- (the sample lesson,
+   LessonDemo.jsx). A few colours, each with one meaning, the same as in the
+   video screens (videos/study.css):
+     blue          - press this
+     navy          - videos
+     marker yellow - the exam's own words (recalls, clues)
+     green / red   - right / wrong only
+   The .btn, .pill and .section-head rules lower down are used by other pages:
+   this stylesheet is always loaded, so change them with care. */
 
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-/* Scoped to the page's own root class, not :root — this used to redefine
-   --bg/--text/--shadow/etc. for the WHOLE document the instant this chunk
-   loaded, fighting Login.css and QUIZS.css's identical mistake for the same
-   names. --bg was never even read within this file; it existed only to
-   overwrite body's background globally. --accent and --muted now come from
-   the real global tokens in index.css instead of being redeclared here. */
-.landing-body {
-  --card: rgba(255, 255, 255, 0.9);
-  --card-strong: #ffffff;
-  --glass: rgba(255, 255, 255, 0.7);
-  --text: #1e293b;
-  --dim: #475569;
-  --accent-strong: #2563eb;
-  --accent-2: #1d4ed8;
-  --accent-3: #6366f1;
-  --accent-cyan: #0ea5e9;
-  --accent-emerald: #10b981;
-  --accent-violet: #7c3aed;
-  --pill: rgba(37, 99, 235, 0.10);
-  --border: rgba(37, 99, 235, 0.12);
-  --border-strong: rgba(37, 99, 235, 0.22);
-  --shadow: 0 25px 80px rgba(37, 99, 235, 0.16);
-  --radius: 18px;
-  /* Crisp white cards with a whisper of blue — depth without muddiness. */
-  --card-grad: linear-gradient(165deg, #ffffff 0%, #f6f9ff 100%);
-  --card-shadow: 0 8px 28px rgba(37, 99, 235, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
-}
-
-/* .landing-body is the one page that carries its own token set, so it gets
-   its own dark values (the generated palette only covers declarations).
-   Brand accents keep their fills; text uses of them read the *-ink tokens. */
-:root[data-theme="dark"] .landing-body {
-  --card: rgba(18, 26, 43, 0.9);
-  --card-strong: #121a2b;
-  --glass: rgba(18, 26, 43, 0.7);
-  --text: #d7e6fe;
-  --dim: #bbcbe2;
-  --accent-violet: #b4a2ff;
-  --pill: rgba(37, 99, 235, 0.2);
-  --border: rgba(96, 165, 250, 0.18);
-  --border-strong: rgba(96, 165, 250, 0.3);
-  --shadow: 0 25px 80px rgba(0, 0, 0, 0.45);
-  --card-grad: linear-gradient(165deg, #121a2b 0%, #16203a 100%);
-  --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-/* Height of the National Day strip (components/common/NationalDayOffer.css).
-   Zero with no offer; 40px once one arrives, eased in by the transition on
-   .landing-body below. Registered as a <length> so the browser can interpolate
-   it — where @property is unsupported it simply steps, which is still correct.
-   The strip's own height, the topbar offset and the hero height all read this
-   one value, so they can never disagree. */
 @property --nd-bar-h {
   syntax: '<length>';
   inherits: true;
   initial-value: 0px;
 }
 
-@keyframes orbDrift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(28px, -32px) scale(1.07); }
-  66% { transform: translate(-24px, 22px) scale(0.95); }
-}
-
 .landing-body {
-  /* min-height:100% + flex:1, not 100vh — App.jsx's wrapper is already
-     min-height:100vh and is now a flex column, so a child that ALSO demands a
-     full 100vh filled it exactly and pushed the Footer entirely below the fold.
-     The landing page is long enough that it scrolls anyway; the point is that
-     the scroll comes from content, not from an arithmetic mistake. */
+  --mk: #ffe45c;
+  --mk-ink: #231b00;
+  --lx-navy: #14213d;
+  --lx-navy-line: #34456d;
+  /* min-height:100% + flex:1, not 100vh: App.jsx's wrapper is already
+     min-height:100vh and a flex column, so a second 100vh here pushed the
+     Footer below the fold. */
   min-height: 100%;
   flex: 1 0 auto;
-  margin: 0;
   position: relative;
   display: flex;
   flex-direction: column;
-  /* Load-bearing beyond decoration: .compare-section below full-bleeds with
-     width:100vw, which is wider than this box by a scrollbar's width on any
-     browser with a classic (non-overlay) scrollbar. This overflow:hidden is
-     what clips that gap instead of it becoming a page-wide horizontal
-     scrollbar — do not remove without giving compare-section its own fix. */
-  overflow: hidden;
-  background:
-    radial-gradient(1100px 700px at 12% -5%, var(--bg-3b82f6-a120), transparent 60%),
-    radial-gradient(900px 620px at 92% 4%, var(--bg-6366f1-a120), transparent 55%),
-    radial-gradient(760px 560px at 78% 88%, var(--bg-0ea5e9-a100), transparent 60%),
-    linear-gradient(160deg, var(--bg-eaf1ff) 0%, var(--bg-f5f8ff) 38%, var(--surface) 100%);
-  color: var(--text);
+  background: var(--bg);
+  color: var(--text-dark);
   font-family: var(--font-family-primary, 'Inter', system-ui, -apple-system, sans-serif);
   transition: --nd-bar-h 0.35s ease;
 }
 
-.landing-body.has-nd {
-  --nd-bar-h: 40px;
+.landing-body.has-nd { --nd-bar-h: 40px; }
+:root[data-theme="dark"] .landing-body { --lx-navy: #1c2c4f; --lx-navy-line: #4a5f8c; }
+
+.landing-body mark {
+  padding: 0.08em 0.3em;
+  border-radius: 4px;
+  background: var(--mk);
+  color: var(--mk-ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-/* Floating colour orbs — soft, blurred, drifting behind the content. */
-.landing-body::before,
-.landing-body::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.55;
-  pointer-events: none;
-  z-index: 0;
+/* ---------------------------------------------------------------- frame -- */
+.lx-wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 16px; }
+.lx-band { padding-block: 56px; }
+.lx-white { background: var(--surface); }
+.lx-slot { padding-block: 24px; }
+.lx-head { max-width: 680px; margin-block-end: 28px; }
+.lx-head h2, .lx-close h2 { margin: 0; font-size: clamp(27px, 3.6vw, 42px); font-weight: 900; line-height: 1.2; text-wrap: balance; }
+.lx-head p { margin: 12px 0 0; font-size: 17px; line-height: 1.65; color: var(--text-medium); }
+html[lang="en"] .lx-head h2, html[lang="en"] .lx-close h2, html[lang="en"] .lx-hero h1 { letter-spacing: -0.022em; }
+html[lang="ar"] .lx-head h2, html[lang="ar"] .lx-close h2, html[lang="ar"] .lx-hero h1 { line-height: 1.35; }
+
+.lx-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 28px; }
+.lx-note { margin: 12px 0 0; font-size: 14px; line-height: 1.6; color: var(--text-medium); }
+.lx-link {
+  display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--fg-2563eb);
+  text-decoration: underline; text-underline-offset: 4px;
 }
 
-.landing-body::before {
-  width: 460px;
-  height: 460px;
-  top: -120px;
-  inset-inline-start: -100px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.55), transparent 70%);
-  animation: orbDrift 18s ease-in-out 1 forwards;
-}
+.landing-body .btn { min-height: 48px; padding: 12px 22px; border-radius: 12px; font-size: 16px; font-weight: 800; text-align: center; }
+.landing-body .btn.primary { background: var(--primary-color); color: #fff; box-shadow: none; }
+.landing-body .btn.primary:hover { background: var(--primary-dark); transform: none; box-shadow: none; }
+.landing-body .btn:hover { transform: none; }
+.landing-body .btn:focus-visible { box-shadow: var(--focus-ring); }
+.landing-body .btn.lx-btn-white { background: #fff; color: #14213d; }
+.landing-body .btn.lx-btn-white:hover { background: #e1eafb; }
+.landing-body .btn.lx-btn-clear { background: transparent; border-color: rgba(255, 255, 255, 0.7); color: #fff; }
+.landing-body .btn.lx-btn-clear:hover { background: var(--primary-dark); }
 
-.landing-body::after {
-  width: 520px;
-  height: 520px;
-  top: 32%;
-  inset-inline-end: -160px;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.34), transparent 70%);
-  animation: orbDrift 22s ease-in-out 1 reverse forwards;
-}
-
-/* Slim brand bar floating over the hero band — the landing route renders no
-   global navbar */
+/* --------------------------------------------------------------- topbar -- */
 .landing-topbar {
-  position: absolute;
-  top: var(--nd-bar-h, 0px);
-  inset-inline: 0;
-  z-index: 5;
-  max-width: 1280px;
-  margin: 0 auto;
-  box-sizing: border-box;
-  padding: 16px 24px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 1200px; margin-inline: auto;
+  padding: 10px 16px; box-sizing: border-box;
 }
-
-.landing-brand {
-  font-size: 23px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
-  background: linear-gradient(120deg, var(--fg-2563eb), var(--fg-6366f1));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: var(--fg-2563eb);
-}
-
-/* Language switch + login sit together at the far end of the topbar. */
-.landing-topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.topbar-btn.btn {
-  min-width: 0;
-  padding: 9px 18px;
-  font-size: 13.5px;
-}
-
-/* The signup button in the topbar is a convenience for someone who has
-   scrolled back up — on phones the fixed bottom bar already carries it, and
-   three controls do not fit next to the brand. */
+.landing-brand { font-size: 26px; font-weight: 900; line-height: 1; color: var(--text-dark); }
+.landing-topbar-actions { display: flex; align-items: center; gap: 8px; }
+.landing-body .topbar-btn.btn { min-width: 0; min-height: 44px; padding: 8px 14px; font-size: 14px; }
+.landing-body .btn.ghost.topbar-btn { background: transparent; border-color: transparent; }
+.landing-body .btn.ghost.topbar-btn:hover { background: var(--surface); }
 @media (max-width: 600px) {
-  .topbar-cta.btn { display: none; }
+  /* The hero's own button is right under it. */
+  .landing-body .topbar-cta.btn { display: none; }
 }
 
-.landing-shell {
-  position: relative;
-  z-index: 1;
-  max-width: 1280px;
-  margin: 0 auto;
-  /* The stats band used to be pulled up onto the hero with a negative margin
-     and supplied the gap between the two. With it gone, the shell owns its
-     own breathing room. */
-  padding: clamp(40px, 6vw, 72px) 24px 64px;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(36px, 5vw, 56px);
-  width: 100%;
-  box-sizing: border-box;
+/* ----------------------------------------------------------------- hero -- */
+.lx-hero { padding-block: 16px 48px; }
+.lx-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.lx-hero h1 { margin: 0; font-size: min(33px, 8.8vw); font-weight: 900; line-height: 1.12; }
+/* The headline is three short steps, one per line. */
+.lx-hero h1 > span { display: block; }
+.lx-lead { margin: 14px 0 0; max-width: 46ch; font-size: 17px; line-height: 1.6; color: var(--text-medium); }
+.lx-hero .lx-cta { margin-block-start: 20px; }
+.lx-hero .lx-cta .btn { min-height: 54px; min-width: 200px; font-size: 18px; }
+.lx-news {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-block-end: 8px; font-size: 13px; font-weight: 700; line-height: 1.45;
+  color: var(--text-dark); text-decoration: none;
 }
-
-/* Genuine scroll-triggered reveal (see useScrollReveal.js), replacing a
-   previous mount-time stagger that finished animating every section —
-   including ones far below the fold — within ~0.5s of first paint regardless
-   of scroll position. transform/opacity only, named longhands rather than
-   `transition: all`, per this file's own audited convention. */
-.lp-reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition-property: opacity, transform;
-  transition-duration: 0.6s;
-  transition-timing-function: ease;
-}
-
-.lp-reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Grid children get their own staggered reveal once the section itself
-   becomes visible — small nth-child delays so a grid cascades in rather than
-   appearing as one flat block. */
-.tracks-grid>*,
-.compare-cards>*,
-.value-highlights>* {
-  opacity: 0;
-  transform: translateY(16px);
-  transition-property: opacity, transform;
-  transition-duration: 0.5s;
-  transition-timing-function: ease;
-}
-
-.lp-reveal.is-visible .tracks-grid>*,
-.lp-reveal.is-visible .compare-cards>*,
-.lp-reveal.is-visible .value-highlights>* {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.tracks-grid>*:nth-child(2),
-.compare-cards>*:nth-child(2),
-.value-highlights>*:nth-child(2) {
-  transition-delay: 0.08s;
-}
-
-.compare-cards>*:nth-child(3),
-.value-highlights>*:nth-child(3) {
-  transition-delay: 0.16s;
-}
-
-.value-highlights>*:nth-child(4) {
-  transition-delay: 0.24s;
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--pill);
-  color: var(--text);
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  text-transform: uppercase;
-  font-size: 12px;
-}
-
-.pill.subtle {
-  background: var(--bg-0f172a-a040);
-  border-color: var(--border);
-  color: var(--muted);
-  font-weight: 600;
-}
-
-/* Full-bleed hero band — spans the whole screen width with its own colour,
-   sits outside .landing-shell.
-
-   It now claims the WHOLE viewport. `100svh` (small viewport height) rather
-   than `100vh` is deliberate: on mobile Safari and Chrome, 100vh is the height
-   with the URL bar retracted, so a 100vh hero is always taller than what the
-   visitor can actually see and pushes its own CTA below the fold — the exact
-   opposite of what a full-screen hero is for. The vh line before it is the
-   fallback for browsers without svh.
-
-   The topbar is ~64px and sits above the hero, so the hero subtracts it to
-   avoid pushing the fold down by a topbar's worth. */
-.hero {
-  width: 100%;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  /* Rhythm is tight on purpose. The hero is now a full screen tall, so every
-     pixel of padding and gap is a pixel that pushes the CTA — and the scroll
-     cue below it — past the fold on a 13" laptop. Measured against 1280×860
-     with the longest (Arabic) copy. */
-  gap: clamp(12px, 1.6vw, 18px);
-  min-height: calc(100vh - 64px - var(--nd-bar-h, 0px));
-  min-height: calc(100svh - 64px - var(--nd-bar-h, 0px));
-  padding: clamp(32px, 4vw, 56px) clamp(16px, 5vw, 64px) clamp(52px, 5.5vw, 76px);
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(900px 480px at 86% -10%, var(--bg-7c3aed-a180), transparent 60%),
-    radial-gradient(1000px 520px at 6% 6%, var(--bg-3b82f6-a220), transparent 60%),
-    radial-gradient(700px 420px at 50% 110%, var(--bg-0ea5e9-a160), transparent 60%),
-    linear-gradient(165deg, var(--bg-d7e5ff) 0%, var(--bg-e6edff) 45%, var(--bg-f0edff) 100%);
-  border-bottom: 1px solid rgba(37, 99, 235, 0.14);
-}
-
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% -8%, var(--bg-3b82f6-a200) 0%, transparent 58%),
-    radial-gradient(circle at 18% 82%, var(--bg-10b981-a120) 0%, transparent 42%),
-    radial-gradient(circle at 84% 70%, var(--bg-6366f1-a140) 0%, transparent 45%);
-  pointer-events: none;
-}
-
-/* faint dot-grid texture so the hero never reads as a blank slab */
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(var(--bg-2563eb-a120) 1px, transparent 1.4px);
-  background-size: 30px 30px;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, transparent 72%);
-  mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, transparent 72%);
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-/* New-collection notice: one line above the pill, a link to the thing itself. */
-.hero .hero-new {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 100%;
-  padding: 6px 14px 6px 6px;
-  margin-bottom: 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid rgba(37, 99, 235, 0.30);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.14);
-  color: var(--accent-strong-ink, var(--accent-strong));
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.hero .hero-new:hover {
-  border-color: var(--accent-strong);
-}
-
-.hero .hero-new-tag {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--accent-strong);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-[dir='rtl'] .hero .hero-new {
-  padding: 6px 6px 6px 14px;
-}
-
-.hero .pill {
-  position: relative;
-  z-index: 1;
-  font-size: 13px;
-  padding: 10px 18px;
-  color: var(--accent-strong-ink, var(--accent-strong));
-  background: linear-gradient(120deg, var(--bg-3b82f6-a140), var(--bg-6366f1-a140));
-  border-color: rgba(37, 99, 235, 0.30);
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.16);
-}
-
+.lx-news mark { flex: none; font-weight: 800; }
+.lx-news:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.lx-hero .atl-teaser { margin-inline: 0; }
 .exam-countdown {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 2px 0 0;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--fg-b45309);
-  background: var(--bg-f59e0b-a120);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  width: fit-content;
-  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--text-dark); text-decoration: none;
 }
+.exam-countdown:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-.hero h1 {
-  margin: 0;
-  position: relative;
-  z-index: 1;
-  font-size: clamp(42px, 6.5vw, 74px);
-  line-height: 1.12;
-  color: var(--text-dark);
-  max-width: 20ch;
-  font-weight: 800;
-  letter-spacing: -1px;
-  text-shadow: 0 2px 30px rgba(59, 130, 246, 0.12);
+/* -------------------------------------------------------- sample lesson -- */
+/* The slide keeps its light colours in dark mode too: it is a picture of a
+   video, and the videos are light. */
+.ld { margin: 0; padding: 10px; border-radius: 22px; background: var(--lx-navy); color: #fff; min-width: 0; }
+.ld-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 12px; font-size: 14px; }
+.ld-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; white-space: nowrap; }
+.ld-exam { font-size: 13px; color: #c9d6ee; text-align: end; }
+.ld-slide { padding: 16px 14px; border-radius: 14px; background: #eaf0fb; color: #0f1e3d; text-align: left; font-family: 'Inter', system-ui, sans-serif; }
+.ld-title { margin: 0 0 12px; font-size: 19px; font-weight: 900; line-height: 1.25; color: #0f1e3d; }
+.ld-stem { margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.55; color: #0f1e3d; }
+/* The marker is drawn over the clues once an answer is chosen. */
+.landing-body .ld-stem mark {
+  padding: 0.08em 0.1em; margin-inline: -0.1em; color: inherit;
+  background: linear-gradient(var(--mk), var(--mk)) no-repeat 0 0 / 0 100%;
 }
-
-.hero p {
-  margin: 0;
-  color: var(--dim);
-  font-size: clamp(16px, 2.1vw, 20px);
-  line-height: 1.75;
-  max-width: 58ch;
+.landing-body .is-answered .ld-stem mark { background-size: 100% 100%; transition: background-size 0.45s ease-out; }
+.is-answered .ld-stem mark:nth-of-type(2) { transition-delay: 0.25s; }
+.is-answered .ld-stem mark:nth-of-type(3) { transition-delay: 0.5s; }
+.ld-options { display: grid; gap: 8px; }
+.ld-option {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 2px 10px; width: 100%; min-height: 48px; padding: 8px 12px;
+  border: 1.5px solid transparent; border-radius: 10px; background: #fff; color: #0f1e3d; font-size: 15px; font-weight: 700; line-height: 1.35;
+  text-align: left; cursor: pointer; transition: border-color 150ms ease;
 }
+.ld-option b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #e1eafb; color: #1d4ed8; font-size: 14px; }
+.ld-option small { grid-column: 2; font-size: 13.5px; font-weight: 600; }
+.ld-option:hover { border-color: #2563eb; }
+.ld-option[aria-disabled='true'] { cursor: default; border-color: transparent; }
+.ld-option.is-right { border-color: #16a34a; background: #f0fdf4; }
+.ld-option.is-right b { background: #15803d; color: #fff; }
+.ld-option.is-right small { color: #166534; }
+.ld-option.is-wrong { border-color: #dc2626; background: #fef2f2; }
+.ld-option.is-wrong b { background: #b91c1c; color: #fff; }
+.ld-option.is-wrong small, .ld-option.is-other small { color: #b91c1c; }
+.ld-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ld-rows li { display: grid; gap: 8px; padding: 12px; border-radius: 10px; background: #fff; font-size: 15px; font-weight: 700; line-height: 1.45; }
+.ld-clue strong { font-weight: 800; color: #1d4ed8; }
+.ld-rows .ld-trap { padding: 6px; gap: 6px; }
+.ld-trap > span { display: flex; gap: 8px; padding: 8px 10px; border-radius: 6px; }
+.ld-trap i { font-style: normal; }
+.ld-bad { background: #fef2f2; color: #991b1b; }
+.ld-ok { background: #f0fdf4; color: #166534; }
 
-/* keep all hero content above the decorative glow + dot grid */
-.hero>*,
-.hero .cta-row,
-.hero .hero-trust {
-  position: relative;
-  z-index: 1;
+.ld-scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-block-start: 10px; }
+.ld-scenes button {
+  min-height: 48px; padding: 6px 4px; border: 0; border-block-start: 4px solid var(--lx-navy-line); background: transparent; color: #c9d6ee;
+  font-size: 13px; font-weight: 700; line-height: 1.35; cursor: pointer;
 }
+.ld-scenes button:hover { color: #fff; }
+.ld-scenes button[aria-pressed='true'] { border-color: #fff; color: #fff; }
+.ld-say { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 48px; padding: 6px 8px; }
+.ld-say p { margin: 0; flex: 1 1 220px; font-size: 14px; line-height: 1.6; color: #fff; }
+.ld-after { display: flex; align-items: center; gap: 8px; }
+.landing-body .btn.ld-cta { min-width: 0; min-height: 44px; padding: 8px 18px; background: #fff; color: #14213d; font-size: 15px; }
+.landing-body .btn.ld-cta:hover { background: #e1eafb; }
+.ld-again { min-height: 44px; padding: 0 10px; border: 0; background: none; color: #fff; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ld button:focus-visible, .lx-navy button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; box-shadow: none; }
 
-/* medical-tech art layer (HeroArt.jsx) sits behind the headline */
-.hero .hero-art {
-  position: absolute;
-  inset: -3% -5%;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
+/* ---------------------------------------------------------------- exams -- */
+/* Five exams, always the same size: rows on a phone, one line on a desktop. */
+.lx-exams { display: grid; grid-auto-rows: 1fr; gap: 12px; }
+.lx-exam {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 16px; border: 1.5px solid var(--border-color); border-radius: 16px;
+  background: var(--surface); min-width: 0;
 }
+.lx-exam h3 { margin: 0; display: flex; flex-direction: column; }
+.lx-code { font-size: 26px; font-weight: 900; line-height: 1.15; color: var(--text-dark); }
+.lx-field { font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--text-medium); }
+.lx-count { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; font-weight: 800; color: var(--text-dark); }
+.lx-count.is-none { font-weight: 600; color: var(--text-medium); }
+.lx-exam-desc { display: none; }
+.lx-exam-foot { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.landing-body .lx-exam-foot .btn { min-width: 116px; padding-inline: 14px; font-size: 15px; }
+.lx-exam-foot .lx-link { font-size: 14px; }
 
-.hero-art-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+/* --------------------------------------------------------------- topics -- */
+.lx-navy { background: var(--lx-navy); color: #fff; }
+.lx-navy .lx-head h2 { color: #fff; }
+.lx-navy .lx-head p, .lx-topics-sum { color: #d5dff2; }
+.lx-exam-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 560px; }
+.lx-exam-tabs button {
+  min-height: 48px; padding: 0; border: 1.5px solid var(--lx-navy-line); border-radius: 10px; background: transparent; color: #fff;
+  font-size: 14px; font-weight: 800; cursor: pointer;
 }
+.lx-exam-tabs button:hover { border-color: #fff; }
+.lx-exam-tabs button[aria-pressed='true'] { background: #fff; border-color: #fff; color: #14213d; }
+.lx-topics-sum { margin: 20px 0 4px; font-size: 16px; font-weight: 700; }
+.lx-topics { display: grid; margin: 0 0 24px; padding: 0; list-style: none; }
+.lx-topics li { display: flex; align-items: center; gap: 14px; min-height: 64px; padding-block: 10px; border-block-end: 1px solid var(--lx-navy-line); }
+.lx-topics li > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.lx-topics strong { font-size: 17px; font-weight: 800; line-height: 1.4; }
+.lx-topics small { font-size: 14px; color: #d5dff2; }
+.lx-topic-dot { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #14213d; }
 
-/* Decorative hero animations play as a finite entrance flourish, then settle
-   into a stable resting state. Perpetual (infinite) animations — especially the
-   non-composited ECG stroke draw — keep the main thread busy forever, which
-   prevents Lighthouse from ever recording an LCP (reported as NO_LCP) and
-   cascades into TBT / long-main-thread-task errors. Finite animations let the
-   page reach idle so the metrics can be measured. */
-.ha-float {
-  animation: haFloat 6s ease-in-out 2;
-}
+/* --------------------------------------------------------------- inside -- */
+.lx-inside { display: grid; margin-block-start: 12px; }
+.lx-inside > div { padding-block: 20px; border-block-start: 1.5px solid var(--border-color); }
+.lx-inside h3 { margin: 0; font-size: 21px; font-weight: 900; line-height: 1.35; }
+.lx-inside p { margin: 6px 0 0; max-width: 52ch; font-size: 16px; line-height: 1.65; color: var(--text-medium); }
+.lx-inside .lx-link { display: flex; width: fit-content; }
 
-.ha-float-slow {
-  animation: haFloat 9.5s ease-in-out 1;
-}
-
-.ha-spin {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: haSpin 12s linear 1 forwards;
-}
-
-.ha-ecg {
-  stroke-dasharray: 2600;
-  stroke-dashoffset: 2600;
-  animation: haDraw 3.5s ease-in-out forwards;
-}
-
-@keyframes haFloat {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-12px);
-  }
-}
-
-@keyframes haSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes haDraw {
-  0% {
-    stroke-dashoffset: 2600;
-  }
-
-  55%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@media (max-width: 768px) {
-  .hero .hero-art {
-    opacity: 0.6;
-  }
-}
-
-.cta-row {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 10px;
-}
-
-.cta-row .btn {
-  min-width: 200px;
-  padding: 16px 26px;
-  font-size: 16px;
-}
-
-/* Trust signals as centered, wrapping chips */
-.hero-trust {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-.hero-trust {
-  margin-top: 14px;
-  gap: 12px;
-}
-
-.hero-trust li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(37, 99, 235, 0.20);
-  background: var(--bg-ffffff-a600);
-  color: var(--dim);
-  font-size: 14px;
-  backdrop-filter: blur(4px);
-}
-
-.hero-trust li::before {
-  content: '✓';
-  color: var(--accent-ink, var(--accent));
-  font-weight: 800;
-}
-
-/* Scroll cue. The hero fills the viewport now, which on a phone can read as
-   "this is the entire page" — this is the affordance that says otherwise.
-   Absolutely positioned so it does not add to the flex gap and squeeze the
-   content it sits under. */
-.hero-scroll {
-  position: absolute;
-  inset-block-end: clamp(14px, 3vw, 26px);
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  opacity: 0.85;
-  pointer-events: none;
-  animation: heroScrollHint 2.4s ease-in-out infinite;
-}
-
-@keyframes heroScrollHint {
-  0%, 100% { transform: translate(-50%, 0); }
-  50% { transform: translate(-50%, 6px); }
-}
-
-/* Short viewports (a landscape phone) have no room for a cue under a hero
-   that is already scrolling — hide it rather than overlap the CTA. */
-@media (max-height: 620px) {
-  .hero-scroll { display: none; }
-}
-
-/* Mid-page CTA. Sits at the bottom of the sections where a visitor actually
-   decides — the tracks grid and the comparison table — because both used to
-   end by handing the reader nothing to do. */
-.section-cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin-top: clamp(24px, 3.5vw, 38px);
-  text-align: center;
-}
-
-.section-cta .btn.primary {
-  padding: 15px 34px;
-  font-size: 15.5px;
-}
-
-.section-cta-note {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.section-head {
-  max-width: 740px;
-}
-
-.section-head h2 {
-  margin: 12px 0 8px;
-  color: var(--text-dark);
-  font-size: clamp(25px, 4vw, 34px);
-  line-height: 1.2;
-}
-
-.section-head p {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.7;
-}
-
-.feature-icon {
-  font-size: 26px;
-  display: inline-grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: linear-gradient(150deg, var(--bg-3b82f6-a200), var(--bg-6366f1-a160));
-  border: 1px solid rgba(59, 130, 246, 0.28);
-  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.14), inset 0 1px 0 var(--shade-ffffff-a600);
-  color: var(--accent-strong-ink, var(--accent-strong));
-  margin-bottom: 16px;
-  animation: floatSoft 3.8s ease-in-out 3;
-}
-
-/* per-card icon tints + matching top accent for a colourful, cohesive grid */
-
-/* ── Comparison table — full-bleed tinted band breaks up the white ── */
-.compare-section {
-  width: 100vw;
-  margin-inline: calc(50% - 50vw);
-  box-sizing: border-box;
-  padding: clamp(36px, 5vw, 60px) clamp(16px, 4vw, 48px);
-  background:
-    radial-gradient(700px 300px at 90% 0%, var(--bg-7c3aed-a080), transparent 60%),
-    linear-gradient(160deg, var(--bg-3b82f6-a080) 0%, var(--bg-7c3aed-a060) 100%);
-  border-block: 1px solid var(--border);
-}
-
-.compare-section .section-head {
-  margin-inline: auto;
-  text-align: center;
-}
-
-.compare-section .compare-cards {
-  max-width: 1232px;
-  margin-inline: auto;
-}
-
-/* ── Comparison cards — three columns replacing what used to be a
-   horizontally-scrolling table. Each card repeats the same 5 row labels, so
-   nothing needs a shared header row, and the layout reflows to one column on
-   narrow screens with no scroll affordance to discover. ── */
-.compare-cards {
-  margin-top: 32px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  align-items: start;
-}
-
-.compare-card {
-  padding: 22px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card-strong);
-  box-shadow: var(--card-shadow);
-}
-
-.compare-card.is-featured {
-  border-color: var(--accent-strong);
-  background: var(--card-grad);
-  box-shadow: 0 20px 48px rgba(37, 99, 235, 0.18);
-}
-
-.compare-card-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-  padding-bottom: 14px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-}
-
-.compare-card-icon {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--bg-0f172a-a050);
-  color: var(--dim);
-}
-
-.compare-card.is-featured .compare-card-icon {
-  background: var(--accent-strong);
-  color: #ffffff;
-}
-
-.compare-card-head h3 {
-  margin: 0;
-  font-size: 15.5px;
-  color: var(--text-dark);
-}
-
-.compare-card-badge {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--accent-strong);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.2px;
-  white-space: nowrap;
-}
-
-.compare-card-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.compare-card-list li {
-  display: grid;
-  gap: 4px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.compare-card-list li:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.compare-card-row-label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--muted);
-}
-
-.compare-card-row-label svg {
-  color: var(--accent-emerald);
-  flex-shrink: 0;
-}
-
-.compare-card-row-value {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--dim);
-}
-
-.compare-card.is-featured .compare-card-row-value {
-  color: var(--text-dark);
-  font-weight: 600;
-}
-
-/* ── Value + pricing section ─────────────────────────────────────── */
-/* Compact chips instead of four description cards — the persuasive case is
-   made by the heading and the price card, this row is a skim. */
-.value-highlights {
-  margin-top: 24px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.value-highlight {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--card-grad);
-  box-shadow: var(--card-shadow);
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--text-dark);
-}
-
-.value-highlight svg {
-  color: var(--accent-strong-ink, var(--accent-strong));
-  flex-shrink: 0;
-}
-
-/* The individual and group plans as two equal-weight cards. */
-.pricing-cards {
-  margin-top: 28px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  align-items: stretch;
-}
-
-.pricing-cards-single {
-  grid-template-columns: minmax(0, 560px);
-  justify-content: center;
-}
-
-/* ── Explanations section ─────────────────────────────────────────
-   Copy on one side, a replica of the real explanation panel on the other.
-   The replica reuses .explain-point's card language so it reads as part of
-   the same page, but its body is pinned LTR because the content inside it is
-   English study material in both site languages. */
-
-.explain-grid {
-  margin-top: 28px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  align-items: start;
-}
-
-.explain-points {
-  display: grid;
-  gap: 16px;
-}
-
-.explain-point {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 16px;
-  align-items: start;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card-grad);
-  box-shadow: var(--card-shadow);
-}
-
-.explain-point .feature-icon {
-  margin-bottom: 0;
-  animation: none;
-}
-
-.explain-point:nth-child(2) .feature-icon {
-  background: linear-gradient(150deg, var(--bg-7c3aed-a220), var(--bg-6366f1-a160));
-  border-color: rgba(124, 58, 237, 0.30);
-  color: var(--accent-violet);
-}
-
-.explain-point:nth-child(3) .feature-icon {
-  background: linear-gradient(150deg, var(--bg-10b981-a220), var(--bg-0ea5e9-a160));
-  border-color: rgba(16, 185, 129, 0.30);
-  color: var(--accent-emerald);
-}
-
-.explain-point h3 {
-  margin: 0 0 5px;
-  color: var(--text-dark);
-  font-size: 17px;
-}
-
-.explain-point p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.75;
-}
+/* -------------------------------------------------------------- explain -- */
+.lx-explain { display: grid; gap: 32px; }
+.lx-explain > * { min-width: 0; }
+.lx-points { display: grid; gap: 18px; margin: 0; }
+.lx-points dt { font-size: 18px; font-weight: 800; line-height: 1.4; }
+.lx-points dd { margin: 4px 0 0; font-size: 16px; line-height: 1.65; color: var(--text-medium); }
 
 .explain-sample {
   margin: 0;
-  border: 1px solid rgba(37, 99, 235, 0.3);
-  border-radius: var(--radius);
+  border: 1.5px solid var(--border-color);
+  border-radius: 16px;
   background: var(--surface);
-  box-shadow: var(--card-shadow);
   overflow: hidden;
 }
 
@@ -960,381 +287,160 @@
   background: rgba(37, 99, 235, 0.5);
 }
 
-/* Pricing card — same family as the cta-band so it reads as "the offer".
-   Not position:sticky: the two plan cards now sit side by side as equal
-   peers in .pricing-cards, not beside a taller points column, so there is
-   nothing left for either card to stick past. */
-.price-card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: clamp(26px, 3.5vw, 36px);
-  border: 1px solid rgba(37, 99, 235, 0.4);
-  border-radius: calc(var(--radius) + 6px);
-  background:
-    radial-gradient(ellipse at 85% 115%, rgba(124, 58, 237, 0.5) 0%, transparent 55%),
-    radial-gradient(ellipse at 0% 0%, rgba(14, 165, 233, 0.45) 0%, transparent 50%),
-    linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #4f46e5 100%);
-  box-shadow: 0 30px 64px rgba(37, 99, 235, 0.30);
-  color: #ffffff;
+/* -------------------------------------------------------------- compare -- */
+.lx-compare { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; text-align: start; }
+.lx-compare th, .lx-compare td { padding: 16px; text-align: start; vertical-align: top; color: var(--text-medium); font-weight: 500; }
+.lx-compare th[scope='col'] { font-size: 17px; font-weight: 800; color: var(--text-dark); }
+.lx-compare th[scope='row'] { width: 19%; font-weight: 800; color: var(--text-dark); }
+.lx-compare tbody tr { border-block-start: 1.5px solid var(--border-color); }
+.lx-compare td.is-sqb { width: 33%; background: var(--surface); font-weight: 700; color: var(--text-dark); }
+.lx-compare thead th:nth-child(2) { background: var(--surface); border-start-start-radius: 14px; border-start-end-radius: 14px; }
+
+@media (max-width: 767px) {
+  /* Each row becomes: its name, what SQB does, then the other two side by side. */
+  .lx-compare, .lx-compare tbody { display: block; }
+  .lx-compare thead { display: none; }
+  .lx-compare tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 14px; }
+  .lx-compare tbody th[scope='row'], .lx-compare tbody td.is-sqb { grid-column: 1 / -1; width: auto; }
+  .lx-compare tbody th[scope='row'] { padding: 0 0 6px; font-size: 18px; }
+  .lx-compare tbody td { padding: 8px 12px 0; font-size: 14px; }
+  .lx-compare tbody td::before { content: attr(data-label); display: block; font-size: 13px; font-weight: 700; color: var(--text-dark); }
+  .lx-compare tbody td.is-sqb { padding-block: 10px; border-radius: 10px; font-size: 16px; }
+  .lx-compare tbody td.is-sqb::before { color: var(--fg-2563eb); }
 }
 
-.price-card-plan {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  color: rgba(255, 255, 255, 0.85);
+/* ---------------------------------------------------------------- price -- */
+.lx-price { display: grid; gap: 28px; }
+.lx-included { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lx-included li { display: flex; gap: 10px; font-size: 16px; line-height: 1.6; color: var(--text-dark); }
+.lx-included .app-icon { flex: none; margin-block-start: 0.25em; color: var(--fg-2563eb); }
+.lx-price-card { padding: 24px 20px; border: 2px solid var(--primary-color); border-radius: 20px; background: var(--surface); }
+.lx-amount { margin: 0; font-size: 18px; font-weight: 700; color: var(--text-dark); }
+.lx-amount strong { font-size: 64px; font-weight: 900; line-height: 1; }
+.lx-plans { margin: 16px 0 20px; padding: 0; list-style: none; }
+.lx-plans li { padding-block: 12px; border-block-start: 1px solid var(--border-color); font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--text-dark); }
+.lx-price-card .btn { width: 100%; }
+.lx-group { margin-block-start: 20px; border-color: var(--border-color); }
+.lx-group h3 { margin: 0 0 8px; font-size: 21px; font-weight: 900; }
+
+/* ---------------------------------------------------------------- close -- */
+.lx-close { background: var(--primary-color); color: #fff; }
+.lx-close h2 { color: #fff; }
+.lx-close p { margin: 12px 0 0; font-size: 17px; line-height: 1.65; color: #fff; }
+.lx-close .lx-note { font-size: 14px; }
+.lx-steps { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; counter-reset: lx-step; }
+.lx-steps li { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; line-height: 1.45; counter-increment: lx-step; }
+.lx-steps li::before {
+  content: counter(lx-step); flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #1d4ed8; font-weight: 900;
 }
 
-.price-card-amount {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
+/* ------------------------------------------------------- phone's button -- */
+.mobile-cta { display: none; }
+@media (max-width: 768px) {
+  .mobile-cta {
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 20; display: block; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-block-start: 1px solid var(--border-color); background: var(--surface); visibility: hidden; transform: translateY(100%);
+    transition: transform 0.2s ease, visibility 0.2s;
+  }
+  .mobile-cta.is-on { visibility: visible; transform: none; }
+  .mobile-cta .btn { width: 100%; }
+  .lx-hero .lx-cta .btn, .lx-close .btn { flex: 1 1 100%; }
 }
 
-.price-card-value {
-  font-size: clamp(52px, 6vw, 68px);
-  font-weight: 900;
-  line-height: 1;
-  text-shadow: 0 4px 24px var(--shade-020617-a250);
+/* ----------------------------------------------------------------- wide -- */
+@media (min-width: 768px) {
+  .lx-wrap { padding-inline: 32px; }
+  .landing-topbar { padding: 14px 32px; }
+  .lx-band { padding-block: 80px; }
+  .lx-head { margin-block-end: 36px; }
+  .lx-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  .lx-inside { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+  .lx-exam-desc { display: block; grid-column: 1 / -1; margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: var(--text-medium); }
+  .lx-news { font-size: 15px; }
+  .lx-hero h1 { font-size: 48px; }
+  .lx-steps { grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 16px 40px; }
+  .ld { padding: 14px; }
+  .ld-slide { padding: 24px; }
+  .ld-stem { font-size: 18px; }
+  .ld-title { font-size: 23px; }
+  .ld-option { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .ld-option small { grid-column: 3; }
+  .ld-clue { grid-template-columns: 3fr 2fr; align-items: center; min-height: 58px; }
+  .ld-rows .ld-trap { grid-template-columns: 1fr 1fr; }
+  .ld-scenes button { font-size: 14px; }
 }
 
-.price-card-cur {
-  font-size: 17px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+@media (min-width: 1024px) {
+  .lx-hero { padding-block: 32px 80px; }
+  .lx-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 56px; align-items: center; }
+  .lx-lead { font-size: 19px; }
+  .lx-hero h1 { font-size: min(48px, 3.75vw); }
+  .ld-slide { min-height: 396px; }
+  .lx-exams { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .lx-exam { display: flex; flex-direction: column; padding: 20px 18px; }
+  .lx-code { font-size: 32px; }
+  .lx-exam h3 { min-height: 0; }
+  .lx-count { margin-block-start: 10px; }
+  .lx-exam-foot { margin-block-start: auto; padding-block-start: 18px; align-items: stretch; }
+  .lx-exam-foot .lx-link { align-self: center; }
+  .lx-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lx-explain { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+  .lx-price { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+  .lx-price-card { padding: 32px; }
 }
 
-.price-card-permonth {
-  margin: -6px 0 0;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.88);
+/* ----------------------------------------------------- shared with others -- */
+/* Scroll-triggered reveal of the offer sections (useScrollReveal.jsx). */
+.lp-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition-property: opacity, transform;
+  transition-duration: 0.6s;
+  transition-timing-function: ease;
 }
 
-.price-card-list {
-  list-style: none;
-  margin: 0;
-  padding: 16px 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
-  display: grid;
-  gap: 11px;
+.lp-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.price-card-list li {
-  position: relative;
-  padding-inline-start: 26px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.94);
-}
-
-.price-card-list li::before {
-  content: '✓';
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 900;
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
-}
-
-.price-card-cta.btn.primary {
-  margin-top: 4px;
-  width: 100%;
-  background: var(--surface);
-  color: var(--fg-1d4ed8);
-  box-shadow: 0 16px 34px var(--shade-020617-a280);
-  font-size: 16px;
-  padding: 15px 22px;
-}
-
-.price-card-cta.btn.primary:hover {
-  background: var(--bg-f5f8ff);
-  box-shadow: 0 22px 44px var(--shade-020617-a340);
-}
-
-.price-card-guarantee {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  text-align: start;
-}
-
-.price-card-guarantee > svg { flex: 0 0 auto; margin-top: 1px; }
-
-.price-card-guarantee strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.price-card-guarantee-note {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.price-card-note {
-  margin: 0;
-  text-align: center;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.78);
-}
-
-/* ── Group-plan card — a peer of the individual price-card, not a
-   footnote beneath it, so it can't be scrolled past unnoticed. Same
-   card language (flex column, white CTA button) as .price-card, in an
-   emerald gradient so the two read as compared options. The only public
-   entry point to /groups. */
-
-.price-card-group {
-  justify-content: space-between;
-  background:
-    radial-gradient(ellipse at 85% 115%, rgba(14, 165, 233, 0.35) 0%, transparent 55%),
-    radial-gradient(ellipse at 0% 0%, var(--bg-6ee7b7-a400) 0%, transparent 50%),
-    linear-gradient(135deg, var(--accent-emerald) 0%, #059669 55%, #047857 100%);
-  border-color: rgba(16, 185, 129, 0.4);
-  box-shadow: 0 30px 64px rgba(5, 150, 105, 0.28);
-}
-
-.price-card-group .price-card-cta.btn.primary {
-  color: var(--fg-047857);
-}
-
-.price-card-badge {
-  align-self: flex-start;
-  padding: 5px 12px;
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.price-card-group-body {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.75;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.price-card-group-tiers {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-
-.group-tier {
-  display: grid;
-  gap: 2px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--surface);
-  text-align: start;
-}
-
-.group-tier-label {
-  font-size: 12.5px;
+  background: var(--pill);
+  color: var(--text);
   font-weight: 700;
-  color: var(--muted);
+  letter-spacing: 0.3px;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  text-transform: uppercase;
+  font-size: 12px;
 }
 
-.group-tier-price {
-  font-size: 24px;
-  font-weight: 900;
+.pill.subtle {
+  background: var(--bg-0f172a-a040);
+  border-color: var(--border);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.section-head {
+  max-width: 740px;
+}
+
+.section-head h2 {
+  margin: 12px 0 8px;
   color: var(--text-dark);
+  font-size: clamp(25px, 4vw, 34px);
   line-height: 1.2;
 }
 
-.group-tier-each {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-047857);
-}
-
-/* ── Purchase-objection FAQ — 2×2 card grid near the offer ───────── */
-
-.flow-section {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-  align-items: stretch;
-}
-
-.flow-card {
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 6px);
-  background: var(--card-grad);
-  box-shadow: var(--card-shadow);
-  padding: clamp(28px, 4vw, 44px);
-}
-
-.flow-head h2 {
-  margin: 12px 0 8px;
-  color: var(--text-dark);
-  font-size: clamp(24px, 3.5vw, 32px);
-}
-
-.flow-head p {
+.section-head p {
   margin: 0;
   color: var(--muted);
   line-height: 1.7;
-}
-
-/* Steps read as three parallel columns — half the vertical space of a list */
-.steps {
-  margin-top: 28px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  border-top: 1px solid var(--border);
-  padding-top: 24px;
-}
-
-.step {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 14px;
-  align-items: start;
-  border: none;
-  background: none;
-  padding: 0;
-}
-
-.step-index {
-  min-width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(150deg, var(--bg-3b82f6-a220), var(--bg-104eb9-a180));
-  border: 1.5px solid rgba(59, 130, 246, 0.5);
-  color: var(--fg-1e293b);
-  font-weight: 900;
-  font-size: 14px;
-  flex-shrink: 0;
-  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.12);
-}
-
-.step h4 {
-  margin: 0 0 3px;
-  color: var(--text-dark);
-  font-size: 17px;
-}
-
-.step p {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.55;
-}
-
-.cta-band {
-  border: 1px solid rgba(37, 99, 235, 0.4);
-  border-radius: calc(var(--radius) + 8px);
-  background:
-    radial-gradient(ellipse at 80% 120%, rgba(124, 58, 237, 0.55) 0%, transparent 55%),
-    radial-gradient(ellipse at 0% 0%, rgba(14, 165, 233, 0.5) 0%, transparent 50%),
-    linear-gradient(120deg, #2563eb 0%, #1d4ed8 55%, #4f46e5 100%);
-  box-shadow: 0 30px 64px rgba(37, 99, 235, 0.34);
-  position: relative;
-  overflow: hidden;
-}
-
-.cta-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.4px);
-  background-size: 26px 26px;
-  -webkit-mask-image: radial-gradient(ellipse at 70% 30%, #000, transparent 75%);
-  mask-image: radial-gradient(ellipse at 70% 30%, #000, transparent 75%);
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-.cta-band-content {
-  padding: clamp(36px, 5vw, 56px);
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 24px;
-  align-items: center;
-  position: relative;
-  z-index: 1;
-}
-
-.cta-band h2 {
-  margin: 11px 0 8px;
-  color: #ffffff;
-  font-size: clamp(27px, 4vw, 36px);
-}
-
-.cta-band p {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.92);
-  line-height: 1.7;
-}
-
-.cta-band .pill.subtle {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.40);
-  color: #ffffff;
-}
-
-/* white CTA button pops against the blue band; ghost/outline goes light */
-.cta-band .btn.primary {
-  background: var(--surface);
-  color: var(--fg-1d4ed8);
-  box-shadow: 0 16px 34px var(--shade-020617-a280);
-}
-
-.cta-band .btn.primary:hover {
-  background: var(--bg-f5f8ff);
-  box-shadow: 0 22px 44px var(--shade-020617-a340);
-}
-
-.cta-band .btn.outline {
-  background: rgba(255, 255, 255, 0.10);
-  border-color: var(--line-ffffff-a550);
-  color: #ffffff;
-}
-
-.cta-band .btn.outline:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: var(--line-ffffff);
-  color: #ffffff;
-}
-
-.cta-actions {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.cta-band-note {
-  width: 100%;
-  margin: 4px 0 0;
-  text-align: end;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
 }
 
 .btn {
@@ -1389,384 +495,7 @@
   box-shadow: var(--focus-ring);
 }
 
-.mobile-cta {
-  display: none;
-}
-
-[dir="rtl"] .cta-row,
-[dir="rtl"] .cta-actions {
-  flex-direction: row-reverse;
-}
-
-@media (max-width: 1024px) {
-  .landing-shell {
-    gap: 36px;
-  }
-
-  .flow-section,
-  .cta-band-content,
-  .pricing-cards,
-  .explain-grid,
-  .compare-cards {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .landing-body {
-    padding-bottom: 92px;
-  }
-
-  .landing-shell {
-    padding: 0 16px 26px;
-    gap: 30px;
-  }
-
-  /* hero band on phones: full width, big type, tight clearance for topbar */
-  .hero {
-    min-height: auto;
-    padding: 76px 16px 78px;
-    gap: 18px;
-  }
-
-  .landing-topbar {
-    padding: 12px 16px 0;
-  }
-
-  .hero h1 {
-    font-size: clamp(34px, 9vw, 46px);
-  }
-
-  .hero p {
-    font-size: 15.5px;
-    line-height: 1.7;
-  }
-
-  .hero .hero-art {
-    opacity: 0.45;
-  }
-
-  .hero .pill {
-    font-size: 12px;
-    padding: 8px 14px;
-  }
-
-  .cta-row {
-    margin-top: 4px;
-  }
-
-  .cta-row .btn {
-    padding: 14px 20px;
-    font-size: 15px;
-  }
-
-  .hero-trust {
-    margin-top: 6px;
-    gap: 8px;
-  }
-
-  .hero-trust li {
-    padding: 7px 12px;
-    font-size: 12.5px;
-  }
-
-  .flow-card {
-    padding: 24px 18px;
-  }
-
-  .cta-band-content {
-    padding: 28px 20px;
-  }
-
-  .feature-icon {
-    width: 48px;
-    height: 48px;
-    margin-bottom: 12px;
-  }
-
-  .steps {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-
-  .cta-row,
-  .cta-actions {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .cta-row .btn,
-  .cta-actions .btn {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .cta-band-note {
-    text-align: center;
-  }
-
-  .mobile-cta {
-    position: fixed;
-    inset-inline: 10px;
-    bottom: 10px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    z-index: 20;
-    padding: 8px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--bg-ffffff-a850);
-    backdrop-filter: blur(8px);
-  }
-
-  .mobile-cta .btn {
-    min-width: 0;
-    width: 100%;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 14px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-
-  .lp-reveal,
-  .landing-topbar {
-    animation: none !important;
-    opacity: 1 !important;
-  }
-
-  .feature-icon,
-  .track-tile,
-  .hero-scroll,
-  .btn,
-  .tracks-grid>*,
-  .compare-cards>*,
-  .value-highlights>* {
-    animation: none !important;
-    transition: none !important;
-    transform: none !important;
-    opacity: 1 !important;
-  }
-
-  .landing-body::before,
-  .landing-body::after,
-  .ha-float,
-  .ha-float-slow,
-  .ha-spin,
-  .ha-ecg {
-    animation: none !important;
-  }
-
-  .ha-ecg {
-    stroke-dashoffset: 0;
-  }
+  .lp-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .btn, .mobile-cta, .landing-body .is-answered .ld-stem mark { transition: none !important; }
 }
-/* ── Study tracks ─────────────────────────────────────────────────────────
-   The platform serves medical and nursing students from one deployment. This
-   section states that split high on the page, and — while a track's bank is
-   still being loaded — says so rather than implying content that isn't there. */
-/* Five tracks, all the same width: three, then two centred. */
-.tracks-grid {
-  margin-top: 24px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-}
-
-.tracks-grid > .track-tile {
-  flex: 0 0 calc((100% - 40px) / 3);
-  min-width: 0;
-}
-
-@media (max-width: 1080px) {
-  .tracks-grid > .track-tile {
-    flex-basis: calc((100% - 20px) / 2);
-  }
-}
-
-@media (max-width: 860px) {
-  .tracks-grid > .track-tile {
-    flex-basis: 100%;
-  }
-}
-
-.track-tile {
-  display: flex;
-  flex-direction: column;
-  padding: 24px 22px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card-grad);
-  box-shadow: var(--card-shadow);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.track-tile:hover {
-  transform: translateY(-3px);
-  border-color: rgba(37, 99, 235, 0.35);
-}
-
-.track-tile.is-soon {
-  background: linear-gradient(165deg, var(--bg-fffdf5) 0%, var(--bg-fef8e7) 100%);
-  border-color: rgba(245, 158, 11, 0.34);
-}
-
-.track-tile-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.track-tile-icon {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, var(--accent-strong), var(--accent-3));
-  color: #fff;
-}
-
-.track-tile.is-soon .track-tile-icon {
-  background: linear-gradient(135deg, #f59e0b, #f97316);
-}
-
-.track-tile-head h3 {
-  margin: 0 0 3px;
-  font-size: 19px;
-  color: var(--text-dark);
-}
-
-.track-tile-exam {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.track-tile-badge {
-  margin-inline-start: auto;
-  flex-shrink: 0;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  background: var(--bg-10b981-a140);
-  color: var(--fg-047857);
-}
-
-.track-tile-badge.is-soon {
-  background: var(--bg-f59e0b-a180);
-  color: var(--fg-92400e);
-}
-
-.track-tile-desc {
-  margin: 0 0 16px;
-  color: var(--muted);
-  line-height: 1.8;
-}
-
-.track-tile-specs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.track-tile-specs li {
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg-ffffff-a700);
-  font-size: 13px;
-  color: var(--dim);
-}
-
-.track-tile-note {
-  margin: 16px 0 0;
-  padding-top: 14px;
-  border-top: 1px dashed rgba(245, 158, 11, 0.4);
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--fg-92400e);
-}
-
-/* Bottom-pinned via margin-top:auto so both cards' buttons line up even
-   though Nursing lists more specialties than Medicine (the grid row already
-   stretches both cards to equal height). */
-.track-tile-cta.btn.primary {
-  margin-top: auto;
-  align-self: stretch;
-}
-
-.tracks-note {
-  margin-top: 20px;
-  text-align: center;
-}
-
-/* Small links to the free mock exams under the track cards. */
-.tracks-mock {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 24px;
-  margin: 8px 0 0;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.tracks-mock a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--fg-2563eb);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* Hero "or try it first" line. A text link under the CTA row, for the visitor
-   who wants to see questions before opening an account — see /demo. Sized and
-   coloured to sit below the buttons rather than beside them: it is an escape
-   hatch, not a third call to action. */
-.hero-try {
-  margin: 12px 0 0;
-  font-size: 14px;
-}
-
-/* The hero sits on a pale gradient, not a dark one — a white link here was
-   invisible. Matches the hero body copy's own colour so it reads as a quiet
-   aside, with the underline doing the work of marking it as a link. */
-.hero-try a {
-  color: var(--muted, #475569);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.hero-try a:hover { color: var(--primary-color-ink, var(--primary-color, #2563eb)); }
-
-/* Live inventory strip under the hero trust list — counts read from
-   /api/public/stats, never typed into the copy. Separated by dots rather than
-   boxed, so it reads as a factual footnote to the trust list above it rather
-   than competing with it. Renders only when the numbers arrive. */
-.hero-live {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 14px;
-  margin: 10px 0 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted, #64748b);
-}
-
-.hero-live span + span::before {
-  content: '·';
-  margin-inline-end: 14px;
-  opacity: 0.55;
-}
-

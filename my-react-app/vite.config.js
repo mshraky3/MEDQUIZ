@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { visualizer } from 'rollup-plugin-visualizer'
@@ -11,7 +12,8 @@ const analyze = process.env.ANALYZE === '1'
 // folder; the app then talks to sample data instead of any real server.
 const videoDir = process.env.SQB_VIDEO_DIR
 if (videoDir) {
-  process.env.VITE_API_URL = 'http://localhost:5188/mock-api'
+  const port = process.argv[process.argv.indexOf('--port') + 1]
+  process.env.VITE_API_URL = `http://localhost:${/^\d+$/.test(port) ? port : 5188}/mock-api`
   process.env.VITE_VIDEO_BASE = '/local-videos'
 }
 
@@ -21,6 +23,9 @@ export default defineConfig({
     ...(videoDir ? [localPreview(videoDir)] : []),
     ...(analyze ? [visualizer()] : [])
   ],
+  // A worktree's node_modules can be a link to another checkout; without this the
+  // preview refuses to serve the fonts from there.
+  ...(videoDir ? { server: { fs: { allow: ['.', fs.realpathSync('node_modules')] } } } : {}),
   build: {
     target: 'es2022',
     minify: 'terser',

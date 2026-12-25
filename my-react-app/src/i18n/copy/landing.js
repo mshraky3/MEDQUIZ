@@ -9,6 +9,13 @@
  * Never translated: SQB, SMLE, SNLE, Prometric, Moyasar/mada/Visa/Mastercard,
  * "Midgard & GameBoy 2026" (the bank's name) and the specialty names that come
  * from tracks.js.
+ *
+ * The Android app copies this file (mobile/src/i18n/copy/landing.js) and its
+ * welcome screen reads keys the website no longer draws: the `pill`s,
+ * `hero.newSet`, `hero.trust`, `value.points`, `flow`. Keep them. The website's
+ * own additions (the video lessons, which the app does not have yet) are the
+ * separate keys `hero.note`, `demo`, `topics`, `inside`, `start` and the ones
+ * marked "website only".
  */
 const landingCopy = {
     ar: {
@@ -30,7 +37,11 @@ const landingCopy = {
             newSet: 'تجميعة ديسمبر 2026 الجديدة (1 إلى 20 ديسمبر) لاختبار SMLE، وتجميعات نوفمبر لاختباري SNLE وSDLE',
             pill: 'مسار مستقل لكل تخصص · ابدأ بـ 10 أسئلة مجانية',
             title: 'تدرّب بذكاء، واجتَز اختبار الترخيص بثقة',
-            body: 'بنك أسئلة محدّث على نمط البرومترك، مع تفسير واضح لكل إجابة وتحليل فوري يكشف نقاط ضعفك ويرتّب أولويات مراجعتك — كل ما تحتاجه للوصول إلى درجتك المستهدفة في مكان واحد.',
+            body: 'بنك أسئلة محدّث على نمط البرومترك، مع تفسيرات مكتوبة وتحليل فوري يكشف نقاط ضعفك ويرتّب أولويات مراجعتك.',
+            // Website only.
+            videoTitle: ['شاهد الدرس،', 'حلّ أسئلته،', 'وادخل اختبارك واثقاً'],
+            videoBody: 'دروس فيديو قصيرة وبنك أسئلة لاختبارات الترخيص السعودية: SMLE وSNLE وSDLE وSPHLE. وأسئلة SRTLE متاحة أيضاً.',
+            note: '10 أسئلة وأول درس من كل تخصص مجاناً. بدون بطاقة دفع.',
             primary: 'ابدأ بـ 10 أسئلة مجانية',
             // سطر صغير تحت الأزرار لمن لم يقرّر بعد: 78 من 120 اختاروا مساراً
             // هذا الشهر ثم تركوا نموذج التسجيل — أرادوا رؤية الأسئلة أولاً.
@@ -42,7 +53,7 @@ const landingCopy = {
             liveUpdated: (date) => `آخر إضافة ${date}`,
             secondary: 'تسجيل الدخول',
             trust: [
-                'تفسير كامل لكل سؤال',
+                'تفسيرات مكتوبة للإجابات',
                 '10 أسئلة مجانية بلا حد زمني',
                 'أول درس من كل تخصص مجاني للأبد',
                 'من 50 ريالاً شهرياً',
@@ -51,7 +62,19 @@ const landingCopy = {
             // Rendered only when config/examDates.js has a real, verified future
             // date — otherwise ExamCountdown renders nothing.
             examCountdown: (days) => `فترة الاختبار القادمة تبدأ بعد ${days === 1 ? 'يوم واحد' : days === 2 ? 'يومين' : `${days} ${days <= 10 ? 'أيام' : 'يوماً'}`}`,
-            scrollCue: 'تصفّح',
+        },
+
+        // The sample lesson in the hero (LessonDemo.jsx). What is inside the
+        // lesson stays English in both languages, like the real videos.
+        demo: {
+            label: 'درس فيديو',
+            scenes: { clues: 'كيف يسأل الاختبار', traps: 'أين تضيع الدرجة', question: 'جرّب سؤالاً' },
+            ask: 'الدرس يتوقف هنا وينتظر إجابتك.',
+            right: 'إجابة صحيحة. الكلمات المظللة هي التي دلّت عليها.',
+            wrong: 'الإجابة هي C. الكلمات المظللة هي التي تدل عليها.',
+            look: 'نموذج مصغّر من دروسنا. الشرح الصوتي بالإنجليزية.',
+            cta: 'ابدأ مجاناً',
+            again: 'أعد المحاولة',
         },
 
         // The explanations section. This is the platform's strongest single
@@ -61,13 +84,13 @@ const landingCopy = {
         explain: {
             sectionLabel: 'تفسير كل إجابة',
             pill: 'أقوى ما في المنصة',
-            title: 'لا تحفظ الإجابة — افهم لماذا هي الصحيحة',
-            body: 'كل سؤال في البنك له تفسير مكتوب ومراجَع، لا سطر واحد يخبرك «الجواب ب». تقرأ الفكرة الأساسية خلف السؤال، والعرض السريري الذي يميّزه، وكيف يُشخَّص، وكيف يُعالج — فتخرج من السؤال بمعلومة تنفعك في عشرة أسئلة أخرى، لا بإجابة واحدة محفوظة.',
+            title: 'افهم لماذا هذه هي الإجابة',
+            body: 'السؤال المشروح لا يكتفي بأن «الجواب ب». تقرأ الفكرة الأساسية خلف السؤال، والعرض السريري الذي يميّزه، وكيف يُشخَّص، وكيف يُعالج — فتخرج بمعلومة تنفعك في أسئلة أخرى.',
             points: [
                 {
                     icon: 'lightbulb',
-                    title: 'تفسير لكل سؤال، بلا استثناء',
-                    desc: 'كل سؤال في بنكك له تفسير كامل بنفس البنية: الفكرة، العرض السريري، التشخيص، العلاج.',
+                    title: 'الترتيب نفسه في كل تفسير',
+                    desc: 'الفكرة، ثم العرض السريري، ثم التشخيص، ثم العلاج. تعرف دائماً أين تنظر.',
                 },
                 {
                     icon: 'target',
@@ -82,12 +105,12 @@ const landingCopy = {
             ],
             sampleTitle: 'شرح الإجابة',
             cta: 'اقرأ تفسيراتك الأولى مجاناً',
-            ctaNote: '10 أسئلة مجانية · كل واحد منها بتفسيره',
+            ctaNote: '10 أسئلة مجانية، بدون بطاقة دفع',
         },
 
         tracks: {
             pill: 'اختر مسارك عند التسجيل',
-            title: 'اختر تخصصك وابدأ',
+            title: 'اختر اختبارك',
             body: 'محتوى مخصّص لكل تخصص: لن يظهر لك إلا ما يخصّ اختبارك أنت.',
             ready: 'متاح الآن',
             soon: 'المحتوى قيد الإعداد',
@@ -96,7 +119,40 @@ const landingCopy = {
             nursingDesc: 'مسار مستقل بأسئلته وملخصاته وتحليلات أدائه الخاصة — منفصل تماماً عن مسار الطب.',
             dentalDesc: 'مسار طب الأسنان لاختبار SDLE: أسئلة موزعة على 13 تخصصاً، ومنها بنك مشروح بالمراجع ومجموعات أسئلة تدريبية إضافية.',
             cardCta: (title) => `ابدأ مسار ${title}`,
+            // Website only.
+            start: 'ابدأ مجاناً',
+            videos: (n) => `${n} فيديو`,
+            noVideos: 'أسئلة فقط',
+            aboutExam: 'عن الاختبار',
             ctaNote: '10 أسئلة مجانية · بدون بطاقة دفع',
+        },
+
+        // The first lesson of every topic is free (website only).
+        topics: {
+            title: 'أول درس من كل تخصص مجاني',
+            body: 'أنشئ حسابك وشاهد أول درس فيديو من كل تخصص في اختبارك، بلا اشتراك. ومع كل فيديو أسئلته.',
+            pick: 'اختر الاختبار',
+            sum: (videos, topics) => `${videos} فيديو في ${topics} ${topics <= 10 ? 'تخصصات' : 'تخصصاً'}`,
+            free: 'أول درس مجاني',
+            questions: 'أسئلة تدريبية',
+            noVideos: 'هذا الاختبار بلا دروس فيديو حتى الآن. أسئلته متاحة.',
+            cta: (exam) => `شاهد دروس ${exam} المجانية`,
+            ctaQuestions: (exam) => `ابدأ أسئلة ${exam}`,
+        },
+
+        // What else is in the subscription. Numbers come from /api/public/stats.
+        inside: {
+            title: 'وبعد الدرس، بنك كامل من الأسئلة',
+            bank: 'بنك أسئلة لاختبارك',
+            bankDesc: 'اختر التخصص وعدد الأسئلة والوقت، ثم أعد حلّ ما أخطأت فيه.',
+            bankLink: 'اقرأ أسئلة مجانية بلا حساب',
+            recalls: 'تجميعات جديدة كل شهر',
+            recallsDesc: 'أسئلة كتبها المتقدمون من ذاكرتهم بعد الاختبار، مرتّبة حسب الشهر.',
+            recallsLink: 'كل التجميعات',
+            decks: 'ملخصات للمراجعة',
+            decksDesc: 'ملخصات مركّزة على ما يتكرر في الاختبار، بترتيب التخصصات.',
+            mocks: 'اختبارات محاكية',
+            mocksDesc: 'بتوقيت حقيقي، ثم تحليل يريك أين خسرت درجاتك.',
         },
 
         compare: {
@@ -110,11 +166,13 @@ const landingCopy = {
             colCourses: 'الدورات التحضيرية',
             rows: [
                 { label: 'التكلفة', sqb: 'من 50 ريالاً شهرياً — و299 للسنة كاملة', files: 'مجانية لكن مبعثرة وغير موثوقة', courses: 'آلاف الريالات' },
-                { label: 'تحديث المحتوى', sqb: 'تجميعات شهرية مدقّقة', files: 'غير منتظم وبدون تدقيق', courses: 'ينتهي بانتهاء الدورة' },
-                { label: 'شرح الإجابات', sqb: 'تفسير كامل لكل سؤال: الفكرة والتشخيص والعلاج', files: 'إجابات بلا شرح غالباً', courses: 'يعتمد على المحاضر' },
+                { label: 'تحديث المحتوى', sqb: 'تجميعات جديدة كل شهر', files: 'غير منتظم', courses: 'ينتهي بانتهاء الدورة' },
+                { label: 'شرح الإجابات', sqb: 'تفسيرات مكتوبة: الفكرة والتشخيص والعلاج', files: 'إجابات بلا شرح غالباً', courses: 'يعتمد على المحاضر' },
                 { label: 'تحليل الأداء والأخطاء', sqb: 'تحليلات تلقائية بعد كل جلسة', files: 'يدوي — إن وُجد', courses: 'غير متوفر غالباً' },
                 { label: 'مدة الوصول', sqb: 'شهر أو 4 أشهر أو سنة — تختار أنت', files: 'روابط تنتهي وملفات تضيع', courses: 'فترة محدودة' },
             ],
+            // Website only.
+            videoRow: { label: 'دروس الفيديو', sqb: 'دروس قصيرة ومع كل فيديو أسئلته (SRTLE أسئلة فقط حالياً)', files: 'غالباً لا يوجد', courses: 'محاضرات طويلة غالباً' },
             cta: 'جرّب SQB بـ 10 أسئلة مجانية',
             ctaNote: 'قارن بنفسك قبل أن تدفع ريالاً واحداً',
         },
@@ -128,6 +186,10 @@ const landingCopy = {
             // deadline, a vanishing discount or a seat cap.
             title: 'السؤال ليس «كم يكلفني الاشتراك؟» — بل «كم يكلفني الرسوب؟»',
             body: 'اشتراك سنة كاملة هنا أقل من ستة ريالات في الأسبوع — والرسوب يكلفك أكثر من ذلك بكثير.',
+            // Website only.
+            payOnce: 'ادفع مرة واحدة، ولا شيء يتجدد تلقائياً',
+            payOnceBody: 'شهر أو أربعة أشهر أو سنة. السنة كاملة بأقل من ستة ريالات في الأسبوع.',
+            videosIncluded: 'كل دروس الفيديو لاختبارك مع أسئلتها (SRTLE أسئلة فقط حالياً)',
             points: [
                 { icon: 'trending-down', title: 'ثمن المحاولة الثانية أعلى من الاشتراك بكثير' },
                 { icon: 'target', title: 'لا تدخل الاختبار وأنت تجهل نقاط ضعفك' },
@@ -140,8 +202,8 @@ const landingCopy = {
             currency: 'ريال / شهر',
             perMonth: 'أربعة أشهر بـ 129 ريالاً بدلاً من 200 · 299 ريالاً للسنة · واشتراكات جماعية للأصدقاء',
             included: [
-                'بنك أسئلة شامل لاختبارك — SMLE أو SNLE أو SDLE — يُحدَّث باستمرار',
-                'تفسير واضح لكل إجابة',
+                'بنك أسئلة شامل لاختبارك، يُحدَّث باستمرار',
+                'تفسيرات مكتوبة للإجابات',
                 'ملخصات مركّزة على النقاط عالية التكرار',
                 'اختبارات محاكية بتوقيت حقيقي',
                 'تحليلات تكشف نقاط ضعفك وتتيح لك مراجعة أخطائك حتى تتقنها',
@@ -174,6 +236,12 @@ const landingCopy = {
             ],
             cta: 'ابدأ بالخطوة الأولى',
             ctaNote: 'التسجيل يستغرق أقل من دقيقة',
+        },
+
+        // The closing band (website only).
+        start: {
+            title: 'ابدأ في أقل من دقيقة',
+            steps: ['اختر اختبارك', 'أنشئ حسابك وأكّد بريدك', 'افتح أول درس أو أول 10 أسئلة'],
         },
 
         ctaBand: {
@@ -218,7 +286,11 @@ const landingCopy = {
             newSet: 'New December 2026 recall set (1 to 20 Dec) for the SMLE, plus the November sets for the SNLE and SDLE',
             pill: 'A separate track for each field · Start with 10 free questions',
             title: 'Practise smarter, and walk into your licensing exam confident',
-            body: 'A question bank updated to the Prometric style, a clear explanation for every answer, and instant analytics that expose your weak spots and tell you what to revise next — everything you need to hit your target score, in one place.',
+            body: 'A question bank updated to the Prometric style, written explanations, and instant analytics that expose your weak spots and tell you what to revise next.',
+            // Website only.
+            videoTitle: ['Watch the lesson,', 'answer its questions,', 'walk in ready'],
+            videoBody: 'Short video lessons and a question bank for the Saudi licensing exams: SMLE, SNLE, SDLE and SPHLE. SRTLE questions are here too.',
+            note: '10 questions and the first lesson of every topic, free. No payment card.',
             primary: 'Start with 10 free questions',
             // A quiet line under the buttons for anyone not ready: 78 of the
             // 120 who picked a track this month left at the signup form.
@@ -232,7 +304,7 @@ const landingCopy = {
             liveUpdated: (date) => `newest added ${date}`,
             secondary: 'Log in',
             trust: [
-                'A full explanation for every question',
+                'Written explanations for the answers',
                 '10 free questions, with no time limit',
                 'The first lesson of every specialty, free for good',
                 'From SAR 50 a month',
@@ -241,7 +313,18 @@ const landingCopy = {
             // Rendered only when config/examDates.js has a real, verified future
             // date — otherwise ExamCountdown renders nothing.
             examCountdown: (days) => `Next exam window in ${days} day${days === 1 ? '' : 's'}`,
-            scrollCue: 'Scroll',
+        },
+
+        // The sample lesson in the hero (LessonDemo.jsx).
+        demo: {
+            label: 'Video lesson',
+            scenes: { clues: 'How the exam asks', traps: 'Where marks are lost', question: 'Try a question' },
+            ask: 'The lesson pauses here and waits for your answer.',
+            right: 'Correct. The marked words are what gave it away.',
+            wrong: 'The answer is C. The marked words are what give it away.',
+            look: 'A small sample of our lessons. The real ones are narrated in English.',
+            cta: 'Start free',
+            again: 'Try again',
         },
 
         // The explanations section. This is the platform's strongest single
@@ -251,13 +334,13 @@ const landingCopy = {
         explain: {
             sectionLabel: 'An explanation for every answer',
             pill: 'The strongest thing we do',
-            title: 'Do not memorise the answer — understand why it is the answer',
-            body: 'Every question in the bank carries a written, reviewed explanation — not a one-liner telling you the answer was B. You get the core concept behind the question, the presentation that distinguishes it, how it is diagnosed and how it is managed. You leave each question with something that works on ten more, instead of one answer you have memorised.',
+            title: 'Know why it is the answer',
+            body: 'An explained question does not stop at “the answer is B”. You get the core concept behind the question, the presentation that distinguishes it, how it is diagnosed and how it is managed. You leave with something that works on other questions too.',
             points: [
                 {
                     icon: 'lightbulb',
-                    title: 'Every question, not just the hard ones',
-                    desc: 'Every question in your bank has a full explanation, written to the same structure: concept, presentation, diagnosis, management.',
+                    title: 'The same order every time',
+                    desc: 'Concept, then presentation, then diagnosis, then management. You always know where to look.',
                 },
                 {
                     icon: 'target',
@@ -272,12 +355,12 @@ const landingCopy = {
             ],
             sampleTitle: 'Why this answer',
             cta: 'Read your first explanations free',
-            ctaNote: '10 free questions · every one of them explained',
+            ctaNote: '10 free questions, no payment card',
         },
 
         tracks: {
             pill: 'Choose your track when you sign up',
-            title: 'Pick your field and get started',
+            title: 'Choose your exam',
             body: 'Content is tailored per field: you only ever see what belongs to your own exam.',
             ready: 'Available now',
             soon: 'Content in preparation',
@@ -286,7 +369,40 @@ const landingCopy = {
             nursingDesc: 'A standalone track with its own questions, summaries and performance analytics — completely separate from the medical track.',
             dentalDesc: 'The dental track for the SDLE: questions across 13 specialties, including an explained bank with references and additional practice collections.',
             cardCta: (title) => `Start the ${title} track`,
+            // Website only.
+            start: 'Start free',
+            videos: (n) => `${n} videos`,
+            noVideos: 'Questions only',
+            aboutExam: 'About the exam',
             ctaNote: '10 free questions · No payment card',
+        },
+
+        // The first lesson of every topic is free (website only).
+        topics: {
+            title: 'The first lesson of every topic is free',
+            body: 'Create an account and watch the first video lesson of every topic in your exam without subscribing. Each video comes with its own questions.',
+            pick: 'Choose the exam',
+            sum: (videos, topics) => `${videos} videos across ${topics} topics`,
+            free: 'First lesson free',
+            questions: 'Practice questions',
+            noVideos: 'This exam has no video lessons yet. Its questions are ready.',
+            cta: (exam) => `Watch the free ${exam} lessons`,
+            ctaQuestions: (exam) => `Start ${exam} questions`,
+        },
+
+        // What else is in the subscription. Numbers come from /api/public/stats.
+        inside: {
+            title: 'After the lesson, a whole bank of questions',
+            bank: 'A question bank for your exam',
+            bankDesc: 'Choose the topic, the number of questions and the time, then redo the ones you got wrong.',
+            bankLink: 'Read free questions, no account',
+            recalls: 'New recall sets every month',
+            recallsDesc: 'Questions candidates wrote down from memory after their exam, arranged by month.',
+            recallsLink: 'All recall sets',
+            decks: 'Summaries for revision',
+            decksDesc: 'Focused on what the exam repeats, arranged by topic.',
+            mocks: 'Mock exams',
+            mocksDesc: 'Timed like the real thing, then a breakdown of where you lost marks.',
         },
 
         compare: {
@@ -300,11 +416,13 @@ const landingCopy = {
             colCourses: 'Prep courses',
             rows: [
                 { label: 'Cost', sqb: 'From SAR 50 a month — SAR 299 for a whole year', files: 'Free, but scattered and unreliable', courses: 'Thousands of riyals' },
-                { label: 'Content updates', sqb: 'Verified monthly collections', files: 'Irregular, and unverified', courses: 'Ends when the course ends' },
-                { label: 'Answer explanations', sqb: 'A full explanation for every question: concept, diagnosis, management', files: 'Usually answers with no reasoning', courses: 'Depends on the lecturer' },
+                { label: 'Content updates', sqb: 'New recall sets every month', files: 'Irregular', courses: 'Ends when the course ends' },
+                { label: 'Answer explanations', sqb: 'Written explanations: concept, diagnosis, management', files: 'Usually answers with no reasoning', courses: 'Depends on the lecturer' },
                 { label: 'Performance and error analysis', sqb: 'Automatic analytics after every session', files: 'Manual — if at all', courses: 'Usually not offered' },
                 { label: 'How long you keep access', sqb: 'A month, four months or a year — your choice', files: 'Links expire and files get lost', courses: 'A limited window' },
             ],
+            // Website only.
+            videoRow: { label: 'Video lessons', sqb: 'Short lessons, each video with its own questions (SRTLE is questions only for now)', files: 'Usually none', courses: 'Usually long lectures' },
             cta: 'Try SQB with 10 free questions',
             ctaNote: 'See it for yourself before you pay a riyal',
         },
@@ -317,7 +435,11 @@ const landingCopy = {
             // limited sitting calendar, a delayed licence. Nothing invents a
             // deadline, a vanishing discount or a seat cap.
             title: 'The question is not “what does a subscription cost?” — it is “what does failing cost me?”',
-            body: 'A full year here costs less than two riyals a week — failing costs a lot more than that.',
+            body: 'A full year here costs less than six riyals a week — failing costs a lot more than that.',
+            // Website only.
+            payOnce: 'Pay once. Nothing renews by itself',
+            payOnceBody: 'A month, four months or a year. A full year comes to less than six riyals a week.',
+            videosIncluded: 'Every video lesson for your exam, with its questions (SRTLE is questions only for now)',
             points: [
                 { icon: 'trending-down', title: 'A second attempt costs far more than a subscription' },
                 { icon: 'target', title: "Don't walk in blind to your own weak spots" },
@@ -330,8 +452,8 @@ const landingCopy = {
             currency: 'SAR / month',
             perMonth: 'Four months for SAR 129, down from 200 · SAR 299 for a year · group plans for study partners',
             included: [
-                'A full question bank for your exam — SMLE, SNLE or SDLE — updated continually',
-                'A clear explanation for every answer',
+                'A full question bank for your exam, updated continually',
+                'Written explanations for the answers',
                 'Focused, high-yield summaries',
                 'Timed mock exams under real exam conditions',
                 "Analytics that find your weak spots and let you drill your wrong questions until they're gone",
@@ -364,6 +486,12 @@ const landingCopy = {
             ],
             cta: 'Start with step one',
             ctaNote: 'Signing up takes under a minute',
+        },
+
+        // The closing band (website only).
+        start: {
+            title: 'Start in under a minute',
+            steps: ['Choose your exam', 'Create your account and confirm your email', 'Open your first lesson or your first 10 questions'],
         },
 
         ctaBand: {
