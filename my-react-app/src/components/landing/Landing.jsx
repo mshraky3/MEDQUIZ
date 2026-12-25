@@ -5,7 +5,7 @@ import Icon from '../common/Icon.jsx';
 import LessonDemo from './LessonDemo.jsx';
 import TopicBoard from './TopicBoard.jsx';
 import PlayMark from './PlayMark.jsx';
-import { Ecg, HeroStage, CountUp, TopicMarquee, HowItWorks } from './LandingVisuals.jsx';
+import { Ecg, HeroStage, Scoreboard, TopicMarquee, HowItWorks } from './LandingVisuals.jsx';
 import ExamCountdown from './ExamCountdown.jsx';
 import InstallPrompt from '../common/InstallPrompt.jsx';
 import Globals from '../../global.js';
@@ -145,6 +145,22 @@ const Landing = () => {
     return () => controller.abort();
   }, []);
 
+  // The four figures under the hero. The bank and deck counts are live; if they
+  // have not arrived, a floor that was true on 26 Dec 2026 is shown with a "+".
+  const answered = liveStats?.questionsAnsweredThisMonth || 0;
+  const scores = [
+    { key: 'bank', icon: 'clipboard', value: liveStats?.questionsTotal || 18600, plus: !liveStats, ...t.score.bank, to: '/questions' },
+    { key: 'videos', icon: 'monitor', value: videoTotal, ...t.score.videos },
+    // Real activity is the better third figure; a quiet month falls back to the decks.
+    answered >= 1000
+      ? { key: 'answered', icon: 'users', value: answered, ...t.score.answered }
+      : { key: 'answered', icon: 'book-open', value: liveStats?.summaryDecks || 40, plus: !liveStats, ...t.score.decks },
+    {
+      key: 'free', icon: 'zap', value: 10, ...t.score.free,
+      ...(user ? {} : { to: '/signup', onClick: () => trackSignupClick('stats') }),
+    },
+  ];
+
   // On phones the start button is pinned to the bottom, but only once the one in
   // the hero has scrolled away: two copies of it on the first screen is noise.
   const heroCta = useRef(null);
@@ -184,7 +200,8 @@ const Landing = () => {
       key: 'month',
       name: tierCopy.month.name,
       price: nd ? nd.plans.monthly : tierCopy.month.price,
-      note: tierCopy.month.note,
+      months: 1,
+      days: 30,
     },
     {
       key: 'four',
@@ -192,6 +209,7 @@ const Landing = () => {
       price: nd ? nd.plans.fourMonth.price : tierCopy.four.price,
       was: nd ? nd.plans.fourMonth.was : null,
       months: 4,
+      days: 120,
     },
     {
       key: 'year',
@@ -199,6 +217,7 @@ const Landing = () => {
       price: nd ? nd.plans.annual.price : tierCopy.year.price,
       was: nd ? nd.plans.annual.was : null,
       months: 12,
+      days: 365,
     },
   ];
   // Row 0 is the cost row in both languages; the videos come right after it.
@@ -349,12 +368,7 @@ const Landing = () => {
         </section>
 
         <div className="lx-wrap">
-          <ul className="lx-stats">
-            <li><strong><CountUp value={videoTotal} lang={lang} /></strong><span>{t.stats.videos}</span></li>
-            <li><strong><CountUp value={exams.length} lang={lang} /></strong><span>{t.stats.exams}</span></li>
-            <li><strong><CountUp value={10} lang={lang} /></strong><span>{t.stats.free}</span></li>
-            <li><strong><CountUp value={Number(t.value.amount)} lang={lang} /></strong><span>{t.stats.price}</span></li>
-          </ul>
+          <Scoreboard items={scores} lang={lang} />
         </div>
 
         {/* A live offer comes first: a visitor who arrives for the occasion
@@ -437,6 +451,15 @@ const Landing = () => {
               <p>{t.topics.body}</p>
             </div>
             <TopicBoard exams={exams} t={t.topics} lang={lang} isAuthenticated={isAuthenticated} onCta={trackSignupClick} />
+            <ul className="lx-feats">
+              {t.topics.features.map((f) => (
+                <li key={f.title}>
+                  <span aria-hidden="true"><Icon name={f.icon} size={24} /></span>
+                  <strong>{f.title}</strong>
+                  <p>{f.desc}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -462,19 +485,27 @@ const Landing = () => {
                 </div>
               </div>
               <div className="lx-tile is-bank">
-                <h3>{liveStats ? t.hero.liveQuestions(formatNumber(liveStats.questionsTotal, lang)) : t.inside.bank}</h3>
+                <h3>{t.inside.bank}</h3>
                 <p>{t.inside.bankDesc}</p>
+                <ul className="lx-modes">
+                  {t.inside.bankChips.map((chip) => <li key={chip}>{chip}</li>)}
+                </ul>
                 <Link to="/questions" className="lx-link">{t.inside.bankLink}</Link>
               </div>
               <div className="lx-tile is-decks">
                 <span className="lx-tile-icon" aria-hidden="true"><Icon name="book-open" size={28} /></span>
-                <h3>{liveStats?.summaryDecks > 0 ? t.hero.liveDecks(formatNumber(liveStats.summaryDecks, lang)) : t.inside.decks}</h3>
+                <h3>{t.inside.decks}</h3>
                 <p>{t.inside.decksDesc}</p>
+                <div className="lx-pages" aria-hidden="true"><span /><span /><span><i /><i /><i /><i /></span></div>
               </div>
               <div className="lx-tile is-mocks">
                 <span className="lx-tile-icon" aria-hidden="true"><Icon name="clock" size={28} /></span>
                 <h3>{t.inside.mocks}</h3>
                 <p>{t.inside.mocksDesc}</p>
+                {/* The exam's question grid: answered, marked for review, still to do. */}
+                <div className="lx-grid-q" aria-hidden="true">
+                  {Array.from({ length: 30 }, (_, i) => <i key={i} className={i === 6 || i === 15 ? 'is-flag' : i < 19 ? 'is-done' : undefined} />)}
+                </div>
                 <div className="lx-mocks">
                   {MOCK_EXAM_KEYS.map((key) => (
                     <Link key={key} to={`/mock-exam/${key}`} className="lx-link">{tm.promoTitle(MOCKS[key].exam)}</Link>
@@ -578,21 +609,24 @@ const Landing = () => {
                   {tier.key === 'year' && <span className="lx-best">{tierCopy.best}</span>}
                   <h3>{tier.name}</h3>
                   <p className="lx-amount"><strong>{tier.price}</strong> {tierCopy.unit}</p>
-                  <p className="lx-tier-note">
-                    {tier.months ? tierCopy.about(Math.round(Number(tier.price) / tier.months)) : tier.note}
+                  <p className="lx-tier-note">{tierCopy.perDay(Number(tier.price) / tier.days)}</p>
+                  {/* Arithmetic on the prices shown, not a claimed former price. */}
+                  <p className="lx-save">
+                    {tier.months > 1
+                      ? tierCopy.save(Number(tiers[0].price) * tier.months - Number(tier.price))
+                      : tierCopy.month.note}
                   </p>
-                  <p className="lx-was">{tier.was ? <>{tierCopy.was} <s>{tier.was}</s></> : null}</p>
+                  {tier.was && <p className="lx-was">{tierCopy.was} <s>{tier.was}</s></p>}
+                  <ul className="lx-perks">
+                    {t.value.perks.map((perk) => (
+                      <li key={perk}><Icon name="check" size={17} strokeWidth={3} aria-hidden="true" />{perk}</li>
+                    ))}
+                  </ul>
                   <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('price_card')}>{t.tracks.start}</Link>
                 </li>
               ))}
             </ul>
             <p className="lx-note lx-price-note">{t.value.note}</p>
-
-            <ul className="lx-included">
-              {[t.value.videosIncluded, ...t.value.included].map((item) => (
-                <li key={item}><Icon name="check" size={18} strokeWidth={3} aria-hidden="true" />{item}</li>
-              ))}
-            </ul>
 
             {SHOW_GROUP_PLANS && (
               <aside className="lx-price-card lx-group" aria-label={t.value.group.title}>

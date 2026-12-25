@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Icon from '../common/Icon.jsx';
 import PlayMark from './PlayMark.jsx';
 import useScrollReveal from './useScrollReveal.jsx';
-import { formatNumber } from '../../i18n';
+import { LocaleLink as Link, formatNumber } from '../../i18n';
 
 /**
  * The moving parts of the landing page, all drawn in code. Every animation
@@ -144,3 +144,30 @@ export const HowItWorks = ({ t, topics, lang }) => {
         </ol>
     );
 };
+
+/**
+ * The numbers, as four solid tiles. A tile is a link when there is somewhere to
+ * go from it. Every figure is counted (the database or videoCounts.js), never typed
+ * here; the caller passes a lower bound with `plus` when the count has not arrived.
+ */
+export const Scoreboard = ({ items, lang }) => (
+    <ul className="lx-score">
+        {items.map((item) => {
+            const body = (
+                <>
+                    <span className="lx-score-art" aria-hidden="true"><Icon name={item.icon} size={112} strokeWidth={1.4} /></span>
+                    <strong><CountUp value={item.value} lang={lang} />{item.plus && '+'}</strong>
+                    <b>{item.label}</b>
+                    <small>{item.sub}</small>
+                </>
+            );
+            return (
+                <li key={item.key} className={`is-${item.key}`}>
+                    {item.to
+                        ? <Link to={item.to} onClick={item.onClick}>{body}</Link>
+                        : <div>{body}</div>}
+                </li>
+            );
+        })}
+    </ul>
+);

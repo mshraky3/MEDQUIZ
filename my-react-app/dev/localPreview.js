@@ -133,7 +133,7 @@ const SAMPLES = {
 /** Sample numbers for the signed-in screens. They are invented, for layout only. */
 function sampleApi(url, track) {
     if (url.startsWith('/api/public/stats')) {
-        return { success: true, questionsTotal: 12345, summaryDecks: 40, contentUpdatedAt: '2026-12-23' };
+        return { success: true, questionsTotal: 18639, summaryDecks: 41, questionsAnsweredThisMonth: 14303, contentUpdatedAt: '2026-12-23' };
     }
     const own = SAMPLES[track];
     if (own && url.startsWith('/topic-analysis/')) return own.topics;

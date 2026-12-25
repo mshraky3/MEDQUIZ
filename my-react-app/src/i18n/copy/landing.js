@@ -130,7 +130,14 @@ const landingCopy = {
         },
 
         // The numbers under the hero (website only).
-        stats: { videos: 'درس فيديو', exams: 'اختبارات ترخيص', free: 'أسئلة مجانية للتجربة', price: 'ريالاً في الشهر' },
+        stats: { videos: 'درس فيديو' },
+        score: {
+            bank: { label: 'سؤال في البنك', sub: 'تجميعات كل شهر وبنك لكل اختبار' },
+            videos: { label: 'درس فيديو', sub: 'مع أسئلة بعد كل درس' },
+            answered: { label: 'سؤالاً حلّه الطلاب', sub: 'في آخر 30 يوماً على SQB' },
+            decks: { label: 'ملزمة ملخّصة', sub: 'على ما يتكرر في الاختبار' },
+            free: { label: 'أسئلة مجانية الآن', sub: 'بدون بطاقة دفع، ابدأ من هنا' },
+        },
 
         // Lesson, question, result (website only). The figures in the third
         // picture are an example and are labelled as one.
@@ -146,6 +153,12 @@ const landingCopy = {
 
         // The first lesson of every topic is free (website only).
         topics: {
+            features: [
+                { icon: 'check-circle', title: 'أسئلة بعد كل درس', desc: 'تجيب وأنت لسه فاكر، وتعرف أين أخطأت.' },
+                { icon: 'message-circle', title: 'ترجمة ونص مكتوب', desc: 'اقرأ مع الصوت، أو ارجع للجملة التي تريدها.' },
+                { icon: 'zap', title: 'السرعة التي تناسبك', desc: 'سرّع المراجعة أو أبطئ الجزء الصعب.' },
+                { icon: 'clock', title: 'تكمل من حيث وقفت', desc: 'على الجوال أو الكمبيوتر.' },
+            ],
             title: 'أول درس من كل تخصص مجاني',
             body: 'أنشئ حسابك وشاهد أول درس فيديو من كل تخصص في اختبارك، بلا اشتراك. ومع كل فيديو أسئلته.',
             pick: 'اختر الاختبار',
@@ -163,6 +176,7 @@ const landingCopy = {
             bank: 'بنك أسئلة لاختبارك',
             bankDesc: 'اختر التخصص وعدد الأسئلة والوقت، ثم أعد حلّ ما أخطأت فيه.',
             bankLink: 'اقرأ أسئلة مجانية بلا حساب',
+            bankChips: ['وضع المذاكرة', 'وضع الاختبار', 'مراجعة أخطائك', 'أنت تختار العدد والوقت'],
             recalls: 'تجميعات جديدة كل شهر',
             recallsDesc: 'أسئلة كتبها المتقدمون من ذاكرتهم بعد الاختبار، مرتّبة حسب الشهر.',
             recallsLink: 'كل التجميعات',
@@ -207,13 +221,15 @@ const landingCopy = {
             payOnce: 'ادفع مرة واحدة، ولا شيء يتجدد تلقائياً',
             payOnceBody: 'شهر أو أربعة أشهر أو سنة. السنة كاملة بأقل من ستة ريالات في الأسبوع.',
             videosIncluded: 'كل دروس الفيديو لاختبارك مع أسئلتها',
+            perks: ['كل دروس الفيديو لاختبارك', 'بنك الأسئلة والتجميعات', 'تفسيرات وملخصات', 'وضع المذاكرة والاختبار', 'تحليل نقاط ضعفك'],
             // The three price cards. Same numbers as amount / perMonth below;
             // landingPrices.test.js keeps them together.
             tiers: {
                 unit: 'ريالاً',
                 best: 'الأوفر',
                 was: 'بدلاً من',
-                about: (n) => `نحو ${n} ريالاً للشهر`,
+                perDay: (n) => (n < 1 ? 'أقل من ريال في اليوم' : `نحو ${n.toFixed(1)} ريال في اليوم`),
+                save: (n) => `توفّر ${n} ريالاً عن الدفع شهرياً`,
                 month: { name: 'شهر', price: '79', note: 'لمن اختباره قريب' },
                 four: { name: '4 أشهر', price: '179' },
                 year: { name: 'سنة كاملة', price: '299' },
@@ -408,7 +424,14 @@ const landingCopy = {
         },
 
         // The numbers under the hero (website only).
-        stats: { videos: 'video lessons', exams: 'licensing exams', free: 'free questions to try', price: 'SAR a month' },
+        stats: { videos: 'video lessons' },
+        score: {
+            bank: { label: 'questions in the bank', sub: 'New recalls monthly, a bank for every exam' },
+            videos: { label: 'video lessons', sub: 'With questions after every lesson' },
+            answered: { label: 'questions answered', sub: 'By students on SQB in the last 30 days' },
+            decks: { label: 'summary decks', sub: 'On what the exam keeps asking' },
+            free: { label: 'free questions now', sub: 'No card needed, start here' },
+        },
 
         // Lesson, question, result (website only).
         how: {
@@ -423,6 +446,12 @@ const landingCopy = {
 
         // The first lesson of every topic is free (website only).
         topics: {
+            features: [
+                { icon: 'check-circle', title: 'Questions after every lesson', desc: 'Answer while it is fresh and see what slipped.' },
+                { icon: 'message-circle', title: 'Subtitles and transcript', desc: 'Read along, or jump back to the line you need.' },
+                { icon: 'zap', title: 'Your own speed', desc: 'Go fast to revise, slow down for the hard part.' },
+                { icon: 'clock', title: 'Resume where you stopped', desc: 'On your phone or your computer.' },
+            ],
             title: 'The first lesson of every topic is free',
             body: 'Create an account and watch the first video lesson of every topic in your exam without subscribing. Each video comes with its own questions.',
             pick: 'Choose the exam',
@@ -440,6 +469,7 @@ const landingCopy = {
             bank: 'A question bank for your exam',
             bankDesc: 'Choose the topic, the number of questions and the time, then redo the ones you got wrong.',
             bankLink: 'Read free questions, no account',
+            bankChips: ['Study mode', 'Test mode', 'Redo your mistakes', 'You pick the count and time'],
             recalls: 'New recall sets every month',
             recallsDesc: 'Questions candidates wrote down from memory after their exam, arranged by month.',
             recallsLink: 'All recall sets',
@@ -484,11 +514,13 @@ const landingCopy = {
             payOnce: 'Pay once. Nothing renews by itself',
             payOnceBody: 'A month, four months or a year. A full year comes to less than six riyals a week.',
             videosIncluded: 'Every video lesson for your exam, with its questions',
+            perks: ['Every video lesson for your exam', 'The question bank and recalls', 'Explanations and summaries', 'Study mode and exam mode', 'Your weak spots, analysed'],
             tiers: {
                 unit: 'SAR',
                 best: 'Best value',
                 was: 'instead of',
-                about: (n) => `About SAR ${n} a month`,
+                perDay: (n) => (n < 1 ? 'Less than SAR 1 a day' : `About SAR ${n.toFixed(1)} a day`),
+                save: (n) => `Saves SAR ${n} over paying monthly`,
                 month: { name: 'One month', price: '79', note: 'For an exam that is close' },
                 four: { name: 'Four months', price: '179' },
                 year: { name: 'A full year', price: '299' },
