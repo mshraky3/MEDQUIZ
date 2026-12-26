@@ -125,7 +125,7 @@
 }
 
 .track-modal-option.is-selected .track-modal-option-icon {
-    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    background: var(--primary-color);
     color: #ffffff;
 }
 

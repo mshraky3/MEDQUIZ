@@ -1,16 +1,13 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../common/Icon.jsx';
 import Spinner from '../common/Spinner.jsx';
 import apiClient from '../../utils/apiClient.js';
 import { calculateBestWorstTopics } from '../../utils/topicStats.js';
 import BreakdownTable from './BreakdownTable.jsx';
-import QuestionAttemptsTable from './QuestionAttemptsTable';
-import LastQuizSummary from './LastQuizSummary';
-import QuizHistory from './QuizHistory';
-import FinalExams from './FinalExams';
+import WhatNext from './WhatNext.jsx';
+import reportCopy from './reportCopy.js';
 import { UserContext } from '../../UserContext';
-import { getTypeLabel } from '../../utils/typeLabels';
 import { getSourceLabel } from '../../utils/sourceLabels';
 import { userTrack, specialtiesOf, pick } from '../../utils/tracks.js';
 import { readQuizMode } from '../../utils/quizMode.js';
@@ -19,6 +16,14 @@ import analysisCopy from '../../i18n/copy/analysis.js';
 import './Analysis.css';
 // The report panels' shared stylesheet (tables, session lists, reviews).
 import './analysisPanels.css';
+
+// The details are closed at first, so each one loads when it is opened.
+const QuizHistory = lazy(() => import('./QuizHistory'));
+const FinalExams = lazy(() => import('./FinalExams'));
+const LastQuiz = lazy(() => import('./LastQuiz.jsx'));
+
+// How many of the latest wrong answers are read to find the weak topic.
+const WRONG_SAMPLE = 100;
 
 // Every quiz-start call site in the app (QUIZS.jsx, QuizLauncher.jsx) uses
 // this same sentinel for "the unified bank, no specific monthly collection" —
@@ -34,22 +39,21 @@ function accuracyTone(pct) {
   return 'low';
 }
 
-const SECTION_IDS = ['an-specialties', 'an-sources', 'an-activity', 'an-mocks', 'an-last'];
-
-const Section = ({ id, title, count, hint, children }) => (
-  <section className="an-sec" id={id} aria-labelledby={`${id}-title`}>
-    <div className="an-sec-head">
-      <h2 className="an-sec-title" id={`${id}-title`}>{title}</h2>
-      {count != null && <span className="an-sec-count">{count}</span>}
-      {hint && <p className="an-sec-hint">{hint}</p>}
-    </div>
-    {children}
-  </section>
-);
+/** One closed part of the report. What is inside is built the first time it opens. */
+const Details = ({ id, title, open, children }) => {
+  const [seen, setSeen] = useState(Boolean(open));
+  return (
+    <details className="an-fold" id={id} open={open || undefined} onToggle={(e) => { if (e.currentTarget.open) setSeen(true); }}>
+      <summary>{title}<Icon name="chevron-down" size={20} aria-hidden="true" /></summary>
+      {seen && <div className="an-fold-body"><Suspense fallback={<Spinner size="md" />}>{children}</Suspense></div>}
+    </details>
+  );
+};
 
 const Analysis = () => {
   const { user } = useContext(UserContext);
   const t = useCopy(analysisCopy);
+  const tr = useCopy(reportCopy);
   const { lang, dir } = useLang();
   const navigate = useNavigate();
   const location = useLocation();
@@ -60,7 +64,7 @@ const Analysis = () => {
   // view — the one surviving use of the old per-tab navigation state.
   const jumpToMocks = location.state?.activeTab === 'final-exams';
 
-  // Same signal SummariesPage/AccountPage use — never a lockout, just what
+  // Same signal StudyPage/AccountPage use — never a lockout, just what
   // gates the (paid, irreversible) "start over" button below.
   const isSubscriber = user?.accessAllowed !== false;
 
@@ -68,17 +72,15 @@ const Analysis = () => {
   const [streakData, setStreakData] = useState(null);
   const [topicAnalysis, setTopicAnalysis] = useState([]);
   const [progress, setProgress] = useState(null);
-  const [lastQuizAttempts, setLastQuizAttempts] = useState([]);
-  const [wrongCount, setWrongCount] = useState(null);
+  const [wrong, setWrong] = useState({ rows: [], total: 0 });
   const [examInfo, setExamInfo] = useState(null);
   // { topicsRead, topicsTotal } — how much of the summaries the student has
-  // worked through. See the sync in components/summaries/SummariesPage.jsx.
+  // worked through. See the sync in components/study/LessonPanel.jsx.
   const [summaryCoverage, setSummaryCoverage] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeSec, setActiveSec] = useState(SECTION_IDS[0]);
 
   const [showResetModal, setShowResetModal] = useState(false);
   const [resetConfirm, setResetConfirm] = useState('');
@@ -86,42 +88,29 @@ const Analysis = () => {
   const [resetError, setResetError] = useState('');
 
   const fetchAll = useCallback(async (signal) => {
-    try {
-      const [uaRes, streakRes, topicsRes, wrongRes, examRes, sumRes, progRes] = await Promise.all([
-        apiClient.get(`/user-analysis/${id}`, { signal }),
-        apiClient.get(`/user-streaks/${id}`, { signal }),
-        apiClient.get(`/topic-analysis/user/${id}`, { signal }),
-        // limit=1: the count (`total`) is what this needs, not the rows.
-        apiClient.get(`/wrong-questions/user/${id}`, { params: { limit: 1 }, signal }),
-        apiClient.get('/api/exam-date', { signal }),
-        // These two are not worth failing the page over — every other part of
-        // the report still renders without them, so they resolve to null.
-        apiClient.get('/api/summaries', { signal }).catch(() => null),
-        apiClient.get(`/quiz-sessions/progress/${id}`, { signal }).catch(() => null),
-      ]);
-
-      setUserAnalysis(uaRes.data);
-      setStreakData(streakRes.data);
-      setTopicAnalysis(topicsRes.data || []);
-      setWrongCount(wrongRes.data?.total ?? 0);
-      setExamInfo(examRes.data?.exam || null);
-      setProgress(progRes?.data || null);
-
+    const get = (url, options) => apiClient.get(url, { signal, ...options });
+    // These fill in on their own: the report is readable, and useful, without them.
+    get(`/user-streaks/${id}`).then((r) => setStreakData(r.data)).catch(() => {});
+    get('/api/exam-date').then((r) => setExamInfo(r.data?.exam || null)).catch(() => {});
+    get(`/quiz-sessions/progress/${id}`).then((r) => setProgress(r.data || null)).catch(() => {});
+    get('/api/summaries').then((r) => {
       // page_count is only known for decks somebody has opened, so the
       // denominator fills in over time. Shown without one until then.
-      const decks = sumRes?.data?.summaries || [];
+      const decks = r.data?.summaries || [];
       setSummaryCoverage(decks.length ? {
         topicsRead: decks.reduce((n, s) => n + (s.progress?.max_page_reached || 0), 0),
         topicsTotal: decks.reduce((n, s) => n + (s.page_count || 0), 0),
       } : null);
-
-      const latestQuizId = uaRes.data?.latest_quiz?.id;
-      if (latestQuizId) {
-        const attemptsRes = await apiClient.get(`/question-attempts/session/${latestQuizId}`, { signal });
-        setLastQuizAttempts(attemptsRes.data || []);
-      } else {
-        setLastQuizAttempts([]);
-      }
+    }).catch(() => {});
+    try {
+      const [uaRes, topicsRes, wrongRes] = await Promise.all([
+        get(`/user-analysis/${id}`),
+        get(`/topic-analysis/user/${id}`),
+        get(`/wrong-questions/user/${id}`, { params: { limit: WRONG_SAMPLE } }),
+      ]);
+      setUserAnalysis(uaRes.data);
+      setTopicAnalysis(topicsRes.data || []);
+      setWrong({ rows: wrongRes.data?.wrongQuestions || [], total: wrongRes.data?.total ?? 0 });
       setLoadError(null);
     } catch (err) {
       if (err.code === 'ERR_CANCELED' || err.name === 'CanceledError') return;
@@ -158,20 +147,6 @@ const Analysis = () => {
     if (loading || !jumpToMocks) return;
     document.getElementById('an-mocks')?.scrollIntoView({ block: 'start' });
   }, [loading, jumpToMocks]);
-
-  // Desktop rail: highlight the section currently under the reading line.
-  useEffect(() => {
-    if (loading || typeof IntersectionObserver === 'undefined') return undefined;
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((e) => e.isIntersecting);
-      if (visible.length) setActiveSec(visible[0].target.id);
-    }, { rootMargin: '-20% 0px -70% 0px' });
-    SECTION_IDS.forEach((sid) => {
-      const el = document.getElementById(sid);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, [loading]);
 
   const { worst } = useMemo(() => calculateBestWorstTopics(topicAnalysis), [topicAnalysis]);
 
@@ -260,7 +235,6 @@ const Analysis = () => {
 
   const sc = t.scorecard;
   const hasAnswers = (userAnalysis?.total_questions_answered || 0) > 0;
-  const worstLabel = worst ? getTypeLabel(worst.question_type, lang) : null;
   const coveragePct = progress?.totalQuestions > 0
     ? (progress.answeredQuestions / progress.totalQuestions) * 100
     : null;
@@ -270,18 +244,10 @@ const Analysis = () => {
       : examDays === 0 ? sc.examToday
         : `${fmt(examDays)} ${sc.day}`;
 
-  const sections = [
-    { id: 'an-specialties', label: t.sections.specialties },
-    { id: 'an-sources', label: t.sections.sources },
-    { id: 'an-activity', label: t.sections.activity },
-    { id: 'an-mocks', label: t.sections.mockExams },
-    { id: 'an-last', label: t.sections.lastQuiz },
-  ];
-
   const minutes = (seconds) => (seconds ? (seconds / 60).toFixed(1) : 0);
 
   return (
-    <div className="an-wrapper fade-in" dir={dir}>
+    <div className="an-wrapper sx" dir={dir}>
       <div className="an-head">
         <h1 className="an-page-title">{t.title}</h1>
         <button type="button" className="an-refresh" onClick={handleRefresh} disabled={refreshing}>
@@ -289,145 +255,85 @@ const Analysis = () => {
         </button>
       </div>
 
-      <div className="an-layout">
-        <nav className="an-nav" aria-label={t.sections.jump}>
-          <p className="an-nav-label">{t.sections.jump}</p>
-          {sections.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`an-nav-link${activeSec === s.id ? ' is-on' : ''}`}
-              aria-current={activeSec === s.id ? 'true' : undefined}
-              onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            >
-              {s.label}
-            </button>
-          ))}
-        </nav>
+      {!hasAnswers ? (
+        <section className="an-empty">
+          <h2>{sc.emptyTitle}</h2>
+          <p>{sc.emptyBody}</p>
+          <button type="button" onClick={() => practise('mix')}>{sc.emptyCta}</button>
+        </section>
+      ) : (
+        <>
+          <WhatNext
+            user={user}
+            track={track}
+            wrong={wrong.rows}
+            wrongCount={wrong.total}
+            worst={worst}
+            isSubscriber={isSubscriber}
+            onPractise={practise}
+          />
 
-        <div className="an-main">
-          <section className="an-score" aria-label={sc.accuracy}>
-            {!hasAnswers ? (
-              <div className="an-score-empty">
-                <h2>{sc.emptyTitle}</h2>
-                <p>{sc.emptyBody}</p>
-                <button type="button" className="an-score-cta" onClick={() => navigate('/quizs', { state: { id } })}>
-                  {sc.emptyCta}
-                </button>
+          <section className="an-nums" aria-label={tr.numbers}>
+            <div className="is-main">
+              <b className={`tone-${accuracyTone(overallAccuracy)}`}><bdi>{overallAccuracy == null ? '—' : `${overallAccuracy.toFixed(0)}%`}</bdi></b>
+              <span>{sc.accuracy}</span>
+            </div>
+            {coveragePct != null && (
+              <div>
+                <b><bdi>{coveragePct > 0 && coveragePct < 1 ? '<1' : coveragePct.toFixed(0)}%</bdi></b>
+                <span>{sc.coverage}</span>
               </div>
-            ) : (
-              <>
-                <div className="an-score-top">
-                  <div className="an-score-main">
-                    <span className={`an-score-pct tone-${accuracyTone(overallAccuracy)}`}>
-                      <bdi>{overallAccuracy == null ? '—' : `${overallAccuracy.toFixed(0)}%`}</bdi>
-                    </span>
-                    <span className="an-score-cap">{sc.accuracy}</span>
-                  </div>
-                  <div className="an-score-side">
-                    <div className="an-score-fig">
-                      <span className="an-score-val"><bdi>{examValue}</bdi></span>
-                      <span className="an-score-cap">{sc.exam}</span>
-                    </div>
-                    <div className="an-score-fig">
-                      <span className="an-score-val"><bdi>{fmt(streakData?.current_streak ?? 0)}</bdi></span>
-                      <span className="an-score-cap">{sc.streak}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {coveragePct != null && (
-                  <>
-                    <div className="an-score-meter" role="img" aria-label={`${t.report.coverage} ${coveragePct.toFixed(0)}%`}>
-                      <div className="an-score-meter-fill" style={{ width: `${Math.min(100, coveragePct)}%` }} />
-                    </div>
-                    <p className="an-score-cover">
-                      <bdi>{t.report.covered(fmt(progress.answeredQuestions), fmt(progress.totalQuestions))}</bdi>
-                      {' · '}<bdi>{coveragePct.toFixed(0)}%</bdi> {sc.coverage}
-                    </p>
-                  </>
-                )}
-
-                <div className="an-score-acts">
-                  {worst && (
-                    <div className="an-score-act">
-                      <p>
-                        {t.nextStep.weakestLabel}: <b>{worstLabel}</b>{' '}
-                        <span className={`tone-${accuracyTone(worst.accuracy)}`}>
-                          <bdi>{Number(worst.accuracy).toFixed(0)}%</bdi>
-                        </span>
-                      </p>
-                      <button type="button" className="an-score-cta" onClick={() => practise(worst.question_type)}>
-                        {t.nextStep.cta(worstLabel)}
-                      </button>
-                    </div>
-                  )}
-                  {wrongCount > 0 && (
-                    <div className="an-score-act">
-                      <p>{t.nextStep.wrongCount(wrongCount)}</p>
-                      <button type="button" className="an-score-alt" onClick={() => navigate('/wrong-questions')}>
-                        {t.actions.reviewWrong}
-                      </button>
-                    </div>
-                  )}
-                  {summaryCoverage != null && summaryCoverage.topicsRead > 0 && (
-                    <div className="an-score-act">
-                      <p>
-                        {summaryCoverage.topicsTotal >= summaryCoverage.topicsRead && summaryCoverage.topicsTotal > 0
-                          ? t.nextStep.summaryCoverage(summaryCoverage.topicsRead, summaryCoverage.topicsTotal)
-                          : t.nextStep.summaryRead(summaryCoverage.topicsRead)}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </>
+            )}
+            <div><b><bdi>{fmt(streakData?.current_streak ?? 0)}</bdi></b><span>{sc.streak}</span></div>
+            <div><b><bdi>{examValue}</bdi></b><span>{sc.exam}</span></div>
+            {summaryCoverage?.topicsRead > 0 && (
+              <p>
+                <Icon name="book-open" size={17} aria-hidden="true" />
+                {summaryCoverage.topicsTotal >= summaryCoverage.topicsRead
+                  ? t.nextStep.summaryCoverage(summaryCoverage.topicsRead, summaryCoverage.topicsTotal)
+                  : t.nextStep.summaryRead(summaryCoverage.topicsRead)}
+              </p>
             )}
           </section>
+        </>
+      )}
 
-          <Section id="an-specialties" title={t.sections.specialties} hint={t.sections.specialtiesHint}>
-            <BreakdownTable rows={specialtyRows} onPractise={(row) => practise(row.key)} />
-          </Section>
+      <section className="an-sec" aria-labelledby="an-specialties-title">
+        <div className="an-sec-head">
+          <h2 className="an-sec-title" id="an-specialties-title">{t.sections.specialties}</h2>
+          <p className="an-sec-hint">{t.sections.specialtiesHint}</p>
+        </div>
+        <BreakdownTable rows={specialtyRows} onPractise={(row) => practise(row.key)} />
+      </section>
 
-          {sourceRows.length > 0 && (
-            <Section id="an-sources" title={t.sections.sources}>
-              <BreakdownTable rows={sourceRows} />
-            </Section>
+      <section className="an-sec" aria-label={tr.details}>
+        {sourceRows.length > 0 && (
+          <Details id="an-sources" title={t.sections.sources}><BreakdownTable rows={sourceRows} /></Details>
+        )}
+        <Details id="an-activity" title={t.sections.activity}>
+          {hasAnswers && (
+            <div className="ap-strip an-activity-figs">
+              <div className="ap-figures">
+                {[
+                  { k: 'sessions', value: fmt(userAnalysis.total_quizzes ?? 0), label: t.activity.sessions },
+                  { k: 'answered', value: fmt(userAnalysis.total_questions_answered ?? 0), label: t.activity.answered },
+                  { k: 'time', value: `${minutes(userAnalysis.total_duration)} ${t.activity.minutes}`, label: t.activity.totalTime },
+                  { k: 'avg', value: `${minutes(userAnalysis.avg_duration)} ${t.activity.minutes}`, label: t.activity.avgSession },
+                  { k: 'longest', value: `${fmt(streakData?.longest_streak ?? 0)} ${t.activity.days}`, label: t.activity.longestStreak },
+                ].map((f) => (
+                  <div className="ap-figure" key={f.k}>
+                    <b><bdi>{f.value}</bdi></b>
+                    <span>{f.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
-
-          <Section id="an-activity" title={t.sections.activity}>
-            {hasAnswers && (
-              <div className="ap-strip an-activity-figs">
-                <div className="ap-figures">
-                  {[
-                    { k: 'sessions', value: fmt(userAnalysis.total_quizzes ?? 0), label: t.activity.sessions },
-                    { k: 'answered', value: fmt(userAnalysis.total_questions_answered ?? 0), label: t.activity.answered },
-                    { k: 'time', value: `${minutes(userAnalysis.total_duration)} ${t.activity.minutes}`, label: t.activity.totalTime },
-                    { k: 'avg', value: `${minutes(userAnalysis.avg_duration)} ${t.activity.minutes}`, label: t.activity.avgSession },
-                    { k: 'longest', value: `${fmt(streakData?.longest_streak ?? 0)} ${t.activity.days}`, label: t.activity.longestStreak },
-                  ].map((f) => (
-                    <div className="ap-figure" key={f.k}>
-                      <b><bdi>{f.value}</bdi></b>
-                      <span>{f.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            <QuizHistory userId={id} />
-          </Section>
-
-          <Section id="an-mocks" title={t.sections.mockExams}>
-            <FinalExams userId={id} />
-          </Section>
-
-          <Section id="an-last" title={t.sections.lastQuiz}>
-            <LastQuizSummary latest_quiz={userAnalysis?.latest_quiz} onRefresh={handleRefresh} />
-            {userAnalysis?.latest_quiz?.id && (
-              <div className="an-last-reviews">
-                <QuestionAttemptsTable questionAttempts={lastQuizAttempts} />
-              </div>
-            )}
-          </Section>
+          <QuizHistory userId={id} />
+        </Details>
+        <Details id="an-mocks" title={t.sections.mockExams} open={jumpToMocks}><FinalExams userId={id} /></Details>
+        <Details id="an-last" title={t.sections.lastQuiz}><LastQuiz quiz={userAnalysis?.latest_quiz} onRefresh={handleRefresh} /></Details>
+      </section>
 
           {loadError && (
             <div className="an-error-inline">
@@ -461,8 +367,6 @@ const Analysis = () => {
               </button>
             </div>
           )}
-        </div>
-      </div>
 
       {showResetModal && (
         <div className="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">

@@ -1,21 +1,20 @@
+import { safeGetItem, safeSetItem } from '../../utils/safeStorage.js';
 import React, { useEffect, useState, useContext } from 'react';
 import apiClient from '../../utils/apiClient.js';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { track } from '@vercel/analytics';
 import './QUIZS.css';
 import './QuizsHub.css';
 
 import Icon from '../common/Icon.jsx';
-import QuizLauncher from './QuizLauncher.jsx';
+import Spinner from '../common/Spinner.jsx';
+import BankBox, { useStartQuiz } from './BankBox.jsx';
+import studyCopy from '../study/studyCopy.js';
 import ResumeCard from './ResumeCard.jsx';
 import AndroidTestersHubCard from '../landing/AndroidTestersHubCard.jsx';
 import { UserContext } from '../../UserContext';
 import { getTypeLabel } from '../../utils/typeLabels';
-import { getSourceLabel } from '../../utils/sourceLabels';
-import { telegramUrl, trackExamName } from '../../utils/telegramChannels.js';
-import { trackTelegramClick } from '../../utils/telegramClick.js';
-import { featuredSourceFor, specialtiesOf, userTrack, examLabel, trackLabel, normalizeTrack } from '../../utils/tracks.js';
-import { readQuizMode } from '../../utils/quizMode.js';
+import { specialtiesOf, userTrack, examLabel, trackLabel, normalizeTrack } from '../../utils/tracks.js';
+import { clampPct } from '../../utils/bankProgress.js';
 import { useCopy, useLang, formatNumber } from '../../i18n';
 import quizCopy from '../../i18n/copy/quiz.js';
 import SpecialtyTabs from '../videos/SpecialtyTabs.jsx';
@@ -23,8 +22,8 @@ import VideoStage from '../videos/VideoStage.jsx';
 import videoCopy from '../videos/videoCopy.js';
 import { VIDEO_SECTION, isDone, nextUp, typeOfSection, useProgress, useVideoLibrary } from '../videos/videoData.js';
 
-// Single unified bank — see QuizLauncher.jsx.
-const SOURCE = 'MidgardGameBoy';
+// The custom quiz is its own screen, so it loads when it is opened.
+const QuizLauncher = React.lazy(() => import('./QuizLauncher.jsx'));
 
 // Below this many answered questions, an accuracy figure is noise: 100% off
 // eight questions is not a strength and 0% off two is not a weakness. Under
@@ -32,6 +31,18 @@ const SOURCE = 'MidgardGameBoy';
 // grey rather than being coloured as good or bad, and it cannot nominate a
 // specialty as the weakest one.
 const MIN_ACCURACY_SAMPLE = 10;
+
+// What the server last said about this account's collections. It draws the page
+// at once on the next visit; the fresh answer replaces it a moment later.
+const contentKey = (id) => `sqb.hub.${id}`;
+const lastContent = (id) => {
+    try {
+        const saved = JSON.parse(safeGetItem(contentKey(id)) || 'null');
+        return saved && typeof saved === 'object' ? saved : null;
+    } catch {
+        return null;
+    }
+};
 
 /**
  * The post-login home. The question bank first (recalls, quick quiz, custom,
@@ -46,6 +57,7 @@ const QUIZS = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const t = useCopy(quizCopy).hub;
+    const tst = useCopy(studyCopy);
     const { lang, dir } = useLang();
     // Resolve id from context first so a hard refresh (no router state) still works.
     const id = user?.id || location.state?.id || location.state?.user?.id;
@@ -55,7 +67,6 @@ const QUIZS = () => {
     // (which navigates to /quizs) only actually changes anything, and can
     // hand control back to the hub, if the launcher's URL differs from it.
     const view = new URLSearchParams(location.search).get('view') === 'custom' ? 'launcher' : 'hub';
-    const openLauncher = () => navigate({ pathname: '/quizs', search: '?view=custom' });
     const [stats, setStats] = useState(null);
     const [topics, setTopics] = useState([]);
     // How many questions this student has got wrong. The review list used to
@@ -69,7 +80,7 @@ const QUIZS = () => {
     // track's bank is still being loaded — the nursing bank starts out empty,
     // and a hub full of live-looking buttons that all lead to "0 questions"
     // would be worse than saying so plainly.
-    const [content, setContent] = useState(null);
+    const [content, setContent] = useState(() => lastContent(id));
 
     // Display order of the mastery rows: this student's own specialties.
     const myTrack = userTrack(user);
@@ -122,6 +133,7 @@ const QUIZS = () => {
         if (!aliveRef.current) return;
         if (contentRes.status === 'fulfilled') {
             setContent(contentRes.value.data);
+            safeSetItem(contentKey(id), JSON.stringify(contentRes.value.data));
             // The server is the authority on which track this account is on.
             // An admin can move an account at any time, and the stored session
             // object would otherwise keep labelling the UI with the old track
@@ -148,20 +160,8 @@ const QUIZS = () => {
 
     useEffect(() => { load(); }, [load]);
 
-    const startQuiz = (types) => {
-        try { track('hub_start_quiz', { types, source: SOURCE }); } catch (e) { /* analytics is best-effort */ }
-        // The hub's quick start skips the launcher, so it reads the saved
-        // study/exam preference directly — without this it would silently
-        // start every quick quiz in exam mode.
-        navigate('/quiz/10', { state: { id, types, source: SOURCE, timer: null, mode: readQuizMode() } });
-    };
-
-    // One tap from a collection tile to a 10-question quiz drawn from just that
-    // collection (same defaults as the quick start, different source).
-    const startQuizFrom = (source) => {
-        try { track('hub_start_source', { source }); } catch (e) { /* analytics is best-effort */ }
-        navigate('/quiz/10', { state: { id, types: 'mix', source, timer: null, mode: readQuizMode() } });
-    };
+    const start = useStartQuiz();
+    const startQuiz = (types) => start({ types });
 
     // Deliberately NOT wrapped in .quiz-selection. That class restyles bare
     // h1/p (18px body, 2.5rem bottom margins, a centred entrance animation)
@@ -170,7 +170,7 @@ const QUIZS = () => {
     // half again too large under 40px of dead space. The launcher owns its
     // page now; see .ql-page in QuizLauncher.css.
     if (view === 'launcher') {
-        return <QuizLauncher id={id} contentStatus={content} />;
+        return <React.Suspense fallback={<Spinner fullScreen />}><QuizLauncher id={id} contentStatus={content} /></React.Suspense>;
     }
 
     // Usernames are often full email addresses. Take the local part first,
@@ -188,14 +188,14 @@ const QUIZS = () => {
         const hit = topics.find((t) => t.question_type === key);
         const answered = hit ? parseInt(hit.total_answered, 10) || 0 : 0;
         const accuracy = hit ? Math.round(parseFloat(hit.accuracy) || 0) : 0;
-        // Pool size for this specialty. This is the number the old ring left
-        // out, which is how "100%" could sit on top of eight answered
-        // questions and read as "topic finished".
         const total = content?.questionsByType?.[key] || 0;
         const available = !content || total > 0;
         return {
             key, icon, label: getTypeLabel(key, lang),
             answered, accuracy, available, total,
+            // How much of the specialty is finished: distinct questions, counted
+            // by the server. Never the accuracy, which reads as "topic finished".
+            done: clampPct(content?.progressByType?.[key]),
             solidSample: answered >= MIN_ACCURACY_SAMPLE,
         };
     });
@@ -215,21 +215,13 @@ const QUIZS = () => {
         : null;
     const startable = rows.filter((r) => r.available && r.total > 0);
     const leastCoveredKey = !weakestKey && startable.length > 0
-        ? startable.reduce((a, b) => (a.answered / a.total <= b.answered / b.total ? a : b)).key
+        ? startable.reduce((a, b) => (a.done <= b.done ? a : b)).key
         : null;
     const suggestKey = weakestKey || leastCoveredKey;
 
     const fmt = (n) => formatNumber(n, lang);
     // Forward is leftwards in Arabic.
     const arrow = dir === 'rtl' ? 'chevron-left' : 'chevron-right';
-
-    // The collections this track can practise from, straight from the server.
-    const sources = Array.isArray(content?.selectableSources) ? content.selectableSources : [];
-    const featuredSource = sources.find((x) => x.key === featuredSourceFor(myTrack)) || null;
-    // "December 2026 Recalls (1–20 Dec)": the dates go on the second line.
-    const [recallName, recallDates] = featuredSource
-        ? getSourceLabel(featuredSource.key, lang).replace(/\)$/, '').split(' (')
-        : [];
 
     // The folder opens where they left off: the specialty of the video to
     // continue, or, on a track without videos yet, the one that needs work.
@@ -242,8 +234,8 @@ const QUIZS = () => {
     const anyReady = films ? films.videos.some((v) => v.ready) : false;
     const watched = films ? films.videos.filter((v) => isDone(progress, v)).length : 0;
 
-    const bankTotal = rows.reduce((sum, r) => sum + r.total, 0);
-    const share = open && open.total > 0 ? Math.min(100, (open.answered / open.total) * 100) : 0;
+    // Percentages wait for the server's numbers rather than flashing 0%.
+    const doneNote = (pct) => (content ? t.doneShort(fmt(pct)) : '\u00a0');
 
     return (
         <div className="quiz-selection hubx sx" dir={dir}>
@@ -252,7 +244,7 @@ const QUIZS = () => {
                     <h1>{firstName
                         ? <>{t.greetingNamePrefix}<bdi>{firstName}</bdi>{t.greetingNameSuffix}</>
                         : t.greeting}</h1>
-                    {hasHistory && <p>{t.homeStat(fmt(stats.total_questions_answered), fmt(Math.round(stats.avg_accuracy)))}</p>}
+                    {(loading || hasHistory) && <p>{hasHistory ? t.homeStat(fmt(stats.total_questions_answered), fmt(Math.round(stats.avg_accuracy))) : '\u00a0'}</p>}
                 </div>
                 <button type="button" className="h-analytics" onClick={() => navigate('/analysis', { state: { id } })}>
                     <Icon name="bar-chart" size={19} aria-hidden="true" />
@@ -297,40 +289,7 @@ const QUIZS = () => {
             )}
 
             {/* Everything that starts questions lives in this one box. */}
-            <section className="h-bank" aria-labelledby="h-bank-t">
-                <div className="h-title">
-                    <h2 id="h-bank-t">{t.bankTitle}</h2>
-                    {bankTotal > 0 && <span>{t.bankCount(fmt(bankTotal))}</span>}
-                </div>
-                <div className={`h-starts${featuredSource && !bankEmpty ? ' has-recall' : ''}`}>
-                    {/* The newest recalls: the exam's own words, so marker yellow. */}
-                    {featuredSource && !bankEmpty && (
-                        <button type="button" className="h-recall" onClick={() => startQuizFrom(featuredSource.key)}>
-                            <span className="h-recall-text">
-                                <strong><bdi>{recallName}</bdi></strong>
-                                <span>
-                                    {featuredSource.total > 0 && <span>{t.recallCount(fmt(featuredSource.total))}</span>}
-                                    {recallDates && <bdi>{recallDates}</bdi>}
-                                </span>
-                            </span>
-                            <span className="h-recall-go">{t.recallStart}<Icon name={arrow} size={18} aria-hidden="true" /></span>
-                        </button>
-                    )}
-                    <button type="button" className="h-quick" onClick={() => startQuiz('mix')} disabled={bankEmpty}>
-                        <Icon name="zap" size={26} aria-hidden="true" />
-                        <span><strong>{t.quickShort}</strong><small>{bankEmpty ? t.unavailable : t.quickStartHint}</small></span>
-                        <Icon name={arrow} size={20} aria-hidden="true" />
-                    </button>
-                    <button type="button" className="h-custom" onClick={openLauncher} disabled={bankEmpty}>
-                        <Icon name="settings" size={22} aria-hidden="true" />
-                        <span><strong>{t.customShort}</strong><small>{t.customHint}</small></span>
-                    </button>
-                    <button type="button" className="h-wrong" onClick={() => navigate('/wrong-questions')}>
-                        <Icon name="x-circle" size={22} aria-hidden="true" />
-                        <span><strong>{t.wrongShort}</strong><small>{wrongCount === null ? '\u00a0' : wrongCount > 0 ? t.wrongWaiting(fmt(wrongCount)) : t.wrongNone}</small></span>
-                    </button>
-                </div>
-            </section>
+            <BankBox content={content} wrongCount={wrongCount} />
 
             <section className="h-study folder" aria-labelledby="h-study-t">
                 <h2 id="h-study-t">{t.specialtyTitle}</h2>
@@ -342,10 +301,9 @@ const QUIZS = () => {
                             <Icon name={r.icon} size={22} aria-hidden="true" />
                             <span>
                                 <strong>{r.key === suggestKey ? t.practiseName(r.label) : r.label}</strong>
-                                <small>{loading ? '\u00a0' : !r.available ? t.unavailable : t.tenDone(fmt(r.answered), fmt(r.total))}</small>
+                                <small>{!r.available ? t.unavailable : <>{doneNote(r.done)}{r.answered > 0 && <> · {t.rightShort(fmt(r.accuracy))}</>}</>}</small>
                                 {!loading && r.key === suggestKey && <small>{r.key === weakestKey ? t.weakestNote : t.leastNote}</small>}
                             </span>
-                            {r.answered > 0 && <bdi>{fmt(r.accuracy)}%</bdi>}
                             <Icon name={arrow} size={18} aria-hidden="true" />
                         </button>
                     ))}
@@ -362,7 +320,7 @@ const QUIZS = () => {
                             icon: r.icon,
                             label: (hasVideos && vt.shortNames[VIDEO_SECTION[r.key]]) || r.label,
                             title: r.label,
-                            note: r.answered > 0 ? t.rightShort(fmt(r.accuracy)) : '',
+                            note: content ? doneNote(r.done) : '',
                         }))}
                     />
 
@@ -370,8 +328,12 @@ const QUIZS = () => {
                         <div className={`h-desk${hasVideos ? ' has-stage' : ''}`} role="tabpanel" aria-label={open.label}>
                             <div className="h-qs">
                                 <h3>{t.specialtyQuestions(open.label)}</h3>
-                                <p>{loading ? '\u00a0' : !open.available ? t.unavailable : t.tenDone(fmt(open.answered), fmt(open.total))}</p>
-                                <span className="h-bar" aria-hidden="true"><i style={{ width: `${share}%` }} /></span>
+                                <p>
+                                    {!open.available ? t.unavailable : (
+                                        <><b className="h-done">{doneNote(open.done)}</b>{open.answered > 0 && <span>{t.rightShort(fmt(open.accuracy))}</span>}</>
+                                    )}
+                                </p>
+                                <span className="h-bar" aria-hidden="true"><i style={{ width: `${open.done}%` }} /></span>
                                 {!loading && open.key === suggestKey && (
                                     <p className="h-note">{open.key === weakestKey ? t.weakestNote : t.leastNote}</p>
                                 )}
@@ -405,25 +367,11 @@ const QUIZS = () => {
                 )}
             </section>
 
-            <nav className="h-more">
-                <button type="button" onClick={() => navigate('/summaries')}>
-                    <Icon name="book-open" size={21} aria-hidden="true" />
-                    <span>{t.stepSummariesTitle}</span>
-                    <Icon name={arrow} size={18} aria-hidden="true" />
-                </button>
-                {trackExamName(myTrack) && (
-                    <a
-                        href={telegramUrl(myTrack)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackTelegramClick(myTrack, 'study_home')}
-                    >
-                        <Icon name="telegram" size={21} aria-hidden="true" />
-                        <span>{t.telegramCtaTitle}</span>
-                        <Icon name={arrow} size={18} aria-hidden="true" />
-                    </a>
-                )}
-            </nav>
+            <Link className="h-lessons" to="/summaries">
+                <Icon name="book-open" size={26} aria-hidden="true" />
+                <span><strong>{tst.title}</strong><small>{hasVideos ? tst.sub : tst.subNoVideo}</small></span>
+                <Icon name={arrow} size={22} aria-hidden="true" />
+            </Link>
 
             {/* Android testers offer: one line, after everything to study. */}
             <AndroidTestersHubCard key={id} accountId={id} />

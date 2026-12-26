@@ -160,7 +160,7 @@
 
 .congratulations-btn--primary {
     border: 0;
-    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    background: var(--primary-color);
     color: #fff;
     box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
 }

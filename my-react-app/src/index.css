@@ -24,7 +24,7 @@
   --muted: var(--text-light);
   /* --accent-strong had no :root value at all, only page-scoped ones on
      .landing-body / .login-body / .quiz-selection. Login.css's shared
-     `.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-strong)) }`
+     `.btn.primary { background: var(--primary-color) }`
      is imported by pages that use none of those roots (GroupsPage's
      .groups-page, AccountPage's .account-page), where the unresolvable
      reference made the whole `background` invalid at computed-value time —
@@ -378,11 +378,6 @@ body {
   line-height: 1.6;
   color: var(--text-dark);
   background-color: var(--bg);
-  /* Soft tinted mesh so pages read with depth instead of flat white. */
-  background-image:
-    radial-gradient(900px 600px at 8% -5%, var(--bg-3b82f6-a070), transparent 60%),
-    radial-gradient(820px 560px at 100% 0%, var(--bg-6366f1-a060), transparent 55%);
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   /* No explicit direction here — it inherits from <html dir>, which
@@ -482,12 +477,12 @@ select:focus-visible {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+  background: var(--primary-color);
   color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-color) 100%);
+  background: var(--primary-color);
   transform: translateY(-2px);
   box-shadow: 0 6px 18px rgba(59, 130, 246, 0.28);
 }
@@ -499,7 +494,7 @@ select:focus-visible {
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+  background: var(--primary-color);
   color: #ffffff;
   transform: translateY(-2px);
 }
@@ -734,31 +729,31 @@ button.card:hover,
 }
 
 /* The title block of the public pages (free questions, collections, guides, exam
-   pages, mock exam, Telegram, FAQ, contact), in the home page's cobalt. `body`
+   pages, mock exam, Telegram, FAQ, contact, suggestions, groups, wrong questions,
+   account), in the home page's cobalt. `body`
    lifts these above each page's own stylesheet, which loads later. */
-body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero, .faq-header, .contact-header) {
+body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero, .faq-header, .contact-header, .suggestions-header, .groups-header, .wq-head, .account-heading) {
   box-sizing: border-box;
   margin-block-end: var(--space-6);
   padding: clamp(22px, 4vw, 36px);
   border: 0;
-  border-radius: 28px;
-  background: radial-gradient(90% 130% at 100% 0%, #3b82f6, transparent 65%), #1b3cc9;
-  box-shadow: 0 18px 40px rgba(27, 60, 201, 0.28);
+  border-radius: 24px;
+  background: var(--brand-paper), var(--brand);
   color: #fff;
 }
-body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero, .faq-header, .contact-header) h1 {
+body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero, .faq-header, .contact-header, .suggestions-header, .groups-header, .wq-head, .account-heading) h1 {
   color: #fff;
   font-weight: 900;
   background: none;
   -webkit-text-fill-color: #fff;
 }
-body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero, .faq-header, .contact-header) p:not([class*='kicker']) { color: #e4eaff; }
-body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero) [class*='kicker'] { align-self: flex-start; background: #ffe14a; color: #101a33; -webkit-text-fill-color: #101a33; padding: 3px 12px; border-radius: 999px; width: fit-content; }
+body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero, .faq-header, .contact-header, .suggestions-header, .groups-header, .wq-head, .account-heading) p:not([class*='kicker']) { color: #e4eaff; }
+body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero, .groups-header) :is([class*='kicker'], .groups-pill) { align-self: flex-start; background: #ffe14a; color: #101a33; -webkit-text-fill-color: #101a33; padding: 3px 12px; border-radius: 999px; width: fit-content; }
 body .tgh-hero [class*='kicker'] { margin-inline: auto; align-self: center; }
 body :is(.pq-hero, .guide-header) p a { color: #fff; }
 body :is(.pq-hero, .guide-header) p a:is(.pq-cta-btn, .guide-cta) { display: inline-flex; min-height: 44px; align-items: center; padding-inline: 22px; border-radius: 14px; background: #ffe14a; color: #101a33; font-weight: 900; text-decoration: none; }
 
 /* The link cards under those titles: a coloured edge and a lift, so a hub reads
    as things to open rather than boxes of text. */
-body :is(.pq-specialty-card, .guide-card) { border-block-start: 4px solid #2f6bf2; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+body :is(.pq-specialty-card, .guide-card) { border-block-start: 4px solid var(--brand); transition: transform 0.2s ease, box-shadow 0.2s ease; }
 body :is(.pq-specialty-card, .guide-card):hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(27, 60, 201, 0.18); }

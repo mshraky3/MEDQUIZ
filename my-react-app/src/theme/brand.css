@@ -1,0 +1,21 @@
+/* The SQB look, shared by every page: the cobalt surface with its graph paper,
+   and the marker. index.css :root also feeds the mobile app, so these are here. */
+:root {
+    --brand: #1b3cc9;
+    --brand-name: #1b3cc9; /* the name on a page background */
+    --brand-ink: #e3e9ff; /* quieter text on the cobalt */
+    --mark: #ffe14a;
+    --mark-ink: #231b00;
+    --brand-paper:
+        linear-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(90deg, rgba(255, 255, 255, 0.075) 1px, transparent 1px) 0 0 / 28px 28px;
+}
+:root[data-theme='dark'] { --brand: #1d3aa8; --brand-name: #fff; }
+
+/* The name (common/Brand.jsx). Letters take the text colour. */
+.sqb-name { display: inline-flex; align-items: center; line-height: 1; }
+.sqb-name .sqb-letter { width: auto; height: 1em; margin-inline-end: -0.04em; overflow: visible; }
+.sqb-name .sqb-q { width: 0.82em; height: 0.91em; margin-inline: 0.02em; margin-block-start: 0.09em; overflow: visible; }
+.sqb-play { fill: var(--mark); }
+.sqb-tail { fill: none; stroke: var(--mark); }
+:is(.navbar-brand, .footer-logo) .sqb-name { --mark: #f5b800; } /* the marker is too pale on white */

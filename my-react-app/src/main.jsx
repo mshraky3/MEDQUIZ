@@ -1,25 +1,9 @@
 // First, so that every later script finds the methods it expects.
 import './utils/polyfills.js'
 import { StrictMode, Suspense, lazy } from 'react'
-// Self-hosted via @fontsource — each weight file declares @font-face rules
-// split by unicode-range (latin / latin-ext / arabic / ...) with
-// font-display: swap already built in, so a visitor only downloads the
-// glyph ranges their own text actually uses. Before this, --font-family-primary
-// named 'Inter' but nothing on the page ever requested it — every visitor
-// silently rendered in the OS's system-ui fallback instead.
-import '@fontsource/inter/400.css'
-import '@fontsource/inter/500.css'
-import '@fontsource/inter/600.css'
-import '@fontsource/inter/700.css'
-import '@fontsource/inter/800.css'
-import '@fontsource/inter/900.css'
-import '@fontsource/cairo/400.css'
-import '@fontsource/cairo/500.css'
-import '@fontsource/cairo/600.css'
-import '@fontsource/cairo/700.css'
-import '@fontsource/cairo/800.css'
-import '@fontsource/cairo/900.css'
+import './theme/fonts.css'
 import './index.css'
+import './theme/brand.css';
 // The dark-theme migration layer: one token per colour that changes in dark.
 // Light values equal the colours they replaced (see the file's header).
 import './theme/palette.css'
@@ -98,8 +82,8 @@ const TempLinks = lazy(() => import('./components/ADD/TempLinks.jsx'));
 const QuestionReports = lazy(() => import('./components/ADD/QuestionReports.jsx'));
 const SuccessStoriesAdmin = lazy(() => import('./components/ADD/SuccessStoriesAdmin.jsx'));
 const ForgotPassword = lazy(() => import('./components/login/ForgotPassword'));
-const SummariesPage = lazy(() => import('./components/summaries/SummariesPage.jsx'));
-const VideosPage = lazy(() => import('./components/videos/VideosPage.jsx'));
+// Lessons, videos and their questions, on one page.
+const StudyPage = lazy(() => import('./components/study/StudyPage.jsx'));
 const WatchPage = lazy(() => import('./components/videos/WatchPage.jsx'));
 const Subscribe = lazy(() => import('./components/subscribe/Subscribe.jsx'));
 const PaymentCallback = lazy(() => import('./components/subscribe/PaymentCallback.jsx'));
@@ -262,10 +246,10 @@ const router = createBrowserRouter([{
   withBoundary('/exam', <RequireAuth>{lazyEl(<ExamModePage />)}</RequireAuth>),
   authed('/analysis', <Analysis />),
   authed('/wrong-questions', <WrongQuestions />),
-  authed('/videos', <VideosPage />),
+  authed('/videos', <StudyPage />),
   authed('/videos/:videoId', <WatchPage />),
-  authed('/summaries', <SummariesPage />),
-  authed('/summaries/:slug', <SummariesPage />),
+  authed('/summaries', <StudyPage />),
+  authed('/summaries/:slug', <StudyPage />),
   // Checkout and its result page get the same treatment as login/signup above:
   // a footer full of site links is a page-height of scroll appended to a form
   // someone is mid-payment on. These two were the only transaction pages that

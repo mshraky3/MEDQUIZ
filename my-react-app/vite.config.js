@@ -12,14 +12,65 @@ const analyze = process.env.ANALYZE === '1'
 // folder; the app then talks to sample data instead of any real server.
 const videoDir = process.env.SQB_VIDEO_DIR
 if (videoDir) {
-  const port = process.argv[process.argv.indexOf('--port') + 1]
+  const port = process.env.PREVIEW_PORT || process.argv[process.argv.indexOf('--port') + 1]
   process.env.VITE_API_URL = `http://localhost:${/^\d+$/.test(port) ? port : 5188}/mock-api`
   process.env.VITE_VIDEO_BASE = '/local-videos'
+}
+
+// Files the browser can ask for together with the HTML instead of finding them
+// one after the other: the fonts for the visitor's language, and for someone
+// signed in, the connection to the API and the code of the page they open.
+// Only the browser knows the language, the page and the session, hence a script.
+const API_ORIGIN = 'https://medquiz.vercel.app'
+const PAGES = {
+  '/quizs': 'quizs/QUIZS.jsx',
+  '/summaries': 'study/StudyPage.jsx',
+  '/videos': 'study/StudyPage.jsx',
+  '/analysis': 'analysis/Analysis.jsx',
+}
+const earlyHints = {
+  name: 'early-hints',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, { bundle }) {
+      if (!bundle) return []
+      const names = Object.keys(bundle)
+      const font = (part) => {
+        const found = names.find((f) => f.includes(`${part}-wght-normal`) && f.endsWith('.woff2'))
+        if (!found) throw new Error(`early-hints: no font file for ${part}`)
+        return `/${found}`
+      }
+      const files = (source) => {
+        const page = Object.values(bundle).find((c) => c.moduleIds?.some((id) => id.replaceAll('\\', '/').endsWith(`/components/${source}`)))
+        if (!page) throw new Error(`early-hints: no code file for ${source}`)
+        const seen = new Set()
+        const walk = (name) => {
+          if (seen.has(name) || html.includes(name) || bundle[name]?.isEntry) return
+          seen.add(name)
+          bundle[name].imports.forEach(walk)
+          bundle[name].viteMetadata?.importedCss.forEach((css) => { if (!html.includes(css)) seen.add(css) })
+        }
+        walk(page.fileName)
+        return [...seen].map((f) => `/${f}`)
+      }
+      const pages = Object.fromEntries(Object.entries(PAGES).map(([path, source]) => [path, files(source)]))
+      return [{
+        tag: 'script',
+        injectTo: 'head-prepend',
+        children: `(function(){var p=location.pathname,en=(p+'/').indexOf('/en/')===0,u=0;
+try{en=en||localStorage.getItem('sqb_lang')==='en';u=localStorage.getItem('sessionToken')}catch(e){}
+function add(rel,href,as){var l=document.createElement('link');l.rel=rel;if(as)l.as=as;if(as==='font')l.type='font/woff2';if(as!=='style')l.crossOrigin='';l.href=href;document.head.appendChild(l)}
+(en?${JSON.stringify([font('inter-latin')])}:${JSON.stringify([font('cairo-arabic'), font('cairo-latin')])}).forEach(function(f){add('preload',f,'font')});
+if(u){add('preconnect','${API_ORIGIN}');(${JSON.stringify(pages)}[p]||[]).forEach(function(f){f.slice(-4)==='.css'?add('preload',f,'style'):add('modulepreload',f)})}})()`,
+      }]
+    },
+  },
 }
 
 export default defineConfig({
   plugins: [
     react(),
+    earlyHints,
     ...(videoDir ? [localPreview(videoDir)] : []),
     ...(analyze ? [visualizer()] : [])
   ],

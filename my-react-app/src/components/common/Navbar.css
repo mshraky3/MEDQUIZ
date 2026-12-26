@@ -36,27 +36,13 @@
   left: 0;
   right: 0;
   padding: 0 32px;
-  background: var(--bg-ffffff-a850);
-  backdrop-filter: blur(12px);
+  background: var(--surface);
   border-bottom: 1px solid var(--line-0f172a-a100);
-  box-shadow: 0 4px 20px var(--shade-0f172a-a080);
   min-height: var(--navbar-h);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   z-index: var(--z-navbar);
-  animation: nav-slide-down 0.6s ease-out;
-}
-
-.navbar::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.5), transparent);
-  opacity: 0.5;
 }
 
 .navbar-left {
@@ -147,9 +133,8 @@
 }
 
 .navbar-brand {
-  color: var(--primary-color-ink, var(--primary-color));
-  font-weight: 800;
-  font-size: 1.2rem;
+  color: var(--brand-name);
+  font-size: 1.75rem;
   text-decoration: none;
   /* 32x30 as bare text — below the 44px touch minimum, on the control that
      goes home from every page. Padding grows the hit area, not the type. */
@@ -494,7 +479,7 @@
   }
 
   .navbar-brand {
-    font-size: 1rem;
+    font-size: 1.5rem;
   }
 
   .navbar .back-button {

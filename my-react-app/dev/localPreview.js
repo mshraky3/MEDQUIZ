@@ -104,9 +104,9 @@ function detail(root, id) {
 
 const SAMPLE_PH = {
     topics: [
-        { question_type: 'epidemiology', total_answered: 48, accuracy: 62 },
-        { question_type: 'biostatistics', total_answered: 33, accuracy: 55 },
-        { question_type: 'public health fundamentals', total_answered: 21, accuracy: 76 },
+        { question_type: 'epidemiology', total_answered: 48, accuracy: 62, total_correct: 30 },
+        { question_type: 'biostatistics', total_answered: 33, accuracy: 55, total_correct: 18 },
+        { question_type: 'public health fundamentals', total_answered: 21, accuracy: 76, total_correct: 16 },
     ],
     questionsByType: {
         'biological and life sciences': 310, 'public health fundamentals': 420, biostatistics: 280,
@@ -116,7 +116,7 @@ const SAMPLE_PH = {
 };
 
 const sample = (names) => ({
-    topics: names.slice(0, 3).map((question_type, i) => ({ question_type, total_answered: 48 - i * 13, accuracy: 62 + i * 6 })),
+    topics: names.slice(0, 3).map((question_type, i) => ({ question_type, total_answered: 48 - i * 13, accuracy: 62 + i * 6, total_correct: Math.round((48 - i * 13) * (62 + i * 6) / 100) })),
     questionsByType: Object.fromEntries(names.map((name, i) => [name, 300 + i * 40])),
 });
 const SAMPLES = {
@@ -138,23 +138,46 @@ function sampleApi(url, track) {
     const own = SAMPLES[track];
     if (own && url.startsWith('/topic-analysis/')) return own.topics;
     if (own && url.startsWith('/api/track-content-status')) {
-        return { track, hasQuestions: true, hasSummaries: true, selectableSources: [], questionsByType: own.questionsByType };
+        const progressByType = Object.fromEntries(Object.keys(own.questionsByType).map((name, i) => [name, Math.max(0, 34 - i * 9)]));
+        return { track, hasQuestions: true, hasSummaries: true, selectableSources: [], questionsByType: own.questionsByType, progressByType };
     }
-    if (url.startsWith('/user-analysis/')) return { total_quizzes: 6, total_questions_answered: 118, avg_accuracy: 64 };
+    if (url.startsWith('/user-analysis/')) return { total_quizzes: 6, total_questions_answered: 118, total_correct_answers: 75, avg_accuracy: 64, total_duration: 5400, avg_duration: 900 };
     if (url.startsWith('/topic-analysis/')) {
         return [
-            { question_type: 'obstetrics and gynecology', total_answered: 52, accuracy: 61 },
-            { question_type: 'pediatric', total_answered: 40, accuracy: 70 },
-            { question_type: 'medicine', total_answered: 26, accuracy: 58 },
+            { question_type: 'obstetrics and gynecology', total_answered: 52, accuracy: 61, total_correct: 32 },
+            { question_type: 'pediatric', total_answered: 40, accuracy: 70, total_correct: 28 },
+            { question_type: 'medicine', total_answered: 26, accuracy: 58, total_correct: 15 },
         ];
     }
     if (url.startsWith('/api/track-content-status')) {
         return {
-            track: 'medical', hasQuestions: true, hasSummaries: true, selectableSources: [{ key: 'MedicalDecemberRecall', total: 1200, completedPct: 4 }],
+            track: 'medical', hasQuestions: true, hasSummaries: true, selectableSources: [
+                { key: 'MedicalDecemberRecall', total: 2680, completedPct: 4, priority: 1 }, { key: 'MedicalNovemberRecall', total: 1500, completedPct: 38, priority: 2 },
+                { key: 'MedicalOctoberRecall', total: 1100, completedPct: 100, priority: 3 }, { key: 'MedicalSeptemberRecall', total: 900, completedPct: 0, priority: 4 },
+                { key: 'MedicalMonthlyRecall', total: 3200, completedPct: 12, priority: 5 },
+            ],
+            progressByType: { pediatric: 12, 'obstetrics and gynecology': 27, medicine: 3, surgery: 0 },
             questionsByType: { pediatric: 2400, 'obstetrics and gynecology': 1900, medicine: 3800, surgery: 1800 },
         };
     }
-    if (url.startsWith('/wrong-questions/')) return { total: 43, questions: [] };
+    if (url.startsWith('/quiz-sessions/progress/')) {
+        const typeBreakdown = { pediatric: { answered: 290, total: 2400 }, 'obstetrics and gynecology': { answered: 510, total: 1900 }, medicine: { answered: 110, total: 3800 }, surgery: { answered: 0, total: 1800 } };
+        return { totalQuestions: 9900, answeredQuestions: 910, typeBreakdown, sourceBreakdown: { MedicalDecemberRecall: { answered: 107, total: 2680 } } };
+    }
+    if (url.startsWith('/user-streaks/')) return { current_streak: 4, longest_streak: 9 };
+    if (url.startsWith('/wrong-questions/')) {
+        const q = (n, question_type, question_text, correct_option) => ({
+            question_id: n, question_type, question_text, correct_option, option1: correct_option, option2: 'Observation', option3: 'CT scan', option4: 'Discharge home',
+            selected_option: 'Observation', source: 'dec_2026', explanation: '', attempted_at: '2026-12-20T10:00:00Z',
+        });
+        const rows = [
+            q(1, 'medicine', 'A 60-year-old with exertional syncope has an ejection systolic murmur radiating to the carotids. Diagnosis?', 'Aortic stenosis'),
+            q(2, 'medicine', 'A mid-diastolic rumbling murmur with an opening snap at the apex. Diagnosis?', 'Mitral stenosis'),
+            q(3, 'medicine', 'A pansystolic murmur at the apex radiating to the axilla. Diagnosis?', 'Mitral regurgitation'),
+            q(4, 'surgery', 'Right iliac fossa pain with rebound tenderness and fever. Next step?', 'Appendectomy'),
+        ];
+        return { wrongQuestions: rows, total: 43, byType: { medicine: 30, surgery: 13 }, limit: 50, offset: 0 };
+    }
     return {};
 }
 

@@ -86,3 +86,6 @@
 @media (prefers-reduced-motion: reduce) {
     .sqb-spinner-ring, .sqb-spinner-core { animation-duration: 2.4s; }
 }
+
+/* The footer waits for the page above it instead of jumping down as it fills. */
+.page-with-navbar:has(> .sqb-loading-screen, > * > .sqb-loading-screen) > .footer { display: none; }

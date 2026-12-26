@@ -440,6 +440,7 @@
 /* The "these are not official past papers" note on /past-papers. Styled as a
    quiet aside rather than a warning banner: it is a factual clarification the
    reader should see, not an error. */
+.pq-hero .pq-note { border-color: #ffe14a; border-radius: 0 12px 12px 0; background: rgba(255, 255, 255, 0.12); color: #fff; }
 .pq-note {
   margin: 4px 0 0;
   padding: 12px 15px;

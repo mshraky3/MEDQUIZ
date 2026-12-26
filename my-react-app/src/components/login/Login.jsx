@@ -3,6 +3,7 @@ import Icon from '../common/Icon.jsx';
 import axios from 'axios';
 import '../../utils/axiosReporting.js';
 import { reportCaught } from '../../utils/errorTracking.js';
+import { Wordmark } from '../common/Brand.jsx';
 import './Login.css';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import Globals from '../../global.js';
@@ -241,6 +242,7 @@ const Login = () => {
     <>
       <div className="login-body" dir={dir}>
         <div className="login-wrapper">
+          <Wordmark />
           <div className="login-card">
             <div className="login-header">
               <h1 className="login-title">{copy.title}</h1>

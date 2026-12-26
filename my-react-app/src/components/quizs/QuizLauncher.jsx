@@ -14,6 +14,7 @@ import { featuredSourceFor, featuredIsDecember, specialtyKeys, userTrack, trackL
 import { readQuizMode, writeQuizMode, STUDY, EXAM } from '../../utils/quizMode.js';
 import { useCopy, useLang, formatNumber } from '../../i18n';
 import quizCopy from '../../i18n/copy/quiz.js';
+import { bankPct, clampPct } from '../../utils/bankProgress.js';
 import { WHOLE_BANK_SOURCE, shouldCheckCompletion } from '../../utils/completionCheck.js';
 
 // Sentinel meaning "the whole of my track's bank". The backend resolves it to
@@ -78,13 +79,10 @@ const QuizLauncher = ({ id, contentStatus }) => {
     // How much of each specialty this user has already answered, as a 0-100
     // percentage straight from the server ({type: pct}).
     const [progressByType, setProgressByType] = useState(() => contentStatus?.progressByType || {});
+    const [wholeBankPct, setWholeBankPct] = useState(() => bankPct(contentStatus));
     // null = the whole bank (every collection mixed).
     const [selectedSource, setSelectedSource] = useState(null);
     const activeSource = selectedSource || WHOLE_BANK;
-    const totalSourceQuestions = React.useMemo(
-        () => sources.reduce((sum, s) => sum + (s.total || 0), 0),
-        [sources]
-    );
 
     // Study vs exam. Shared with the hub's quick start through utils/quizMode.js
     // so both entry points start the quiz the same way.
@@ -119,6 +117,7 @@ const QuizLauncher = ({ id, contentStatus }) => {
                 setBankEmpty(!res.data.hasQuestions);
                 setSources(Array.isArray(res.data.selectableSources) ? res.data.selectableSources : []);
                 setProgressByType(res.data.progressByType || {});
+                setWholeBankPct(bankPct(res.data));
             })
             .catch(() => { /* advisory only — never block the launcher on this */ });
         return () => { alive = false; };
@@ -241,7 +240,7 @@ const QuizLauncher = ({ id, contentStatus }) => {
     // other collection is a compact row in the server's recommended study order.
     const featuredSource = sources.find((s) => s.key === featuredSourceFor(myTrack)) || null;
     const restSources = sources.filter((s) => s !== featuredSource);
-    const pctOf = (s) => Math.min(100, Math.max(0, s.completedPct || 0));
+    const pctOf = (s) => clampPct(s.completedPct);
 
     // The same values as summaryParts, labelled, for the summary card.
     const summaryRows = [
@@ -331,7 +330,6 @@ const QuizLauncher = ({ id, contentStatus }) => {
                                         </span>
                                         <span className="ql-feature-desc">{featuredIsDecember(myTrack) ? t.featuredDesc : t.featuredDescNov}</span>
                                         <span className="ql-feature-meta">
-                                            <span><bdi>{fmt(featuredSource.total)}</bdi> {t.questionsUnit}</span>
                                             <span aria-label={t.sourceDoneLabel(pctOf(featuredSource))}>{t.sourceDone(pctOf(featuredSource))}</span>
                                         </span>
                                         <span className="ql-meter" aria-hidden="true"><span style={{ width: `${pctOf(featuredSource)}%` }} /></span>
@@ -348,8 +346,9 @@ const QuizLauncher = ({ id, contentStatus }) => {
                                         <span className="ql-src-radio" aria-hidden="true" />
                                         <span className="ql-src-body">
                                             <span className="ql-src-name">{t.sourceAll}</span>
-                                            <span className="ql-src-meta"><bdi>{fmt(totalSourceQuestions)}</bdi> {t.questionsUnit}</span>
+                                            <span className="ql-meter" aria-hidden="true"><span style={{ width: `${wholeBankPct}%` }} /></span>
                                         </span>
+                                        <span className="ql-src-done">{t.sourceDone(wholeBankPct)}</span>
                                     </button>
                                     {restSources.map((s) => (
                                         <button
@@ -362,10 +361,8 @@ const QuizLauncher = ({ id, contentStatus }) => {
                                             <span className="ql-src-radio" aria-hidden="true" />
                                             <span className="ql-src-body">
                                                 <span className="ql-src-name"><bdi>{getSourceLabel(s.key, lang)}</bdi></span>
-                                                <span className="ql-src-meta">
-                                                    <bdi>{fmt(s.total)}</bdi> {t.questionsUnit}
-                                                    {s.priority ? <> · <span aria-label={t.sourcePriorityLabel(s.priority)}>{t.sourcePriorityBadge(s.priority)}</span></> : null}
-                                                </span>
+                                                {s.priority && <span className="ql-src-meta" aria-label={t.sourcePriorityLabel(s.priority)}>{t.sourcePriorityBadge(s.priority)}</span>}
+                                                <span className="ql-meter" aria-hidden="true"><span style={{ width: `${pctOf(s)}%` }} /></span>
                                             </span>
                                             {/* How much of THIS collection is already used up —
                                                 the concrete answer to "will questions repeat". */}
@@ -391,6 +388,7 @@ const QuizLauncher = ({ id, contentStatus }) => {
                                     onClick={() => setSelectedTypes([])}
                                 >
                                     <span className="ql-pill-name">{t.typesAll}</span>
+                                    <span className="ql-pill-sub">{t.sourceDone(wholeBankPct)}</span>
                                 </button>
                                 {availableTypes.map((type) => {
                                     const checked = selectedTypes.includes(type);
