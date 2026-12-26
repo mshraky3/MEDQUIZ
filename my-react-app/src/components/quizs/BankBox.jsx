@@ -67,7 +67,7 @@ export default function BankBox({ content, wrongCount, compact }) {
     );
 
     return (
-        <section className={`h-bank${compact ? ' is-compact' : ''}`} aria-labelledby="h-bank-t">
+        <section className={`h-bank${compact ? ' is-compact' : ''}${content ? '' : ' is-waiting'}`} aria-labelledby="h-bank-t">
             <div className="h-title">
                 <h2 id="h-bank-t">{t.bankTitle}</h2>
                 {content && !bankEmpty && <span>{t.bankDone(fmt(bankPct(content)))}</span>}

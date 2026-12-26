@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { safeTrack, trackFunnel } from '../../utils/analytics.js';
 import Icon from '../common/Icon.jsx';
@@ -21,13 +21,10 @@ import { MOCKS, MOCK_EXAM_KEYS } from '../../utils/mockExam.js';
 import nationalDayCopy from '../../i18n/copy/nationalDay.js';
 import { WhiteFridayStrip } from '../common/WhiteFridayOffer.jsx';
 import { useNationalDayOffer } from '../../utils/nationalDay.js';
-import WhiteFridaySection from './WhiteFridaySection.jsx';
 import { GoldenStrip } from '../common/GoldenMonths.jsx';
-import GoldenMonthsSection from './GoldenMonthsSection.jsx';
 import RecallAnnouncement from './RecallAnnouncement.jsx';
 import { recallNewsLive } from './recallNews.js';
 import TelegramCard from './TelegramCard.jsx';
-import AndroidTestersSection from './AndroidTestersSection.jsx';
 import AndroidTestersTeaser from './AndroidTestersTeaser.jsx';
 import useAndroidOffer from './useAndroidOffer.js';
 import { clearAndroidReturn } from '../../utils/androidReturn.js';
@@ -36,6 +33,11 @@ import { useGoldenMonths } from '../../utils/goldenMonths.js';
 import { SHOW_GROUP_PLANS } from '../../config/features.js';
 import { VIDEO_COUNTS } from '../../config/videoCounts.js';
 import './Landing.css';
+
+// Campaign sections: far down the page, or not running at all.
+const WhiteFridaySection = lazy(() => import('./WhiteFridaySection.jsx'));
+const GoldenMonthsSection = lazy(() => import('./GoldenMonthsSection.jsx'));
+const AndroidTestersSection = lazy(() => import('./AndroidTestersSection.jsx'));
 
 /**
  * The worked example inside the explanations section — a shortened but
@@ -387,7 +389,7 @@ const Landing = () => {
             should not have to scroll past the product pitch to find it.
             Golden Months gives way to a priced offer if both were ever live. */}
         {(nd || gm) && (
-          <div className="lx-wrap lx-slot">
+          <div className="lx-wrap lx-slot"><Suspense fallback={null}>
             {nd ? (
               <WhiteFridaySection
                 offer={nd.offer}
@@ -405,7 +407,7 @@ const Landing = () => {
                 onCta={trackSignupClick}
               />
             )}
-          </div>
+          </Suspense></div>
         )}
 
         {/* Each card preselects its track at signup and skips the picker there
@@ -659,7 +661,7 @@ const Landing = () => {
         {/* Android testers offer (draws nothing while the API has it off) and
             the Telegram channels: for someone not ready to sign up yet. */}
         <div className="lx-wrap lx-slot">
-          <AndroidTestersSection offer={androidOffer} />
+          <Suspense fallback={null}><AndroidTestersSection offer={androidOffer} /></Suspense>
           <TelegramCard />
         </div>
 

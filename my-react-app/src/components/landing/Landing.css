@@ -60,6 +60,9 @@
 /* ---------------------------------------------------------------- frame -- */
 .lx-wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 16px; box-sizing: border-box; }
 .lx-band { padding-block: 64px; scroll-margin-top: 64px; }
+/* Sections nobody has scrolled to yet are laid out when they come near, so the
+   first screen is ready sooner on a slow phone. */
+.lx-hero ~ .lx-band, main .lx-band { content-visibility: auto; contain-intrinsic-size: auto 760px; }
 .lx-white { background: var(--surface); }
 .lx-tint { background: var(--lx-tint); }
 .lx-slot { padding-block: 24px; }
@@ -123,7 +126,7 @@ html[dir="ltr"] .lx-go { transform: scaleX(-1); }
   -webkit-mask-image: linear-gradient(#000, transparent 82%); mask-image: linear-gradient(#000, transparent 82%);
 }
 .lx-ecg { position: absolute; inset-inline: 0; bottom: 26px; z-index: -1; width: 100%; height: 120px; fill: none; stroke: var(--mk); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
-.lx-ecg path { stroke-dasharray: 1; animation: lx-draw 3s cubic-bezier(0.4, 0.1, 0.3, 1) 0.3s both; }
+.lx-ecg path { stroke-dasharray: 1; animation: lx-draw 1.4s cubic-bezier(0.4, 0.1, 0.3, 1) 0.3s both; }
 @keyframes lx-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 .lx-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -134,14 +137,14 @@ html[dir="ltr"] .lx-go { transform: scaleX(-1); }
 [dir='rtl'] .lx-name { justify-content: flex-end; } /* the name is always left to right: this is the right edge */
 .lx-book { display: block; width: min(170px, 44vw); margin-inline: auto; order: -1; }
 .bk-ask circle { fill: var(--lx-cobalt); stroke: #fff; }
-.bk-ask text { fill: #fff; font: 900 30px 'Inter', sans-serif; }
+.bk-ask text { fill: #fff; font: 900 30px var(--font-family-primary); }
 .bk-yes circle { fill: var(--mk); stroke: var(--mk); }
 .bk-yes path { stroke: var(--mk-ink); }
 /* The questions turn into answers, once. */
 .bk-yes { transform-box: fill-box; transform-origin: center; animation: lx-tick 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) calc(0.3s + var(--i) * 0.09s) backwards; }
-@keyframes lx-tick { from { transform: scale(0.2); opacity: 0; } }
+@keyframes lx-tick { from { opacity: 0; } } /* scaling a drawing re-lays it out on every frame */
 .lx-codes { display: flex; gap: 6px; margin-block-start: 14px; }
-.lx-codes a { flex: 0 1 70px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); color: #fff; font: 800 13px/1 'Inter', sans-serif; text-decoration: none; }
+.lx-codes a { flex: 0 1 70px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); color: #fff; font: 800 13px/1 var(--font-family-primary); text-decoration: none; }
 .lx-codes a:hover { background: rgba(255, 255, 255, 0.26); }
 .lx-codes a:focus-visible, .landing-brand:focus-visible { outline: 3px solid var(--mk); outline-offset: 2px; }
 .lx-lesson { padding-block-end: 24px; }
@@ -174,7 +177,7 @@ html[lang="ar"] .lx-hero h1 { line-height: 1.5; }
 .ld-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 12px; font-size: 14px; }
 .ld-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; white-space: nowrap; }
 .ld-exam { font-size: 13px; color: #c9d6ee; text-align: end; }
-.ld-slide { padding: 16px 14px; border-radius: 18px; background: #eaf0fb; color: #0f1e3d; text-align: left; font-family: 'Inter', system-ui, sans-serif; }
+.ld-slide { padding: 16px 14px; border-radius: 18px; background: #eaf0fb; color: #0f1e3d; text-align: left; font-family: var(--font-family-primary); }
 .ld-title { margin: 0 0 12px; font-size: 19px; font-weight: 900; line-height: 1.25; color: #0f1e3d; }
 .ld-stem { margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.6; color: #0f1e3d; }
 /* The marker is drawn over the clues: once by itself, and again on answering. */
@@ -566,11 +569,12 @@ html[lang="ar"] .lx-hero h1 { line-height: 1.5; }
   .lx-chip strong { display: block; font-weight: 900; }
   .lx-chip-play { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--lx-cobalt); color: #fff; }
   .lx-chip-bar { display: block; height: 6px; margin-block-start: 7px; border-radius: 4px; background: #e1eafb; overflow: hidden; }
-  .lx-chip-bar::after { content: ''; display: block; width: 68%; height: 100%; background: var(--lx-cobalt); animation: lx-fill 6s ease-out 1s backwards; }
+  .lx-chip-bar::after { content: ''; display: block; width: 68%; height: 100%; background: var(--lx-cobalt); transform-origin: right; animation: lx-fill 6s ease-out 1s backwards; }
   .lx-chip-tick { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #15803d; color: #fff; }
 }
 @keyframes lx-pop { from { opacity: 0; transform: translateY(18px) scale(0.85); } }
-@keyframes lx-fill { from { width: 0; } }
+html[lang="en"] .lx-chip-bar::after { transform-origin: left; }
+@keyframes lx-fill { from { transform: scaleX(0); } }
 
 @media (min-width: 768px) and (pointer: fine) {
   .lx-stage > .ld { transform: perspective(1400px) rotateY(calc(var(--px) * 5deg)) rotateX(calc(var(--py) * -4deg)); }

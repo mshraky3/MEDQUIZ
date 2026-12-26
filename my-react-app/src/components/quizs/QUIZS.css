@@ -118,7 +118,7 @@
   max-width: var(--container-card);
   box-shadow: var(--shadow);
   backdrop-filter: blur(10px);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-family-primary);
   animation: qs-scale-in 0.4s ease-out;
   color: var(--text);
 }

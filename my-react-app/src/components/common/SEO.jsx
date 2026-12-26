@@ -4,7 +4,12 @@ const MANAGED_ATTRIBUTE = 'data-seo-managed';
 const MANAGED_SCRIPT_ATTRIBUTE = 'data-seo-script';
 const defaultKeywords = 'اختبارات الهيئة السعودية للتخصصات الصحية, اختبار البرومترك, بنك أسئلة SMLE, اسئلة برومترك, Saudi Medical Licensing Examination, Prometric, medical questions, Saudi Prometric questions, medical MCQ';
 
+// Pages that set their own title. The per-route one can arrive after them and
+// must not write over it.
+let pageTitles = 0;
+
 const SEO = ({
+  route = false,
   title,
   description,
   keywords,
@@ -19,6 +24,13 @@ const SEO = ({
   alternates = []
 }) => {
   useEffect(() => {
+    if (route) return undefined;
+    pageTitles += 1;
+    return () => { pageTitles -= 1; };
+  }, [route]);
+
+  useEffect(() => {
+    if (route && pageTitles > 0) return;
     const fullTitle = title || siteName;
     const schemaItems = Array.isArray(structuredData)
       ? structuredData.filter(Boolean)
@@ -121,7 +133,7 @@ const SEO = ({
       script.textContent = JSON.stringify(item);
       document.head.appendChild(script);
     });
-  }, [alternates, description, image, imageAlt, keywords, locale, robots, siteName, structuredData, title, type, url]);
+  }, [alternates, description, image, imageAlt, keywords, locale, robots, route, siteName, structuredData, title, type, url]);
 
   return null;
 };

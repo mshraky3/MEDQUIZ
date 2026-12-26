@@ -13,8 +13,9 @@
 :root[data-theme='dark'] { --brand: #1d3aa8; --brand-name: #fff; }
 
 /* The name (common/Brand.jsx). Letters take the text colour. */
-.sqb-name { display: inline-flex; align-items: center; font-family: 'Inter', system-ui, sans-serif; font-weight: 900; line-height: 1; letter-spacing: -0.04em; }
-.sqb-name svg { width: 0.82em; height: 0.91em; margin-inline: 0.02em; margin-block-start: 0.09em; overflow: visible; }
+.sqb-name { display: inline-flex; align-items: center; line-height: 1; }
+.sqb-name .sqb-letter { width: auto; height: 1em; margin-inline-end: -0.04em; overflow: visible; }
+.sqb-name .sqb-q { width: 0.82em; height: 0.91em; margin-inline: 0.02em; margin-block-start: 0.09em; overflow: visible; }
 .sqb-play { fill: var(--mark); }
 .sqb-tail { fill: none; stroke: var(--mark); }
 :is(.navbar-brand, .footer-logo) .sqb-name { --mark: #f5b800; } /* the marker is too pale on white */

@@ -1,24 +1,7 @@
 // First, so that every later script finds the methods it expects.
 import './utils/polyfills.js'
 import { StrictMode, Suspense, lazy } from 'react'
-// Self-hosted via @fontsource — each weight file declares @font-face rules
-// split by unicode-range (latin / latin-ext / arabic / ...) with
-// font-display: swap already built in, so a visitor only downloads the
-// glyph ranges their own text actually uses. Before this, --font-family-primary
-// named 'Inter' but nothing on the page ever requested it — every visitor
-// silently rendered in the OS's system-ui fallback instead.
-import '@fontsource/inter/400.css'
-import '@fontsource/inter/500.css'
-import '@fontsource/inter/600.css'
-import '@fontsource/inter/700.css'
-import '@fontsource/inter/800.css'
-import '@fontsource/inter/900.css'
-import '@fontsource/cairo/400.css'
-import '@fontsource/cairo/500.css'
-import '@fontsource/cairo/600.css'
-import '@fontsource/cairo/700.css'
-import '@fontsource/cairo/800.css'
-import '@fontsource/cairo/900.css'
+import './theme/fonts.css'
 import './index.css'
 import './theme/brand.css';
 // The dark-theme migration layer: one token per colour that changes in dark.

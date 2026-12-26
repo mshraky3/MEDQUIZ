@@ -4,7 +4,6 @@ import { UserContext } from '../../UserContext';
 import Icon from './Icon.jsx';
 import { Wordmark } from './Brand.jsx';
 import NotificationBell from './NotificationBell.jsx';
-import apiClient from '../../utils/apiClient.js';
 import { useCommon, useLang, LanguageToggle, LocaleLink as Link, useLocaleNavigate, formatDate } from '../../i18n';
 import ThemeToggle from '../../theme/ThemeToggle.jsx';
 import { stripLocale } from '../../seo/locales.js';
@@ -50,7 +49,9 @@ const Navbar = () => {
   useEffect(() => {
     if (!isAuthenticated) { setHasGroup(false); return; }
     let cancelled = false;
-    apiClient.get('/api/groups/mine')
+    // Loaded here, not at the top: visitors without an account never need it.
+    import('../../utils/apiClient.js')
+      .then(({ default: apiClient }) => apiClient.get('/api/groups/mine'))
       .then(({ data }) => { if (!cancelled) setHasGroup(Boolean(data?.groups?.length)); })
       .catch(() => { /* advisory only — the link just stays hidden */ });
     return () => { cancelled = true; };

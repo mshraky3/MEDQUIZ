@@ -1,3 +1,4 @@
+import { safeGetItem, safeSetItem } from '../../utils/safeStorage.js';
 import React, { useEffect, useState, useContext } from 'react';
 import apiClient from '../../utils/apiClient.js';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -30,6 +31,18 @@ const QuizLauncher = React.lazy(() => import('./QuizLauncher.jsx'));
 // grey rather than being coloured as good or bad, and it cannot nominate a
 // specialty as the weakest one.
 const MIN_ACCURACY_SAMPLE = 10;
+
+// What the server last said about this account's collections. It draws the page
+// at once on the next visit; the fresh answer replaces it a moment later.
+const contentKey = (id) => `sqb.hub.${id}`;
+const lastContent = (id) => {
+    try {
+        const saved = JSON.parse(safeGetItem(contentKey(id)) || 'null');
+        return saved && typeof saved === 'object' ? saved : null;
+    } catch {
+        return null;
+    }
+};
 
 /**
  * The post-login home. The question bank first (recalls, quick quiz, custom,
@@ -67,7 +80,7 @@ const QUIZS = () => {
     // track's bank is still being loaded — the nursing bank starts out empty,
     // and a hub full of live-looking buttons that all lead to "0 questions"
     // would be worse than saying so plainly.
-    const [content, setContent] = useState(null);
+    const [content, setContent] = useState(() => lastContent(id));
 
     // Display order of the mastery rows: this student's own specialties.
     const myTrack = userTrack(user);
@@ -120,6 +133,7 @@ const QUIZS = () => {
         if (!aliveRef.current) return;
         if (contentRes.status === 'fulfilled') {
             setContent(contentRes.value.data);
+            safeSetItem(contentKey(id), JSON.stringify(contentRes.value.data));
             // The server is the authority on which track this account is on.
             // An admin can move an account at any time, and the stored session
             // object would otherwise keep labelling the UI with the old track
@@ -230,7 +244,7 @@ const QUIZS = () => {
                     <h1>{firstName
                         ? <>{t.greetingNamePrefix}<bdi>{firstName}</bdi>{t.greetingNameSuffix}</>
                         : t.greeting}</h1>
-                    {hasHistory && <p>{t.homeStat(fmt(stats.total_questions_answered), fmt(Math.round(stats.avg_accuracy)))}</p>}
+                    {(loading || hasHistory) && <p>{hasHistory ? t.homeStat(fmt(stats.total_questions_answered), fmt(Math.round(stats.avg_accuracy))) : '\u00a0'}</p>}
                 </div>
                 <button type="button" className="h-analytics" onClick={() => navigate('/analysis', { state: { id } })}>
                     <Icon name="bar-chart" size={19} aria-hidden="true" />

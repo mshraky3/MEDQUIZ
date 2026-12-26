@@ -104,9 +104,9 @@ function detail(root, id) {
 
 const SAMPLE_PH = {
     topics: [
-        { question_type: 'epidemiology', total_answered: 48, accuracy: 62 },
-        { question_type: 'biostatistics', total_answered: 33, accuracy: 55 },
-        { question_type: 'public health fundamentals', total_answered: 21, accuracy: 76 },
+        { question_type: 'epidemiology', total_answered: 48, accuracy: 62, total_correct: 30 },
+        { question_type: 'biostatistics', total_answered: 33, accuracy: 55, total_correct: 18 },
+        { question_type: 'public health fundamentals', total_answered: 21, accuracy: 76, total_correct: 16 },
     ],
     questionsByType: {
         'biological and life sciences': 310, 'public health fundamentals': 420, biostatistics: 280,

@@ -1,8 +1,8 @@
 // The study page: every topic of the track with its video, its summary and its
 // questions side by side, and every way to start questions from the bank. It is
 // /summaries, /summaries/:slug (opens that lesson) and /videos.
-import React, { Suspense, lazy, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import React, { Suspense, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { UserContext } from '../../UserContext';
 import { useCopy, useLang, formatNumber } from '../../i18n';
 import summariesCopy from '../../i18n/copy/summaries.js';
@@ -63,7 +63,20 @@ export default function StudyPage() {
     const [attempt, setAttempt] = useState(0);
     const [query, setQuery] = useState('');
     const [groups, setGroups] = useState({}); // section id -> opened or closed by hand
-    const [panel, setPanel] = useState(null); // { id, tab } a lesson, or { checkpoint } a section's test
+    // What is open over the page: { id, tab } a lesson, { checkpoint } a section's
+    // test, or { locked }. It lives in the browser's history, so the phone's Back
+    // button closes it instead of leaving the page.
+    const location = useLocation();
+    const navigate = useNavigate();
+    const panel = location.state?.panel || null;
+    const place = useRef(null);
+    place.current = location;
+    const setPanel = useCallback((next, { replace = false } = {}) => {
+        const { pathname, search, state } = place.current;
+        if (!next && state?.pushed) { navigate(-1); return; }
+        const pushed = next ? !replace && (!state?.panel || Boolean(state.pushed)) : false;
+        navigate({ pathname, search }, { replace: replace || !next || Boolean(state?.panel), state: next ? { panel: next, pushed } : null, preventScrollReset: true });
+    }, [navigate]);
 
     useEffect(() => {
         let alive = true;
@@ -85,18 +98,18 @@ export default function StudyPage() {
     }, [outline]);
 
     const { visit } = study;
-    const open = useCallback((step, tab = 'summary') => {
-        if (!isStepUnlocked(step, isSubscriber)) { setPanel({ locked: true }); return; }
+    const open = useCallback((step, tab = 'summary', how) => {
+        if (!isStepUnlocked(step, isSubscriber)) { setPanel({ locked: true }, how); return; }
         visit(step.id);
-        setPanel({ id: step.id, tab });
-    }, [isSubscriber, visit]);
+        setPanel({ id: step.id, tab }, how);
+    }, [isSubscriber, visit, setPanel]);
 
     // A link to a lesson opens it; a link to a specialty shows it. A locked
     // lesson only shows its place, the same as pressing it.
     useEffect(() => {
         if (!slug || !outline) return;
         const step = outline.stepById[slug];
-        if (step && isStepUnlocked(step, isSubscriber)) open(step, params.get('tab') === 'questions' ? 'questions' : 'summary');
+        if (step && isStepUnlocked(step, isSubscriber)) open(step, params.get('tab') === 'questions' ? 'questions' : 'summary', { replace: true });
         // Only for the address itself: closing the lesson must not open it again.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [slug, outline]);
@@ -247,7 +260,7 @@ export default function StudyPage() {
                                     <ul className="tr-list">{m.steps.map(row)}</ul>
                                     {/* A section's test covers lessons a free account has not been shown. */}
                                     {isSubscriber && (
-                                        <button type="button" className={`study-check${passed ? ' is-passed' : ''}`} onClick={() => setPanel({ checkpoint: m.id, next: tab.sections[i + 1] || null })}>
+                                        <button type="button" className={`study-check${passed ? ' is-passed' : ''}`} onClick={() => setPanel({ checkpoint: m.id, next: tab.sections[i + 1]?.id || null })}>
                                             <Icon name={passed ? 'check-circle' : 'flag'} size={20} aria-hidden="true" />
                                             <span>{passed ? t.checkpointDone : t.checkpoint}: <bdi dir="ltr">{m.title}</bdi></span>
                                             <Icon name={dir === 'rtl' ? 'chevron-left' : 'chevron-right'} size={18} aria-hidden="true" />
@@ -292,7 +305,7 @@ export default function StudyPage() {
                         step={shownStep || null}
                         milestone={shownSection}
                         checkpoint={!shownStep}
-                        next={panel.next}
+                        next={outline.milestones.find((m) => m.id === panel.next) || null}
                         firstTab={panel.tab}
                         place={shownStep && { no: outline.steps.indexOf(shownStep) + 1, total: outline.steps.length }}
                         videoTo={shownVideo?.to}
