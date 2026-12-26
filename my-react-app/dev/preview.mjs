@@ -8,6 +8,6 @@ const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 process.env.SQB_VIDEO_DIR ||= path.resolve(app, '../../../../_private-data/SQB/video-lessons');
 process.chdir(app);
 
-const server = await createServer({ server: { port: 5188, strictPort: true } });
+const server = await createServer({ server: { port: Number(process.env.PREVIEW_PORT) || 5188, strictPort: true } });
 await server.listen();
 server.printUrls();

@@ -16,6 +16,7 @@ import { telegramUrl, trackExamName } from '../../utils/telegramChannels.js';
 import { trackTelegramClick } from '../../utils/telegramClick.js';
 import { featuredSourceFor, specialtiesOf, userTrack, examLabel, trackLabel, normalizeTrack } from '../../utils/tracks.js';
 import { readQuizMode } from '../../utils/quizMode.js';
+import { bankPct, clampPct } from '../../utils/bankProgress.js';
 import { useCopy, useLang, formatNumber } from '../../i18n';
 import quizCopy from '../../i18n/copy/quiz.js';
 import SpecialtyTabs from '../videos/SpecialtyTabs.jsx';
@@ -188,14 +189,14 @@ const QUIZS = () => {
         const hit = topics.find((t) => t.question_type === key);
         const answered = hit ? parseInt(hit.total_answered, 10) || 0 : 0;
         const accuracy = hit ? Math.round(parseFloat(hit.accuracy) || 0) : 0;
-        // Pool size for this specialty. This is the number the old ring left
-        // out, which is how "100%" could sit on top of eight answered
-        // questions and read as "topic finished".
         const total = content?.questionsByType?.[key] || 0;
         const available = !content || total > 0;
         return {
             key, icon, label: getTypeLabel(key, lang),
             answered, accuracy, available, total,
+            // How much of the specialty is finished: distinct questions, counted
+            // by the server. Never the accuracy, which reads as "topic finished".
+            done: clampPct(content?.progressByType?.[key]),
             solidSample: answered >= MIN_ACCURACY_SAMPLE,
         };
     });
@@ -215,7 +216,7 @@ const QUIZS = () => {
         : null;
     const startable = rows.filter((r) => r.available && r.total > 0);
     const leastCoveredKey = !weakestKey && startable.length > 0
-        ? startable.reduce((a, b) => (a.answered / a.total <= b.answered / b.total ? a : b)).key
+        ? startable.reduce((a, b) => (a.done <= b.done ? a : b)).key
         : null;
     const suggestKey = weakestKey || leastCoveredKey;
 
@@ -226,6 +227,7 @@ const QUIZS = () => {
     // The collections this track can practise from, straight from the server.
     const sources = Array.isArray(content?.selectableSources) ? content.selectableSources : [];
     const featuredSource = sources.find((x) => x.key === featuredSourceFor(myTrack)) || null;
+    const otherSources = sources.filter((x) => x !== featuredSource);
     // "December 2026 Recalls (1–20 Dec)": the dates go on the second line.
     const [recallName, recallDates] = featuredSource
         ? getSourceLabel(featuredSource.key, lang).replace(/\)$/, '').split(' (')
@@ -242,8 +244,8 @@ const QUIZS = () => {
     const anyReady = films ? films.videos.some((v) => v.ready) : false;
     const watched = films ? films.videos.filter((v) => isDone(progress, v)).length : 0;
 
-    const bankTotal = rows.reduce((sum, r) => sum + r.total, 0);
-    const share = open && open.total > 0 ? Math.min(100, (open.answered / open.total) * 100) : 0;
+    // Percentages wait for the server's numbers rather than flashing 0%.
+    const doneNote = (pct) => (content ? t.doneShort(fmt(pct)) : '\u00a0');
 
     return (
         <div className="quiz-selection hubx sx" dir={dir}>
@@ -300,7 +302,7 @@ const QUIZS = () => {
             <section className="h-bank" aria-labelledby="h-bank-t">
                 <div className="h-title">
                     <h2 id="h-bank-t">{t.bankTitle}</h2>
-                    {bankTotal > 0 && <span>{t.bankCount(fmt(bankTotal))}</span>}
+                    {content && !bankEmpty && <span>{t.bankDone(fmt(bankPct(content)))}</span>}
                 </div>
                 <div className={`h-starts${featuredSource && !bankEmpty ? ' has-recall' : ''}`}>
                     {/* The newest recalls: the exam's own words, so marker yellow. */}
@@ -309,9 +311,10 @@ const QUIZS = () => {
                             <span className="h-recall-text">
                                 <strong><bdi>{recallName}</bdi></strong>
                                 <span>
-                                    {featuredSource.total > 0 && <span>{t.recallCount(fmt(featuredSource.total))}</span>}
+                                    <b>{doneNote(clampPct(featuredSource.completedPct))}</b>
                                     {recallDates && <bdi>{recallDates}</bdi>}
                                 </span>
+                                <span className="h-meter" aria-hidden="true"><i style={{ width: `${clampPct(featuredSource.completedPct)}%` }} /></span>
                             </span>
                             <span className="h-recall-go">{t.recallStart}<Icon name={arrow} size={18} aria-hidden="true" /></span>
                         </button>
@@ -330,6 +333,25 @@ const QUIZS = () => {
                         <span><strong>{t.wrongShort}</strong><small>{wrongCount === null ? '\u00a0' : wrongCount > 0 ? t.wrongWaiting(fmt(wrongCount)) : t.wrongNone}</small></span>
                     </button>
                 </div>
+
+                {/* Every other collection, with how much of it is finished. One
+                    tap starts ten questions from it, like the big one above. */}
+                {!bankEmpty && sources.length > 1 && otherSources.length > 0 && (
+                    <div className="h-sources">
+                        <h3>{t.otherCollections}</h3>
+                        <ul>
+                            {otherSources.map((s) => (
+                                <li key={s.key}>
+                                    <button type="button" onClick={() => startQuizFrom(s.key)}>
+                                        <bdi>{getSourceLabel(s.key, lang)}</bdi>
+                                        <b>{doneNote(clampPct(s.completedPct))}</b>
+                                        <span className="h-meter" aria-hidden="true"><i style={{ width: `${clampPct(s.completedPct)}%` }} /></span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
             </section>
 
             <section className="h-study folder" aria-labelledby="h-study-t">
@@ -342,10 +364,9 @@ const QUIZS = () => {
                             <Icon name={r.icon} size={22} aria-hidden="true" />
                             <span>
                                 <strong>{r.key === suggestKey ? t.practiseName(r.label) : r.label}</strong>
-                                <small>{loading ? '\u00a0' : !r.available ? t.unavailable : t.tenDone(fmt(r.answered), fmt(r.total))}</small>
+                                <small>{!r.available ? t.unavailable : <>{doneNote(r.done)}{r.answered > 0 && <> · {t.rightShort(fmt(r.accuracy))}</>}</>}</small>
                                 {!loading && r.key === suggestKey && <small>{r.key === weakestKey ? t.weakestNote : t.leastNote}</small>}
                             </span>
-                            {r.answered > 0 && <bdi>{fmt(r.accuracy)}%</bdi>}
                             <Icon name={arrow} size={18} aria-hidden="true" />
                         </button>
                     ))}
@@ -362,7 +383,7 @@ const QUIZS = () => {
                             icon: r.icon,
                             label: (hasVideos && vt.shortNames[VIDEO_SECTION[r.key]]) || r.label,
                             title: r.label,
-                            note: r.answered > 0 ? t.rightShort(fmt(r.accuracy)) : '',
+                            note: content ? doneNote(r.done) : '',
                         }))}
                     />
 
@@ -370,8 +391,12 @@ const QUIZS = () => {
                         <div className={`h-desk${hasVideos ? ' has-stage' : ''}`} role="tabpanel" aria-label={open.label}>
                             <div className="h-qs">
                                 <h3>{t.specialtyQuestions(open.label)}</h3>
-                                <p>{loading ? '\u00a0' : !open.available ? t.unavailable : t.tenDone(fmt(open.answered), fmt(open.total))}</p>
-                                <span className="h-bar" aria-hidden="true"><i style={{ width: `${share}%` }} /></span>
+                                <p>
+                                    {!open.available ? t.unavailable : (
+                                        <><b className="h-done">{doneNote(open.done)}</b>{open.answered > 0 && <span>{t.rightShort(fmt(open.accuracy))}</span>}</>
+                                    )}
+                                </p>
+                                <span className="h-bar" aria-hidden="true"><i style={{ width: `${open.done}%` }} /></span>
                                 {!loading && open.key === suggestKey && (
                                     <p className="h-note">{open.key === weakestKey ? t.weakestNote : t.leastNote}</p>
                                 )}

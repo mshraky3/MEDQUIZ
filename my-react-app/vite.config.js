@@ -12,7 +12,7 @@ const analyze = process.env.ANALYZE === '1'
 // folder; the app then talks to sample data instead of any real server.
 const videoDir = process.env.SQB_VIDEO_DIR
 if (videoDir) {
-  const port = process.argv[process.argv.indexOf('--port') + 1]
+  const port = process.env.PREVIEW_PORT || process.argv[process.argv.indexOf('--port') + 1]
   process.env.VITE_API_URL = `http://localhost:${/^\d+$/.test(port) ? port : 5188}/mock-api`
   process.env.VITE_VIDEO_BASE = '/local-videos'
 }

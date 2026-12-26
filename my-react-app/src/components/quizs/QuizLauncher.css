@@ -258,8 +258,9 @@
 
 .ql-src-body {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     min-width: 0;
 }
 
@@ -279,8 +280,8 @@
 .ql-src-done {
     margin-inline-start: auto;
     padding-inline-start: 6px;
-    font-size: 0.72rem;
-    font-weight: 700;
+    font-size: 0.8125rem;
+    font-weight: 800;
     color: var(--primary-dark-ink, var(--primary-dark, #1d4ed8));
     white-space: nowrap;
 }
@@ -324,9 +325,9 @@
 }
 
 .ql-pill-sub {
-    font-size: 0.7rem;
-    font-weight: 600;
-    opacity: 0.75;
+    font-size: 0.75rem;
+    font-weight: 700;
+    opacity: 0.85;
 }
 
 /* The specialty pills carry a real checkbox so the group stays a checkbox group

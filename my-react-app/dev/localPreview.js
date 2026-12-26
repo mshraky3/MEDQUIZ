@@ -138,7 +138,8 @@ function sampleApi(url, track) {
     const own = SAMPLES[track];
     if (own && url.startsWith('/topic-analysis/')) return own.topics;
     if (own && url.startsWith('/api/track-content-status')) {
-        return { track, hasQuestions: true, hasSummaries: true, selectableSources: [], questionsByType: own.questionsByType };
+        const progressByType = Object.fromEntries(Object.keys(own.questionsByType).map((name, i) => [name, Math.max(0, 34 - i * 9)]));
+        return { track, hasQuestions: true, hasSummaries: true, selectableSources: [], questionsByType: own.questionsByType, progressByType };
     }
     if (url.startsWith('/user-analysis/')) return { total_quizzes: 6, total_questions_answered: 118, avg_accuracy: 64 };
     if (url.startsWith('/topic-analysis/')) {
@@ -150,7 +151,12 @@ function sampleApi(url, track) {
     }
     if (url.startsWith('/api/track-content-status')) {
         return {
-            track: 'medical', hasQuestions: true, hasSummaries: true, selectableSources: [{ key: 'MedicalDecemberRecall', total: 1200, completedPct: 4 }],
+            track: 'medical', hasQuestions: true, hasSummaries: true, selectableSources: [
+                { key: 'MedicalDecemberRecall', total: 2680, completedPct: 4, priority: 1 }, { key: 'MedicalNovemberRecall', total: 1500, completedPct: 38, priority: 2 },
+                { key: 'MedicalOctoberRecall', total: 1100, completedPct: 100, priority: 3 }, { key: 'MedicalSeptemberRecall', total: 900, completedPct: 0, priority: 4 },
+                { key: 'MedicalMonthlyRecall', total: 3200, completedPct: 12, priority: 5 },
+            ],
+            progressByType: { pediatric: 12, 'obstetrics and gynecology': 27, medicine: 3, surgery: 0 },
             questionsByType: { pediatric: 2400, 'obstetrics and gynecology': 1900, medicine: 3800, surgery: 1800 },
         };
     }

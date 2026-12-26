@@ -3,6 +3,7 @@
    wide view, on a phone and in full screen. */
 .vp {
     --vp-blue: #3b82f6;
+    --vp-glass: rgba(2, 6, 23, 0.62);
     container: vp / inline-size;
     position: relative;
     display: flex;
@@ -30,7 +31,7 @@
 
 /* ---------- subtitles ---------- */
 .vp-cap {
-    position: absolute; inset-inline: 4%; bottom: 76px; display: flex; justify-content: center;
+    position: absolute; inset-inline: 4%; bottom: 88px; display: flex; justify-content: center;
     pointer-events: none; text-align: center; transition: bottom 0.2s;
 }
 .vp.is-idle .vp-cap { bottom: 4%; }
@@ -47,6 +48,7 @@
 }
 
 /* ---------- overlays ---------- */
+.vp-glyph .is-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .vp-big, .vp-center button {
     border: 0; border-radius: 50%; background: rgba(2, 6, 23, 0.66); cursor: pointer; display: grid; place-items: center;
 }
@@ -60,20 +62,38 @@
     border: 4px solid rgba(255, 255, 255, 0.3); border-top-color: #fff; animation: vp-spin 0.8s linear infinite; pointer-events: none;
 }
 @keyframes vp-spin { to { rotate: 1turn; } }
-.vp-flash {
-    position: absolute; top: 38%; padding: 10px 16px; border-radius: 99px; background: rgba(2, 6, 23, 0.72);
-    font-weight: 800; pointer-events: none; animation: vp-flash 0.6s ease-out forwards;
+/* The skip sign: half an oval on the side that was tapped, arrows running the way it goes. */
+.vp-skip {
+    position: absolute; inset-block: 0; width: 40%; display: grid; place-items: center; overflow: hidden; pointer-events: none;
+    background: rgba(2, 6, 23, 0.46); color: #fff; animation: vp-skip 0.8s ease-out forwards;
 }
-.vp-flash.is-back { left: 12%; }
-.vp-flash.is-forward { right: 12%; }
-@keyframes vp-flash { 0% { opacity: 0; scale: 0.8; } 25% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.05; } }
+.vp-skip.is-back { left: 0; border-radius: 0 50% 50% 0 / 0 100% 100% 0; }
+.vp-skip.is-forward { right: 0; border-radius: 50% 0 0 50% / 100% 0 0 100%; }
+.vp-skip.is-more { animation-name: vp-skip-more; }
+.vp-skip-wave { position: absolute; top: 50%; left: 50%; width: 130%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: rgba(255, 255, 255, 0.2); animation: vp-wave 0.55s ease-out forwards; }
+.vp-skip-sign { position: relative; display: grid; justify-items: center; gap: 6px; text-shadow: 0 1px 4px rgba(2, 6, 23, 0.7); }
+.vp-skip-sign b { font-size: clamp(0.875rem, 1.9cqw, 1.125rem); font-weight: 800; }
+.vp-skip.is-back svg { rotate: 180deg; }
+.vp-skip-sign path { opacity: 0.3; animation: vp-arrow 0.45s ease-out; }
+.vp-skip-sign path:nth-child(2) { animation-delay: 0.12s; }
+.vp-skip-sign path:nth-child(3) { animation-delay: 0.24s; }
+@keyframes vp-skip { 0%, 100% { opacity: 0; } 12%, 75% { opacity: 1; } }
+@keyframes vp-skip-more { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes vp-wave { from { scale: 0.2; opacity: 1; } to { scale: 1.15; opacity: 0; } }
+@keyframes vp-arrow { 50% { opacity: 1; } }
+/* A short play or pause sign in the middle, for clicks and the keyboard. */
+.vp-bezel {
+    position: absolute; top: 50%; left: 50%; translate: -50% -50%; display: grid; place-items: center; width: 76px; height: 76px;
+    border-radius: 50%; background: var(--vp-glass); pointer-events: none; animation: vp-bezel 0.5s ease-out forwards;
+}
+@keyframes vp-bezel { 0% { opacity: 1; scale: 0.8; } 60% { opacity: 0.9; } 100% { opacity: 0; scale: 1.25; } }
 .vp-restart {
     position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
     padding-inline: 14px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(2, 6, 23, 0.78);
     cursor: pointer; font-size: 0.875rem;
 }
 .vp-end {
-    position: absolute; inset: 0 0 64px; display: flex; flex-wrap: wrap; align-content: center; align-items: center;
+    position: absolute; inset: 0 0 80px; display: flex; flex-wrap: wrap; align-content: center; align-items: center;
     justify-content: center; gap: 10px; padding: 16px; background: rgba(2, 6, 23, 0.82); text-align: center;
 }
 .vp-end button {
@@ -84,70 +104,88 @@
 .vp-end span { flex-basis: 100%; }
 
 .vp-menu {
-    position: absolute; right: 10px; bottom: 68px; max-height: calc(100% - 78px); overflow-y: auto; z-index: 3;
-    width: min(260px, calc(100% - 20px)); padding: 10px 12px; border-radius: 12px; background: rgba(2, 6, 23, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.16); box-sizing: border-box;
+    position: absolute; right: 12px; bottom: 72px; max-height: calc(100% - 84px); overflow-y: auto; z-index: 3;
+    width: min(300px, calc(100% - 24px)); padding: 14px; border-radius: 16px; background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 16px 40px rgba(2, 6, 23, 0.5); box-sizing: border-box;
 }
-.vp-menu p { margin: 8px 0 6px; font-size: 0.75rem; font-weight: 700; color: #94a3b8; }
+.vp-menu p { margin: 14px 0 6px; font-size: 0.75rem; font-weight: 700; color: #94a3b8; }
 .vp-menu p:first-child { margin-top: 0; }
 .vp-menu div { display: flex; flex-wrap: wrap; gap: 6px; }
 .vp-menu button {
-    flex: 1 0 52px; min-height: 36px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18);
+    flex: 1 0 52px; min-height: 40px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18);
     background: transparent; cursor: pointer; font-size: 0.8125rem;
 }
+.vp-menu button:hover { background: rgba(255, 255, 255, 0.1); }
+.vp-menu .vp-mini { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; font-weight: 600; }
 .vp-menu button[aria-checked='true'] { background: var(--vp-blue); border-color: transparent; font-weight: 700; }
 
 /* ---------- control bar ---------- */
+/* The controls float over the picture in two rounded groups, under the timeline.
+   Only the controls take the pointer: the picture between them still takes taps. */
 .vp-bar {
-    position: absolute; inset-inline: 0; bottom: 0; padding: 18px 8px 4px;
-    background: linear-gradient(transparent, rgba(2, 6, 23, 0.88) 55%); transition: opacity 0.2s;
+    position: absolute; inset-inline: 0; bottom: 0; padding: 40px 12px 12px; pointer-events: none;
+    background: linear-gradient(transparent, rgba(2, 6, 23, 0.72)); transition: opacity 0.2s;
 }
-.vp.is-idle .vp-bar { opacity: 0; pointer-events: none; }
-.vp.is-idle .vp-bar:has(:focus-visible) { opacity: 1; pointer-events: auto; }
+.vp-bar > * { pointer-events: auto; }
+.vp-row { pointer-events: none; }
+.vp-row > * { pointer-events: auto; }
+.vp.is-idle .vp-bar { opacity: 0; }
+.vp.is-idle .vp-bar *, .vp.is-idle .vp-bar > *, .vp.is-idle .vp-row > * { pointer-events: none; }
+.vp.is-idle .vp-bar:has(:focus-visible) { opacity: 1; }
 
-.vp-seek { position: relative; height: 20px; margin-inline: 8px; display: flex; align-items: center; }
-.vp-rail {
-    position: absolute; inset-inline: 0; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.28);
-    overflow: hidden; transition: height 0.15s;
+.vp-seek { position: relative; height: 24px; margin-inline: 4px; display: flex; align-items: center; }
+.vp-rail { position: absolute; inset-inline: 0; display: flex; align-items: center; gap: 3px; height: 8px; }
+.vp-rail span {
+    position: relative; flex: 1 1 0; min-width: 0; height: 4px; overflow: hidden; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.32); transition: height 0.12s;
 }
-.vp-seek:hover .vp-rail { height: 8px; }
+.vp-seek:hover .vp-rail span { height: 6px; }
+.vp-seek .vp-rail .is-over { height: 8px; }
 .vp-rail i { position: absolute; inset-block: 0; left: 0; }
-.vp-loaded { background: rgba(255, 255, 255, 0.3); }
+.vp-loaded { background: rgba(255, 255, 255, 0.35); }
 .vp-played { background: var(--vp-blue); }
-.vp-rail b { position: absolute; inset-block: 0; width: 3px; margin-left: -1.5px; background: rgba(2, 6, 23, 0.9); }
+.vp-knob {
+    position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(2, 6, 23, 0.5);
+    translate: -50% -50%; scale: 0; pointer-events: none; transition: scale 0.12s;
+}
+.vp-seek:hover .vp-knob, .vp-seek:focus-within .vp-knob { scale: 1; }
+@media (hover: none) { .vp-knob { scale: 1; } }
+/* The real slider lies on top, unseen: it takes the drag and the keyboard. */
 .vp .vp-seek input {
-    position: relative; width: 100%; height: 20px; margin: 0; padding: 0; background: transparent; border: 0;
-    box-shadow: none; appearance: none; -webkit-appearance: none; cursor: pointer;
+    position: relative; width: 100%; height: 24px; margin: 0; padding: 0; background: transparent; border: 0;
+    box-shadow: none; appearance: none; -webkit-appearance: none; cursor: pointer; touch-action: none;
 }
-.vp .vp-seek input::-webkit-slider-runnable-track { background: transparent; height: 20px; }
-.vp .vp-seek input::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; border: 0;
-    background: #fff; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.45);
-}
+.vp .vp-seek input::-webkit-slider-runnable-track { background: transparent; height: 24px; }
+.vp .vp-seek input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 24px; opacity: 0; }
 .vp .vp-seek input::-moz-range-track { background: transparent; }
-.vp .vp-seek input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 0; background: #fff; }
+.vp .vp-seek input::-moz-range-thumb { width: 14px; height: 24px; border: 0; opacity: 0; }
 .vp-tip {
-    position: absolute; bottom: 24px; display: flex; flex-direction: column; align-items: center; padding: 4px 10px;
-    border-radius: 8px; background: rgba(2, 6, 23, 0.94); font-size: 0.75rem; font-weight: 700; pointer-events: none;
+    position: absolute; bottom: 30px; display: flex; flex-direction: column; align-items: center; padding: 6px 12px;
+    border-radius: 10px; background: #0f172a; font-size: 0.8125rem; font-weight: 700; pointer-events: none;
     white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .vp-tip em { font-style: normal; font-weight: 500; color: #cbd5e1; }
 
-.vp-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.vp-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; margin-top: 4px; }
+.vp-pill { display: flex; align-items: center; min-width: 0; padding: 2px; border-radius: 99px; background: var(--vp-glass); }
 .vp-btn {
-    flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 44px;
-    padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+    flex: none; display: inline-flex; align-items: center; justify-content: center; position: relative; min-width: 44px; height: 44px;
+    padding: 0; border: 0; border-radius: 99px; background: transparent; cursor: pointer; transition: background 0.12s;
 }
-.vp-btn:hover { background: rgba(255, 255, 255, 0.14); }
-.vp-btn text { font-size: 7.5px; font-weight: 800; text-anchor: middle; fill: currentColor; stroke: none; }
-.vp-cc[aria-pressed='true'] { color: #fff; box-shadow: inset 0 -3px 0 var(--vp-blue); border-radius: 6px; }
+.vp-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.vp-cc[aria-pressed='true']::after { content: ''; position: absolute; bottom: 6px; width: 18px; height: 3px; border-radius: 99px; background: var(--vp-blue); }
 .vp-cc[aria-pressed='false'] { opacity: 0.6; }
 .vp-theater[aria-pressed='true'] { color: #93c5fd; }
-.vp-rate { font-size: 0.8125rem; font-weight: 800; min-width: 46px; }
-.vp-time { flex: none; margin-inline: 8px; font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vp-chapter {
-    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #cbd5e1; font-size: 0.8125rem;
+.vp-gear .vp-glyph { transition: rotate 0.2s; }
+.vp-gear[aria-expanded='true'] .vp-glyph { rotate: 45deg; }
+.vp-gear small {
+    position: absolute; top: 2px; right: -2px; padding: 1px 5px; border-radius: 99px; background: var(--vp-blue); font-size: 0.6875rem; font-weight: 800; line-height: 1.4;
 }
+.vp-time { flex: none; margin-inline: 8px 14px; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vp-chapter {
+    flex: 0 1 auto; min-width: 0; padding-inline-end: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #dbe4f3; font-size: 0.875rem;
+}
+.vp-chapter:empty { display: none; }
 .vp-volume { display: inline-flex; align-items: center; }
 .vp .vp-volume input {
     width: 0; margin: 0; padding: 0; opacity: 0; accent-color: #fff; border: 0; background: transparent; box-shadow: none;
@@ -155,35 +193,39 @@
 }
 .vp-volume:hover input, .vp-volume:focus-within input { width: 72px; opacity: 1; margin-inline-end: 6px; }
 .vp :focus-visible { outline: 3px solid #93c5fd; outline-offset: -2px; }
+.vp-seek:has(:focus-visible) { outline: 2px solid #93c5fd; outline-offset: 2px; border-radius: 8px; }
 
 .vp-theater { display: none; }
 @media (min-width: 960px) {
     .vp-theater { display: inline-flex; }
 }
 
-/* A narrow player (phones): skip and play move to the middle of the picture,
-   where a thumb can reach them; the bar keeps the rest. */
+/* A narrow player (phones): play moves to the middle of the picture, where a
+   thumb can reach it; the bar keeps the rest. */
 @container vp (max-width: 620px) {
     .vp-wide, .vp-chapter { display: none !important; }
-    .vp-time { flex: 1; margin-inline: 4px; font-size: 0.75rem; }
-    .vp-bar { padding: 8px 2px 0; }
-    .vp-seek { margin-inline: 10px; }
-    .vp-btn { min-width: 36px; height: 40px; }
-    .vp-rate { min-width: 40px; }
+    .vp-row .vp-play, .vp-bezel { display: none; }
+    .vp-time { margin-inline: 12px; font-size: 0.8125rem; line-height: 36px; }
+    .vp-bar { padding: 24px 8px 6px; }
+    .vp-seek { margin-inline: 6px; }
+    .vp-row { margin-top: 0; }
+    .vp-row .vp-btn { min-width: 40px; height: 40px; }
     .vp-center {
         position: absolute; inset-inline: 0; top: 42%; translate: 0 -50%; display: flex; justify-content: center;
-        gap: 28px; transition: opacity 0.2s; pointer-events: none;
+        transition: opacity 0.2s; pointer-events: none;
     }
-    .vp-center button { width: 48px; height: 48px; min-width: 48px; pointer-events: auto; }
+    .vp-center button { width: 60px; height: 60px; min-width: 60px; background: var(--vp-glass); pointer-events: auto; }
     .vp.is-idle .vp-center { opacity: 0; }
     .vp.is-idle .vp-center button { pointer-events: none; }
-    .vp-cap { bottom: 62px; inset-inline: 2%; }
+    .vp-cap { bottom: 74px; inset-inline: 2%; }
     .vp-cap span { font-size: calc(var(--vp-scale, 1) * 0.75rem); }
-    .vp-end { inset: 0 0 52px; gap: 6px; padding: 8px; }
+    .vp-end { inset: 0 0 68px; gap: 6px; padding: 8px; }
     .vp-end button { min-height: 38px; padding-inline: 12px; font-size: 0.8125rem; }
     /* No room over the picture: the options open under it. */
     .vp-menu { position: static; width: auto; max-height: none; border-width: 1px 0 0; border-radius: 0; }
     .vp.is-full .vp-menu { max-height: 45vh; }
+    .vp-menu .vp-speeds { gap: 4px; }
+    .vp-menu .vp-speeds button { flex: 1 1 36px; padding: 0; }
     .vp-restart { top: 6px; right: 6px; min-height: 32px; padding-inline: 10px; font-size: 0.75rem; }
     .vp-big { width: 60px; height: 60px; }
 }
@@ -202,5 +244,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .vp *, .vp { transition: none !important; }
-    .vp-flash { animation-duration: 1ms; animation-delay: 0.6s; }
+    .vp-skip-wave, .vp-skip-sign path, .vp-bezel { animation: none; }
+    .vp-skip-wave, .vp-bezel { display: none; }
+    .vp-skip-sign path { opacity: 1; }
+    .vp-skip { animation: none; }
 }
