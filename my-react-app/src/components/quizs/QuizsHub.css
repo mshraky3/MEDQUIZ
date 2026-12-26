@@ -1,368 +1,243 @@
 /*
- * /quizs — study dashboard.
- *
- * Replaces the old 3-card hub, which read as empty: it was three big navigation
- * targets and nothing else, and it buried the primary action behind a card tap.
- * Everything here uses the design tokens from src/index.css and logical
- * properties throughout, so RTL works without per-element overrides. Mobile
- * first: one column up to 720px, two-column dashboard above it.
+ * /quizs, the signed-in home. The question bank (one box with every way to start
+ * questions), then study by specialty (its questions beside its next video).
+ * What the colours mean is written down in ../videos/study.css.
  *
  * NOTE ON SPECIFICITY: the shared .quiz-selection class (QUIZS.css) centres its
- * children, sets text-align:center, and restyles bare h1/p. Selectors here are
- * deliberately written as .quiz-selection.hubx / .hubx <child> so they win
- * without needing !important.
- *
- * Spacing scale used: 4 · 8 · 12 · 16 · 24 · 32px
+ * children and sets its own padding, so selectors here start with .hubx.
  */
 
 .quiz-selection.hubx {
     --hubx-line: var(--border-light, #e6ecf7);
+    --hubx-max: 1400px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 18px;
+    gap: 20px;
     width: 100%;
-    /* One content width for every block on the page. The root itself stays
-       full-bleed (it carries the page gradient, so a capped root drew a visible
-       box with strips either side on a wide monitor); the inline padding is
-       what centres and limits the content. Was a 1400px root with an 860px
-       column inside it, which is what made the blocks line up with nothing. */
-    --hubx-max: 1180px;
-    --hubx-gutter: 14px;
     max-width: none;
     margin-inline: 0;
-    padding: 20px max(var(--hubx-gutter), calc((100% - var(--hubx-max)) / 2)) 88px;
+    padding: 16px max(16px, calc((100% - var(--hubx-max)) / 2)) 48px;
     text-align: start;
 }
+.hubx h1, .hubx h2, .hubx h3, .hubx p { margin: 0; }
+.hubx h2 { font-size: 1.1875rem; font-weight: 800; line-height: 1.3; color: var(--text-dark); animation: none; }
 
-/* ---------------------------------------------------------------- header -- */
+/* ---------------------------------------------------------------- hello --- */
+.hubx .h-hello { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hubx .h-hello > div { min-width: 0; }
+.hubx .h-hello h1 { font-size: 1.375rem; font-weight: 800; line-height: 1.3; color: var(--text-dark); overflow-wrap: anywhere; animation: none; }
+.hubx .h-hello p { font-size: 0.875rem; line-height: 1.5; color: var(--text-medium); animation: none; }
+.hubx .h-analytics {
+    flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 12px;
+    border: 1.5px solid var(--sx-edge); background: var(--surface, #fff); color: var(--text-dark);
+    font-size: 0.875rem; font-weight: 700; cursor: pointer;
+}
+.hubx .h-analytics svg { color: var(--sx-link); }
 
-.hubx .hubx-top {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    padding: 22px;
-    border-radius: var(--radius-lg, 16px);
-    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
-    box-shadow: var(--shadow-md);
+/* -------------------------------------------------------- question bank --- */
+.hubx .h-bank { padding: 14px; border: 2px solid var(--sx-blue); border-radius: 20px; background: var(--surface, #fff); }
+.hubx .h-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-block-end: 12px; }
+.hubx .h-title > span { font-size: 0.875rem; font-weight: 600; color: var(--text-medium); }
+.hubx .h-starts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hubx .h-starts button {
+    display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-width: 0; margin: 0; border-radius: 14px;
+    text-align: start; cursor: pointer; transition: background 150ms ease, border-color 150ms ease;
+}
+.hubx .h-starts strong { font-size: 0.9375rem; font-weight: 800; line-height: 1.3; }
+.hubx .h-starts small { font-size: 0.8125rem; line-height: 1.4; }
+.hubx .h-starts button > svg { flex: none; }
+.hubx .h-starts .h-recall, .hubx .h-starts .h-quick { grid-column: 1 / -1; }
+.hubx .h-starts .h-recall { justify-content: space-between; padding: 16px; border: 0; background: var(--mk); color: var(--mk-ink); }
+.hubx .h-recall-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hubx .h-starts .h-recall-text strong { font-size: 1.1875rem; font-weight: 900; line-height: 1.2; letter-spacing: -0.01em; }
+.hubx .h-recall-text > span { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 0.875rem; font-weight: 600; }
+.hubx .h-recall-go {
+    flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-inline: 18px 12px; border-radius: 12px;
+    background: var(--mk-ink); color: #fff; font-size: 0.9375rem; font-weight: 800;
+}
+.hubx .h-starts .h-quick { min-height: 72px; padding: 12px 16px; border: 0; background: var(--sx-blue); color: #fff; }
+.hubx .h-starts .h-quick > span { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hubx .h-starts .h-quick strong { font-size: 1.1875rem; }
+.hubx .h-starts .h-quick:hover:not(:disabled) { background: var(--primary-dark, #1d4ed8); }
+.hubx .h-starts .h-custom, .hubx .h-starts .h-wrong {
+    flex-direction: column; align-items: flex-start; gap: 8px; min-height: 64px; padding: 12px;
+    border: 2px solid var(--sx-edge); background: var(--surface, #fff); color: var(--text-dark);
+}
+.hubx .h-starts .h-custom > span, .hubx .h-starts .h-wrong > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hubx .h-starts .h-custom > svg, .hubx .h-starts .h-wrong > svg { color: var(--sx-link); }
+.hubx .h-starts small { font-weight: 500; }
+.hubx .h-starts .h-custom small, .hubx .h-starts .h-wrong small { color: var(--text-medium); }
+
+/* ---------------------------------------- study by specialty -------------- */
+.hubx .h-study { display: flex; flex-direction: column; gap: 12px; }
+.hubx .h-desk {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px;
+    border: 1.5px solid var(--sx-edge); border-radius: 20px; background: var(--surface, #fff);
+}
+.hubx .h-qs { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 4px; }
+.hubx .h-qs h3 { font-size: 1.25rem; font-weight: 800; line-height: 1.3; color: var(--text-dark); }
+.hubx .h-qs p { font-size: 0.875rem; line-height: 1.5; color: var(--text-medium); animation: none; }
+.hubx .h-bar { height: 8px; border-radius: 99px; background: var(--sx-line); overflow: hidden; }
+.hubx .h-bar i { display: block; height: 100%; border-radius: 99px; background: var(--sx-blue); }
+.hubx .h-qs .h-note { font-weight: 700; color: var(--text-dark); }
+.hubx .h-practise {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin-block-start: 6px; padding: 10px 16px;
+    border: 0; border-radius: 14px; background: var(--sx-blue); color: #fff; font-size: 1.0625rem; font-weight: 800; cursor: pointer; transition: background 150ms ease;
+}
+.hubx .h-practise:hover:not(:disabled) { background: var(--primary-dark, #1d4ed8); }
+.hubx .h-vids { container: vids / inline-size; display: flex; flex-direction: column; min-width: 0; }
+
+.hubx .stage {
+    position: relative; overflow: hidden; display: flex; flex: 1; flex-direction: column;
+    border: 1.5px solid var(--sx-deep-edge); border-radius: 16px; background: var(--sx-deep); color: #fff;
+}
+.hubx .stage-shot { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #0b1220; }
+.hubx .stage-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Darkened so the play button is the first thing seen. */
+.hubx .stage-shot::after { content: ''; position: absolute; inset: 0; background: rgba(8, 15, 32, 0.42); }
+.hubx .stage-play, .hubx .stage-kind, .hubx .stage-time, .hubx .stage-bar { position: absolute; z-index: 1; }
+.hubx .stage-play {
+    top: 50%; left: 50%; translate: -50% -50%; display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%;
+    background: var(--sx-blue); border: 3px solid #fff; box-shadow: 0 10px 30px rgba(2, 6, 23, 0.5); transition: scale 150ms ease;
+}
+.hubx .stage:hover .stage-play { scale: 1.08; }
+.hubx .stage-kind, .hubx .stage-time {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: rgba(2, 6, 23, 0.86); font-size: 0.8125rem; font-weight: 700;
+}
+.hubx .stage-kind { top: 10px; inset-inline-start: 10px; }
+.hubx .stage-time { bottom: 10px; inset-inline-end: 10px; font-variant-numeric: tabular-nums; }
+.hubx .stage-info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 14px 16px 16px; }
+.hubx .stage-title { font-size: 1.375rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.015em; }
+.hubx .stage-sub { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 0.875rem; color: #c7d2e8; }
+.hubx .stage-go {
+    display: inline-flex; align-items: center; justify-content: center; align-self: stretch; gap: 8px; min-height: 48px; margin-block-start: 10px; padding-inline: 22px; border-radius: 99px;
+    background: #fff; color: #0f1e3d; font-size: 1rem; font-weight: 800;
+}
+.hubx .stage:focus-visible { outline-color: var(--sx-blue); outline-offset: 3px; }
+.hubx .stage-when { font-size: 0.8125rem; color: #c7d2e8; font-variant-numeric: tabular-nums; }
+.hubx .stage-bar { inset-inline: 0; bottom: 0; height: 5px; background: rgba(255, 255, 255, 0.35); }
+.hubx .stage-bar i { display: block; height: 100%; background: var(--sx-blue); }
+.hubx .stage.is-soon { justify-content: center; gap: 6px; padding-block: 22px; }
+.hubx .stage.is-soon .stage-title { font-size: 1.25rem; }
+.hubx .stage.is-soon p { font-size: 0.9375rem; line-height: 1.5; color: inherit; animation: none; }
+
+.hubx .h-all { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 6px; color: var(--sx-link); font-size: 0.9375rem; font-weight: 700; }
+.hubx .h-all span { flex: 1; line-height: 1.35; }
+.hubx .h-all small { font-size: 0.8125rem; font-weight: 500; color: var(--text-medium); text-align: end; }
+.hubx .h-all svg { flex: none; }
+.hubx .h-all:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Tracks without videos: every specialty is a button in one list. */
+.hubx .h-specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px; }
+.hubx .h-specs button {
+    display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 64px; padding: 8px 14px; margin: 0;
+    border: 2px solid var(--sx-edge); border-radius: 14px; background: var(--surface, #fff); color: var(--text-dark); text-align: start; cursor: pointer;
+}
+.hubx .h-specs button:hover:not(:disabled) { border-color: var(--sx-blue); }
+.hubx .h-specs button > span { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hubx .h-specs button > svg { flex: none; }
+.hubx .h-specs button > svg:first-child { color: var(--sx-link); }
+.hubx .h-specs button > svg:last-child { color: var(--text-medium); }
+.hubx .h-specs strong { font-size: 0.9375rem; font-weight: 700; line-height: 1.35; }
+.hubx .h-specs small { font-size: 0.8125rem; line-height: 1.4; color: var(--text-medium); }
+.hubx .h-specs bdi { font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hubx .h-specs .is-next { border-color: var(--sx-blue); background: var(--sx-blue); color: #fff; }
+.hubx .h-specs .is-next strong { font-size: 1rem; font-weight: 800; }
+.hubx .h-specs .is-next small, .hubx .h-specs .is-next > svg:is(:first-child, :last-child) { color: #fff; }
+.hubx .h-soon { grid-column: 1 / -1; display: flex; gap: 10px; padding: 6px 4px; font-size: 0.875rem; line-height: 1.55; color: var(--text-medium); animation: none; }
+.hubx .h-soon svg { flex: none; margin-block-start: 3px; }
+.hubx .h-soon b { color: var(--text-dark); }
+
+/* ------------------------------------------------------ the other places -- */
+.hubx .h-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+.hubx .h-more > * {
+    display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 54px; margin: 0; padding: 0 16px;
+    border: 2px solid var(--sx-edge); border-radius: 14px;
+    background: var(--surface, #fff); color: var(--text-dark); font-size: 0.9375rem; font-weight: 700; text-align: start; cursor: pointer;
+}
+.hubx .h-more span { flex: 1; }
+.hubx .h-more svg:first-child { color: var(--sx-link); }
+.hubx .h-more svg:last-child { color: var(--text-medium); }
+
+.hubx .h-analytics:hover, .hubx .h-more > *:hover, .hubx .h-starts .h-custom:hover:not(:disabled), .hubx .h-starts .h-wrong:hover:not(:disabled) { border-color: var(--sx-blue); }
+.hubx .h-recall:hover .h-recall-go { background: #000; }
+.hubx button:active:not(:disabled) { transform: scale(0.985); }
+.hubx button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Wide enough: picture on one side, title and button on the other. */
+@container vids (min-width: 560px) {
+    .hubx a.stage { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; }
+    /* The width is the column's: a tall title must not widen the picture over the text. */
+    .hubx .stage-shot { align-self: stretch; width: 100%; min-width: 0; min-height: 250px; }
+    .hubx .stage-info { gap: 8px; padding: 22px; }
+    .hubx .stage-title { font-size: 1.75rem; }
+    .hubx .stage-go { align-self: flex-start; margin-block-start: 12px; }
 }
 
-.hubx .hubx-top-row {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+/* One column (phones and upright tablets): video first, then the specialty
+   buttons, then their questions. */
+@media (max-width: 899px) {
+    .hubx .h-study .h-desk.has-stage { display: contents; }
+    .hubx .h-study .has-stage .h-vids { order: -1; margin-block-end: 8px; }
+    .hubx .h-study .has-stage .h-qs { padding: 16px; border: 1.5px solid var(--sx-edge); border-radius: 20px; background: var(--surface, #fff); }
 }
 
-.hubx .hubx-greet h1 {
-    margin: 0 0 6px;
-    font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.9rem);
-    line-height: 1.3;
-    font-weight: 800;
-    color: #fff;
-    letter-spacing: 0;
-    animation: none;
+@media (min-width: 900px) {
+    .quiz-selection.hubx { gap: 28px; padding: 24px max(32px, calc((100% - var(--hubx-max)) / 2)) 64px; }
+    .hubx h2 { font-size: 1.375rem; }
+    .hubx .h-hello h1 { font-size: 1.75rem; }
+    .hubx .h-hello p { font-size: 1rem; }
+    .hubx .h-bank { padding: 22px; }
+    .hubx .h-title > span { font-size: 1rem; }
+    /* Recalls, quick quiz, then custom over wrong questions, side by side. */
+    .hubx .h-starts { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
+    .hubx .h-starts.has-recall { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 1fr); }
+    .hubx .h-starts .h-recall, .hubx .h-starts .h-quick { grid-column: auto; grid-row: span 2; }
+    .hubx .h-starts .h-recall { flex-direction: column; align-items: flex-start; gap: 18px; padding: 22px; }
+    .hubx .h-starts .h-recall-text strong { font-size: 1.625rem; }
+    .hubx .h-recall-text > span { font-size: 1rem; }
+    .hubx .h-recall-go { min-height: 48px; font-size: 1.0625rem; }
+    .hubx .h-starts .h-quick { padding: 22px; }
+    .hubx .h-starts .h-quick strong { font-size: 1.625rem; }
+    .hubx .h-starts .h-quick small { font-size: 1rem; }
+    .hubx .h-starts .h-custom, .hubx .h-starts .h-wrong { flex-direction: row; align-items: center; gap: 14px; min-height: 68px; padding: 10px 18px; }
+    .hubx .h-starts strong { font-size: 1.0625rem; }
+    .hubx .h-starts small { font-size: 0.875rem; }
+    .hubx .h-desk { padding: 18px; gap: 20px; }
+    .hubx .h-desk.has-stage { grid-template-columns: minmax(280px, 4fr) minmax(0, 8fr); }
+    .hubx .h-qs { justify-content: center; gap: 12px; padding: 10px; }
+    .hubx .h-qs h3 { font-size: 1.625rem; }
+    .hubx .h-qs p { font-size: 1rem; }
+    .hubx .h-practise { min-height: 64px; font-size: 1.1875rem; }
+    .hubx .h-more > * { min-height: 64px; font-size: 1.0625rem; }
 }
 
-.hubx .hubx-greet p {
-    margin: 0;
-    max-width: 46ch;
-    font-size: var(--text-sm, 0.875rem);
-    line-height: 1.7;
-    color: rgba(255, 255, 255, 0.87);
-    animation: none;
+/* The Android offer is one quiet line here: no fill, no paragraph. The whole
+   line opens it; the X closes it. */
+.hubx .atl-hub { margin: 0; }
+.hubx .atl-hub-bar {
+    position: relative; flex-wrap: nowrap; align-items: center; gap: 10px; min-height: 42px; box-sizing: border-box; padding: 8px 0; padding-inline-end: 72px;
+    border: 0; border-block: 1px solid var(--hubx-line); border-radius: 0; background: none;
 }
-
-/* ------------------------------------------------------- stat rail ------- */
-/* Four figures on the header itself, under a hairline. They were a bordered
-   strip of tiles inside the performance panel — a box of boxes, saying "where
-   am I" a full screen below the greeting that asks it. The fourth figure is
-   questions REMAINING, which is the one number that grows in a student's
-   favour on a page where every other number starts near zero. */
-
-/* 2x2 on a phone rather than a 3-then-1 wrap, which stranded the last figure
-   on a line of its own. Flex from 560px up, where all four fit on one line. */
-.hubx .hubx-stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 24px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.22);
+.hubx .atl-hub-bar .atl-icon { width: 24px; height: 24px; background: none; }
+.hubx .atl-hub-text { flex: 1 1 auto; min-width: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+.hubx .atl-hub-text strong { font-size: 0.8125rem; line-height: 1.5; }
+.hubx .atl-hub-text .atl-hub-gift { font-size: 0.75rem; }
+.hubx .atl-hub-note { display: none; }
+.hubx .atl-hub .atl-hub-open {
+    position: absolute; inset-block: 0; inset-inline: 0 44px; width: auto; min-height: 0; padding: 0 4px;
+    display: flex; align-items: center; justify-content: flex-end; border: 0; background: none; font-size: 0;
 }
-
-@media (min-width: 560px) {
-    .hubx .hubx-stats {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 14px 32px;
-    }
+.hubx .atl-hub .atl-hub-open::after {
+    content: ''; width: 7px; height: 7px; border: solid var(--primary-color, #2563eb); border-width: 2px 2px 0 0; rotate: 45deg;
 }
+.hubx[dir='rtl'] .atl-hub .atl-hub-open::after { rotate: -135deg; }
+.hubx .atl-hub .atl-hub-open[aria-expanded='true']::after { rotate: 135deg; }
+.hubx .atl-hub .atl-hub-close { position: absolute; inset-block: 0; inset-inline: auto 0; width: 40px; height: 40px; margin: auto 0; }
 
-.hubx .hubx-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.hubx .hubx-stat b {
-    font-size: 1.5rem;
-    font-weight: 800;
-    line-height: 1.1;
-    color: #fff;
-    font-variant-numeric: tabular-nums;
-}
-
-.hubx .hubx-stat span {
-    font-size: var(--text-xs, 0.75rem);
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.78);
-}
-
-.hubx .hubx-stat.is-loading b::after {
-    content: '';
-    display: block;
-    width: 42px;
-    height: 20px;
-    border-radius: 6px;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 25%, rgba(255, 255, 255, 0.32) 37%, rgba(255, 255, 255, 0.18) 63%);
-    background-size: 400% 100%;
-    animation: hubx-shimmer 1.3s ease-in-out infinite;
-}
-
-@keyframes hubx-shimmer {
-    0% { background-position: 100% 50%; }
-    100% { background-position: 0 50%; }
-}
-
-/* -------------------------------------------------------------- panels --- */
-
-.hubx .hubx-mastery {
-    background: var(--surface, #fff);
-    border: 1px solid var(--hubx-line);
-    border-radius: var(--radius-lg, 16px);
-    box-shadow: var(--shadow-sm);
-}
-
-.hubx .hubx-mastery { padding: 18px; }
-
-.hubx .hubx-sec-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 14px;
-}
-
-.hubx .hubx-sec-head h2 {
-    margin: 0;
-    font-size: var(--text-lg, 1.125rem);
-    font-weight: 800;
-    color: var(--text-dark, #0f1e3d);
-}
-
-.hubx .hubx-sec-note {
-    font-size: var(--text-xs, 0.75rem);
-    font-weight: 600;
-    color: var(--text-light, #64748b);
-}
-
-/* Specialty ledger. This was four cards, each dominated by a ring rendering
-   ACCURACY — a filled circle that every reader takes for completion. A student
-   who had answered 8 of 765 obstetrics questions and got them all right saw a
-   full "100%" ring and concluded the topic was finished. Rows instead: the
-   meter is COVERAGE (the thing a ring implies), accuracy is a labelled number
-   beside it, and both sit next to the raw counts that make them legible.
-   Rows also compare against a shared baseline, which four separate rings
-   cannot, and they stack cleanly on a phone. */
-.hubx .hubx-specs {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.hubx .hubx-spec {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 10px 14px;
-    padding: 14px 12px;
-    border: 1.5px solid transparent;
-    border-radius: var(--radius-md, 12px);
-    transition: background var(--transition-fast), border-color var(--transition-fast);
-}
-
-.hubx .hubx-spec + .hubx-spec { box-shadow: inset 0 1px 0 var(--hubx-line); }
-.hubx .hubx-spec:hover { background: var(--surface-2, #f5f8fd); }
-
-/* Phone: name and accuracy share the top line, the meter and the button each
-   take a full row underneath. Explicit placement because the DOM order
-   (name, meter, accuracy, button) is the desktop reading order, not this one. */
-.hubx .hubx-spec-name { grid-column: 1; grid-row: 1; }
-.hubx .hubx-spec-acc { grid-column: 2; grid-row: 1; }
-.hubx .hubx-spec-meter { grid-column: 1 / -1; }
-.hubx .hubx-practise { grid-column: 1 / -1; width: 100%; }
-
-/* The suggested specialty. Amber, and the only row that carries any fill. */
-.hubx .hubx-spec.is-next {
-    border-color: #f59e0b;
-    background: var(--bg-fffbeb);
-    box-shadow: none;
-}
-
-.hubx .hubx-spec.is-next + .hubx-spec { box-shadow: none; }
-
-.hubx .hubx-spec-name {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-    font-size: var(--text-sm, 0.875rem);
-    font-weight: 800;
-    color: var(--text-dark, #0f1e3d);
-    line-height: 1.4;
-}
-
-.hubx .hubx-spec-icon {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background: var(--surface-tint, #e1eafb);
-    color: var(--primary-dark-ink, var(--primary-dark, #1d4ed8));
-    flex-shrink: 0;
-}
-
-.hubx .hubx-spec.is-next .hubx-spec-icon { background: var(--bg-fde68a); color: var(--fg-92400e); }
-.hubx .hubx-spec-label { min-width: 0; }
-
-/* Coverage meter. Ten discrete blocks rather than a continuous bar: real
-   coverage early on is ~1%, which a bar draws as an invisible sliver that
-   reads as a broken widget. One lit block of ten says "barely started" on
-   purpose — and that is the honest headline, since the rest of the bank is
-   what the subscription is for. */
-.hubx .hubx-spec-meter {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    min-width: 0;
-}
-
-.hubx .hubx-segs {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    gap: 3px;
-}
-
-.hubx .hubx-seg {
-    height: 11px;
-    border-radius: 3px;
-    background: var(--bg-dde5f3);
-}
-
-.hubx .hubx-seg.is-on { background: var(--primary-color, #2563eb); }
-.hubx .hubx-spec.is-next .hubx-seg.is-on { background: #d97706; }
-
-.hubx .hubx-spec-sub {
-    font-size: var(--text-xs, 0.75rem);
-    font-weight: 700;
-    color: var(--text-light, #64748b);
-    font-variant-numeric: tabular-nums;
-}
-
-/* Accuracy. Keeps its real value at any sample size, but only takes a
-   good/bad colour once there are enough answers behind it to mean one —
-   see MIN_ACCURACY_SAMPLE in QUIZS.jsx. */
-.hubx .hubx-spec-acc {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1px;
-    font-variant-numeric: tabular-nums;
-}
-
-.hubx .hubx-spec-acc b {
-    font-size: 1.1rem;
-    font-weight: 800;
-    line-height: 1.1;
-}
-
-.hubx .hubx-spec-acc span {
-    font-size: 0.66rem;
-    font-weight: 600;
-    color: var(--text-light, #64748b);
-    white-space: nowrap;
-}
-
-.hubx .hubx-spec-acc .tone-high { color: var(--accuracy-high, #16a34a); }
-.hubx .hubx-spec-acc .tone-mid { color: var(--accuracy-mid, #d97706); }
-.hubx .hubx-spec-acc .tone-low { color: var(--accuracy-low, #dc2626); }
-.hubx .hubx-spec-acc .is-thin { color: var(--text-light, #64748b); }
-
-.hubx .hubx-tag {
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: var(--bg-fde68a);
-    color: var(--fg-92400e);
-    font-size: 0.68rem;
-    font-style: normal;
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-.hubx .hubx-skel {
-    display: inline-block;
-    width: 44px;
-    height: 12px;
-    border-radius: 5px;
-    background: linear-gradient(90deg, var(--bg) 25%, var(--bg-dfe7f6) 37%, var(--bg) 63%);
-    background-size: 400% 100%;
-    animation: hubx-shimmer 1.3s ease-in-out infinite;
-}
-
-.hubx .hubx-practise {
-    min-height: 40px;
-    padding: 6px 22px;
-    border: 1.5px solid var(--border-color, #d4deee);
-    border-radius: 999px;
-    background: var(--surface, #fff);
-    color: var(--primary-dark-ink, var(--primary-dark, #1d4ed8));
-    font-family: inherit;
-    font-size: var(--text-xs, 0.75rem);
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-}
-
-.hubx .hubx-practise:hover {
-    background: var(--primary-color, #2563eb);
-    border-color: var(--primary-color, #2563eb);
-    color: #fff;
-}
-
-.hubx .hubx-spec.is-next .hubx-practise { background: #d97706; border-color: #d97706; color: #fff; }
-.hubx .hubx-spec.is-next .hubx-practise:hover { background: #b45309; border-color: #b45309; }
-
-.hubx .hubx-practise:focus-visible,
-.hubx .hubx-link:focus-visible,
-.hubx .hubx-retry:focus-visible {
-    outline: 3px solid var(--primary-light, #3b82f6);
-    outline-offset: 2px;
-}
-
-.hubx .hubx-empty {
-    margin: 14px 0 0;
-    padding: 12px 14px;
-    border-radius: var(--radius-sm, 8px);
-    background: var(--bg-light, #eef2fb);
-    font-size: var(--text-sm, 0.875rem);
-    line-height: 1.7;
-    color: var(--text-medium, #475569);
-    animation: none;
-}
-
+/* -------------------------------------------------------------- errors -- */
 .hubx .hubx-inline-error {
     display: flex;
     flex-wrap: wrap;
@@ -402,290 +277,6 @@
 
 .hubx .hubx-retry:hover { background: #b91c1c; color: #fff; }
 
-/* ------------------------------------------------------ questions panel -- */
-/* The page's centrepiece. Questions are where students spend most of their time,
-   so this is the biggest, boldest surface: the main action, the collections to
-   start from and (below it) the specialties. The other two destinations are a
-   slim side column. */
-
-.hubx .hubx-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-    align-items: start;
-}
-
-.hubx .hubx-col-main,
-.hubx .hubx-col-side {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    min-width: 0;
-}
-
-.hubx .hubx-qpanel {
-    background: var(--surface, #fff);
-    border: 1.5px solid rgba(37, 99, 235, 0.35);
-    border-radius: var(--radius-lg, 16px);
-    box-shadow: 0 10px 30px rgba(37, 99, 235, 0.10);
-    overflow: hidden;
-}
-
-.hubx .hubx-qpanel-head {
-    display: grid;
-    gap: 16px;
-    padding: 20px;
-    background: linear-gradient(135deg, var(--bg-3b82f6-a120), var(--bg-2563eb-a030));
-}
-
-.hubx .hubx-qpanel-title { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
-
-.hubx .hubx-qpanel-icon {
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, var(--primary-color, #2563eb), var(--primary-dark, #1d4ed8));
-    color: #fff;
-    flex-shrink: 0;
-}
-
-.hubx .hubx-qpanel-title h2 {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 0 0 4px;
-    font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.6rem);
-    font-weight: 800;
-    line-height: 1.3;
-    color: var(--text-dark, #0f1e3d);
-}
-
-.hubx .hubx-qpanel-title p {
-    margin: 0 0 4px;
-    font-size: var(--text-sm, 0.875rem);
-    line-height: 1.7;
-    color: var(--text-light, #5b6779);
-    animation: none;
-}
-
-.hubx .hubx-qpanel-stat {
-    font-size: var(--text-xs, 0.78rem);
-    font-weight: 700;
-    color: var(--primary-dark-ink, var(--primary-dark, #1d4ed8));
-}
-
-.hubx .hubx-step-flag {
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: var(--bg-fef3c7);
-    color: var(--fg-92400e);
-    font-size: 0.68rem;
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-.hubx .hubx-qpanel-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-
-.hubx .hubx-qbtn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    min-height: 52px;
-    padding: 10px 22px;
-    border: 1.5px solid transparent;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: var(--text-base, 1rem);
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
-}
-
-.hubx .hubx-qbtn small { font-size: var(--text-xs, 0.75rem); font-weight: 600; opacity: 0.8; }
-
-.hubx .hubx-qbtn--primary {
-    background: linear-gradient(135deg, var(--primary-color, #2563eb), var(--primary-dark, #1d4ed8));
-    color: #fff;
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
-}
-
-.hubx .hubx-qbtn--ghost {
-    background: var(--surface, #fff);
-    border-color: var(--border-color, #d4deee);
-    color: var(--primary-dark-ink, var(--primary-dark, #1d4ed8));
-}
-
-.hubx .hubx-qbtn:hover { transform: translateY(-1px); }
-.hubx .hubx-qbtn--primary:hover { box-shadow: 0 10px 24px rgba(37, 99, 235, 0.36); }
-.hubx .hubx-qbtn--ghost:hover { border-color: var(--primary-color, #2563eb); }
-.hubx .hubx-qbtn:active { transform: translateY(0); }
-.hubx .hubx-qbtn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-.hubx .hubx-qbtn:focus-visible,
-.hubx .hubx-qfeature:focus-visible,
-.hubx .hubx-qtile:focus-visible,
-.hubx .hubx-side-card:focus-visible { outline: 3px solid var(--primary-light, #3b82f6); outline-offset: 2px; }
-
-/* Collections: start straight from one. */
-.hubx .hubx-qsources { padding: 18px 20px 20px; border-top: 1px solid var(--hubx-line); }
-
-.hubx .hubx-qsources h3 {
-    margin: 0 0 12px;
-    font-size: var(--text-xs, 0.78rem);
-    font-weight: 800;
-    color: var(--text-light, #5b6779);
-}
-
-.hubx .hubx-qfeature {
-    display: grid;
-    gap: 6px;
-    width: 100%;
-    margin-bottom: 10px;
-    padding: 16px 18px;
-    border: 1.5px solid rgba(37, 99, 235, 0.4);
-    border-radius: var(--radius-md, 12px);
-    background: linear-gradient(135deg, var(--bg-3b82f6-a120), var(--bg-2563eb-a040));
-    font-family: inherit;
-    text-align: start;
-    cursor: pointer;
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.hubx .hubx-qfeature:hover { border-color: var(--primary-dark, #1d4ed8); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.16); }
-
-.hubx .hubx-qfeature-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.hubx .hubx-qfeature-head strong { font-size: 1.1rem; font-weight: 800; color: var(--text-dark, #0f1e3d); }
-
-.hubx .hubx-qnew {
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: var(--primary-color, #2563eb);
-    color: #fff;
-    font-size: 0.68rem;
-    font-weight: 800;
-}
-
-.hubx .hubx-qfeature-desc { font-size: var(--text-sm, 0.85rem); line-height: 1.7; color: var(--text-light, #5b6779); }
-
-.hubx .hubx-qfeature-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 14px;
-    font-size: var(--text-xs, 0.78rem);
-    font-weight: 700;
-    color: var(--text-medium, #475569);
-}
-
-.hubx .hubx-qfeature-meta b { display: inline-flex; align-items: center; gap: 6px; color: var(--primary-dark-ink, var(--primary-dark, #1d4ed8)); font-weight: 800; }
-
-.hubx .hubx-qgrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 8px;
-}
-
-.hubx .hubx-qtile {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 60px;
-    padding: 12px 14px;
-    border: 1.5px solid var(--hubx-line);
-    border-radius: var(--radius-md, 12px);
-    background: var(--surface-2, #f5f8fd);
-    font-family: inherit;
-    text-align: start;
-    cursor: pointer;
-    transition: border-color var(--transition-fast), background var(--transition-fast);
-}
-
-.hubx .hubx-qtile:hover { border-color: var(--primary-color, #2563eb); background: var(--surface-tint, #e1eafb); }
-
-.hubx .hubx-qtile-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.hubx .hubx-qtile-body strong { font-size: var(--text-sm, 0.875rem); font-weight: 800; color: var(--text-dark, #0f1e3d); line-height: 1.35; }
-.hubx .hubx-qtile-body span { font-size: 0.72rem; font-weight: 600; color: var(--text-light, #5b6779); }
-.hubx .hubx-qtile-go { margin-inline-start: auto; color: var(--primary-dark-ink, var(--primary-dark, #1d4ed8)); flex-shrink: 0; }
-
-/* Side column: the other two destinations, slim. */
-.hubx .hubx-side-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    padding: 14px 16px;
-    border: 1.5px solid var(--hubx-line);
-    border-radius: var(--radius-md, 12px);
-    background: var(--surface, #fff);
-    box-shadow: var(--shadow-sm);
-    font-family: inherit;
-    text-align: start;
-    cursor: pointer;
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.hubx .hubx-side-card:hover { border-color: var(--primary-light, #3b82f6); box-shadow: var(--shadow-md); }
-.hubx .hubx-side-card.is-next { border-color: var(--primary-color, #2563eb); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-
-.hubx .hubx-step-icon {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-sm, 10px);
-    background: var(--surface-tint, #e1eafb);
-    color: var(--primary-dark-ink, var(--primary-dark, #1d4ed8));
-    flex-shrink: 0;
-}
-
-.hubx .hubx-side-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.hubx .hubx-side-body strong { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: var(--text-base, 1rem); font-weight: 800; color: var(--text-dark, #0f1e3d); }
-.hubx .hubx-side-body span { font-size: 0.72rem; font-weight: 600; line-height: 1.6; color: var(--text-light, #5b6779); }
-.hubx .hubx-side-go { margin-inline-start: auto; color: var(--text-light, #5b6779); flex-shrink: 0; }
-
-/* ------------------------------------------------------------ review ---- */
-/* Entry to the wrong-answer list, which used to be a navbar link. Amber
-   rather than red: these are the questions worth the most study time, not an
-   error state. */
-
-.hubx .hubx-review {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    padding: 14px 18px;
-    border: 1.5px solid #fcd34d;
-    border-radius: var(--radius-md, 12px);
-    background: var(--bg-fffbeb);
-    font-family: inherit;
-    text-align: start;
-    cursor: pointer;
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.hubx .hubx-review:hover { border-color: #f59e0b; box-shadow: var(--shadow-sm); }
-.hubx .hubx-review:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-
-.hubx .hubx-review-icon {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: var(--bg-fde68a);
-    color: var(--fg-92400e);
-    flex-shrink: 0;
-}
-
-.hubx .hubx-review-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.hubx .hubx-review-text strong { font-size: var(--text-sm, 0.9rem); font-weight: 800; color: var(--fg-78350f); }
-.hubx .hubx-review-text span { font-size: var(--text-xs, 0.75rem); line-height: 1.6; color: var(--fg-92400e); }
-.hubx .hubx-review-go { margin-inline-start: auto; color: var(--fg-b45309); flex-shrink: 0; }
-
 /* ---------------------------------------------------- continue a quiz ----- */
 
 .hubx .hubx-resume {
@@ -722,85 +313,6 @@
 .hubx .hubx-resume-text span { font-size: var(--text-xs, 0.75rem); line-height: 1.6; color: var(--text-medium, #475569); }
 .hubx .hubx-resume-go { margin-inline-start: auto; color: var(--primary-color-ink, var(--primary-color, #2563eb)); flex-shrink: 0; }
 
-/* ---------------------------------------------------------- telegram ----- */
-/* Its own strip. It used to be the fourth cell of the KPI grid, which put a
-   promo in a row of the student's own figures and made it read as one. */
-
-.hubx .hubx-tg {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 18px;
-    border-radius: var(--radius-md, 12px);
-    background: linear-gradient(135deg, #2aabee, #229ed9);
-    color: #fff;
-    text-decoration: none;
-    box-shadow: var(--shadow-sm);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.hubx .hubx-tg:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(34, 158, 217, 0.35); }
-.hubx .hubx-tg:focus-visible { outline: 3px solid var(--primary-light, #3b82f6); outline-offset: 3px; }
-
-.hubx .hubx-tg-icon {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.22);
-    flex-shrink: 0;
-}
-
-.hubx .hubx-tg-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.hubx .hubx-tg-text strong { font-size: var(--text-sm, 0.9rem); font-weight: 800; }
-.hubx .hubx-tg-text span { font-size: var(--text-xs, 0.75rem); color: rgba(255, 255, 255, 0.85); }
-
-.hubx .hubx-tg-go {
-    margin-inline-start: auto;
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 8px 20px;
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--fg-0c7cb0);
-    font-size: var(--text-xs, 0.8rem);
-    font-weight: 800;
-}
-
-/* ----------------------------------------------------------- responsive -- */
-
-@media (min-width: 720px) {
-    .quiz-selection.hubx { --hubx-gutter: 24px; padding-block: 26px 88px; }
-
-    .hubx .hubx-top { padding: 26px 28px; }
-
-    .hubx .hubx-top-row {
-        flex-direction: row;
-        align-items: flex-end;
-        justify-content: space-between;
-    }
-
-    .hubx .hubx-mastery { padding: 22px; }
-
-    .hubx .hubx-qsources { padding: 20px 26px 24px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hubx .hubx-qbtn,
-    .hubx .hubx-qfeature,
-    .hubx .hubx-qtile,
-    .hubx .hubx-side-card,
-    .hubx .hubx-practise,
-    .hubx .hubx-tg,
-    .hubx .hubx-link { transition: none; }
-
-    .hubx .hubx-stat.is-loading b::after,
-    .hubx .hubx-skel { animation: none; }
-}
-
 /* ── Content-not-ready notice ──────────────────────────────────────────────
    Shown when the signed-in student's track has no questions and/or summaries
    loaded yet. It is stated once at the top of the hub, and the actions it
@@ -810,7 +322,7 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    margin: 0 0 22px;
+    margin: 0;
     padding: 14px 16px;
     border-radius: var(--radius-md, 12px);
     border: 1px solid #fcd34d;
@@ -846,171 +358,4 @@
     color: var(--fg-92400e);
 }
 
-/* Disabled affordances read as "not yet", not as broken. */
-.hubx .hubx-practise:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.hubx .hubx-practise:disabled:hover {
-    background: var(--surface, #fff);
-    border-color: var(--border-color, #d4deee);
-    color: var(--primary-dark-ink, var(--primary-dark, #1d4ed8));
-}
-
-/* ---------------------------------------------------- simplified hub (Nov 2026) --
-   One column, one progress line, one featured collection, a quiet row of links.
-   Appended last on purpose: these rules replace the old two-column layout, the
-   four stat tiles, the segmented meters and the side cards. */
-
-.hubx .hubx-progress {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    margin: 14px 0 0;
-    font-size: var(--text-sm, 0.9rem);
-    color: rgba(255, 255, 255, 0.88); /* sits on the blue header */
-}
-
-.hubx .hubx-progress b {
-    color: #ffffff;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-}
-
-/* The rows no longer carry the ten-block meter; the coverage text takes its column. */
-.hubx .hubx-spec-meter { align-self: center; }
-
-.hubx .hubx-col-main { gap: 16px; }
-
-.hubx .hubx-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 10px;
-    margin-top: 6px;
-    padding-top: 18px;
-    border-top: 1px solid var(--hubx-line, var(--border-light, #e6ecf7));
-}
-
-.hubx .hubx-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 10px 16px;
-    border: 1px solid var(--hubx-line, var(--border-color, #d4deee));
-    border-radius: 999px;
-    background: var(--surface, #ffffff);
-    color: var(--text-dark, #0f1e3d);
-    font: inherit;
-    font-size: var(--text-sm, 0.9rem);
-    font-weight: 700;
-    text-decoration: none;
-    cursor: pointer;
-    transition: border-color 150ms ease, background-color 150ms ease;
-}
-
-.hubx .hubx-link:hover { border-color: var(--primary-color, #2563eb); background: var(--surface-tint, #e1eafb); }
-.hubx .hubx-link:focus-visible { outline: 3px solid var(--primary-light, #3b82f6); outline-offset: 2px; }
-.hubx .hubx-link.is-next { border-color: var(--primary-color, #2563eb); }
-
-/* ------------------------------------------------ layout (Dec 2026) ---------
-   One content width (--hubx-max, set on the root). Wide screens: the Questions
-   launcher sits beside the specialties; tablets and phones get one column.
-   Rows and the launcher header adapt to the width of THEIR OWN box (container
-   queries), so the same markup is right in a 560px column, a 700px one, or a
-   full-width phone card. The page-level split is the only media query. */
-
-.hubx .hubx-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-    align-items: start;
-    max-width: none;
-    margin: 0;
-}
-
-.hubx .hubx-col-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.hubx .hubx-links { grid-column: 1 / -1; }
-
-@media (min-width: 1024px) {
-    .hubx .hubx-grid {
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        gap: 22px;
-    }
-    /* A short specialty list shouldn't leave the launcher stretched or the
-       other way round: both columns start at the top and size to content. */
-    .hubx .hubx-col-main { position: sticky; top: calc(var(--navbar-h, 72px) + 20px); }
-}
-
-/* Header: greeting and the progress line share one row once there is room. */
-@media (min-width: 900px) {
-    .hubx .hubx-top {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 32px;
-        padding: 30px 36px;
-    }
-    .hubx .hubx-top .hubx-progress { margin: 0; justify-content: flex-end; }
-    .hubx .hubx-greet h1 { font-size: 2rem; }
-    .hubx .hubx-greet p { font-size: var(--text-base, 1rem); }
-}
-
-/* Launcher panel. */
-.hubx .hubx-qpanel { container: hubx-q / inline-size; }
-.hubx .hubx-qpanel-actions .hubx-qbtn { flex: 1 1 100%; flex-wrap: wrap; row-gap: 0; }
-.hubx .hubx-qbtn--primary small { flex-basis: 100%; text-align: center; margin-top: -2px; }
-
-@container hubx-q (min-width: 480px) {
-    .hubx .hubx-qpanel-actions .hubx-qbtn { flex: 1 1 0; }
-}
-
-@container hubx-q (min-width: 640px) {
-    .hubx .hubx-qpanel-head {
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 24px;
-        padding: 24px 26px;
-    }
-    .hubx .hubx-qpanel-actions .hubx-qbtn { flex: 0 0 auto; }
-    .hubx .hubx-qbtn--primary small { flex-basis: auto; margin-top: 0; }
-}
-
-/* Specialty rows. Phone: name + accuracy on top, coverage + button below. */
-.hubx .hubx-mastery { container: hubx-m / inline-size; }
-
-.hubx .hubx-spec {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 14px;
-    padding: 14px 12px;
-}
-.hubx .hubx-spec-name { grid-column: 1; grid-row: 1; font-size: var(--text-base, 1rem); }
-.hubx .hubx-spec-acc { grid-column: 2; grid-row: 1; align-items: flex-end; }
-.hubx .hubx-spec-meter { grid-column: 1; grid-row: 2; align-self: center; }
-.hubx .hubx-practise { grid-column: 2; grid-row: 2; width: auto; min-width: 96px; min-height: 44px; }
-.hubx .hubx-spec-sub { font-size: var(--text-sm, 0.875rem); }
-.hubx .hubx-spec-acc b { font-size: 1.2rem; }
-.hubx .hubx-spec-acc span { font-size: 0.72rem; }
-
-@container hubx-m (min-width: 560px) {
-    /* Name | coverage | accuracy | action: fixed shares so the figures line up
-       from row to row and no column is left to absorb dead space. */
-    .hubx .hubx-spec {
-        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 128px 96px;
-        gap: 16px;
-        align-items: center;
-    }
-    .hubx .hubx-spec-name,
-    .hubx .hubx-spec-meter,
-    .hubx .hubx-spec-acc,
-    .hubx .hubx-practise { grid-column: auto; grid-row: auto; }
-    .hubx .hubx-spec-acc { align-items: center; text-align: center; }
-    .hubx .hubx-practise { width: 100%; min-width: 0; }
-}
-
-/* Touch: every button at least 44px. */
 .hubx .hubx-retry { min-height: 44px; }
-.hubx .hubx-review { min-height: 64px; }
-.hubx .hubx-spec-acc span { white-space: normal; }

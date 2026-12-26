@@ -156,6 +156,23 @@ const MILESTONE_COPY = {
         tagline: 'Change behaviour',
         goal: 'Behaviour models, communication, health promotion and programme planning.',
     },
+    /* ---- Radiology track ---- */
+    'rad-practice': {
+        tagline: 'The patient in front of you',
+        goal: 'Vital signs, contrast safety, consent and identity, moving the patient and infection control.',
+    },
+    'rad-safety': {
+        tagline: 'Protect everyone in the room',
+        goal: 'Shielding, dose limits, pregnancy, MRI safety and what radiation does to tissue.',
+    },
+    'rad-equipment': {
+        tagline: 'How the machine makes the image',
+        goal: 'Exposure factors, image quality, artifacts and quality control across the modalities.',
+    },
+    'rad-protocols': {
+        tagline: 'The right study, done right',
+        goal: 'Positioning, sequences, contrast timing and which examination answers the question.',
+    },
     /* ---- Nursing track ---- */
     'nursing-fundamentals': {
         tagline: 'How a nurse decides',

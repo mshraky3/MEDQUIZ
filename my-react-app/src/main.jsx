@@ -1,3 +1,5 @@
+// First, so that every later script finds the methods it expects.
+import './utils/polyfills.js'
 import { StrictMode, Suspense, lazy } from 'react'
 // Self-hosted via @fontsource — each weight file declares @font-face rules
 // split by unicode-range (latin / latin-ext / arabic / ...) with
@@ -32,6 +34,7 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 // the landing chunk. App (the "/" landing route) is also eager because it is
 // the LCP route — splitting it would only add a round-trip before first paint.
 import ErrorBoundary from './components/common/ErrorBoundary.jsx';
+import AppCrashBoundary from './components/common/AppCrashBoundary.jsx';
 import NotFound from './components/common/NotFound.jsx';
 import Layout from './components/common/Layout.jsx';
 import RequireAuth from './components/common/RequireAuth.jsx';
@@ -96,6 +99,8 @@ const QuestionReports = lazy(() => import('./components/ADD/QuestionReports.jsx'
 const SuccessStoriesAdmin = lazy(() => import('./components/ADD/SuccessStoriesAdmin.jsx'));
 const ForgotPassword = lazy(() => import('./components/login/ForgotPassword'));
 const SummariesPage = lazy(() => import('./components/summaries/SummariesPage.jsx'));
+const VideosPage = lazy(() => import('./components/videos/VideosPage.jsx'));
+const WatchPage = lazy(() => import('./components/videos/WatchPage.jsx'));
 const Subscribe = lazy(() => import('./components/subscribe/Subscribe.jsx'));
 const PaymentCallback = lazy(() => import('./components/subscribe/PaymentCallback.jsx'));
 const GroupsPage = lazy(() => import('./components/groups/GroupsPage.jsx'));
@@ -257,6 +262,8 @@ const router = createBrowserRouter([{
   withBoundary('/exam', <RequireAuth>{lazyEl(<ExamModePage />)}</RequireAuth>),
   authed('/analysis', <Analysis />),
   authed('/wrong-questions', <WrongQuestions />),
+  authed('/videos', <VideosPage />),
+  authed('/videos/:videoId', <WatchPage />),
   authed('/summaries', <SummariesPage />),
   authed('/summaries/:slug', <SummariesPage />),
   // Checkout and its result page get the same treatment as login/signup above:
@@ -301,19 +308,23 @@ captureLandingAttribution();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <AppCrashBoundary>
     <LanguageProvider>
       <ThemeProvider>
       <UserProvider>
         <RouterProvider router={router} />
-        <CookieConsent />
+        <AppCrashBoundary quiet><CookieConsent /></AppCrashBoundary>
         {/* Mounted at the root (not inside the "/" route element) so every
             route is tracked, not just landing — a visitor arriving directly
             on /signup or /subscribe used to be invisible to analytics. */}
-        {import.meta.env.PROD && <Analytics />}
-        {import.meta.env.PROD && <SpeedInsights />}
+        <AppCrashBoundary quiet>
+          {import.meta.env.PROD && <Analytics />}
+          {import.meta.env.PROD && <SpeedInsights />}
+        </AppCrashBoundary>
       </UserProvider>
       </ThemeProvider>
     </LanguageProvider>
+    </AppCrashBoundary>
   </StrictMode>,
 )
 

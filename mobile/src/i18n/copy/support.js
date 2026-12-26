@@ -83,7 +83,7 @@ const supportCopy = {
             currency: 'ريال',
             plans: {
                 monthly: { label: 'شهري', period: '/ شهر' },
-                four_month: { label: '4 أشهر', period: '/ 4 أشهر', badge: 'الأكثر توفيراً' },
+                four_month: { label: '4 أشهر', period: '/ 4 أشهر', badge: 'موصى به' },
                 annual: { label: 'سنوي', period: '/ سنة' },
                 group_3: { label: '3 حسابات', period: '/ 4 أشهر' },
                 group_5: { label: '5 حسابات', period: '/ 4 أشهر', badge: 'الأوفر للمجموعات' },
@@ -133,8 +133,8 @@ const supportCopy = {
             // supporting detail, one tap away instead of a third of the page.
             perksToggle: 'ما الذي يشمله الاشتراك؟',
             newSetTag: 'جديد',
-            newSetTitle: 'مجموعة أكتوبر 2026',
-            newSetBody: 'أسئلة تدريبية جديدة بنمط الاختبار الحالي، والمزيد قادم. مشمولة في كل الخطط.',
+            newSetTitle: 'تجميعة ديسمبر 2026',
+            newSetBody: 'أسئلة من ذاكرة المتقدمين لاختبارات ديسمبر. مشمولة في كل الخطط.',
             secureNoteAfter: '. لا نقوم بتخزين بيانات بطاقتك على خوادمنا.',
             // Payment works only with Saudi-issued cards (the processor refuses
             // foreign ones), so say so before the form instead of after eight
@@ -243,7 +243,7 @@ const supportCopy = {
             currency: 'SAR',
             plans: {
                 monthly: { label: 'Monthly', period: '/ month' },
-                four_month: { label: '4 months', period: '/ 4 months', badge: 'Best value' },
+                four_month: { label: '4 months', period: '/ 4 months', badge: 'Recommended' },
                 annual: { label: 'Annual', period: '/ year' },
                 group_3: { label: '3 accounts', period: '/ 4 months' },
                 group_5: { label: '5 accounts', period: '/ 4 months', badge: 'Best for groups' },
@@ -296,8 +296,8 @@ const supportCopy = {
             // supporting detail, one tap away instead of a third of the page.
             perksToggle: "What's included?",
             newSetTag: 'New',
-            newSetTitle: 'October 2026 set',
-            newSetBody: 'New practice questions in the current exam style, with more to come. Included in every plan.',
+            newSetTitle: 'December 2026 recall set',
+            newSetBody: 'Questions remembered by candidates from the December sittings. Included in every plan.',
             policyBefore: 'The subscription does not auto-renew — renewal is manual. By continuing you agree to the',
             terms: 'Terms of Use',
             and: 'and the',

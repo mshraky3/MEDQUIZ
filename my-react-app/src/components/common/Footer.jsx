@@ -14,13 +14,10 @@ import './Footer.css';
 import { TIKTOK_URL } from '../../config/social.js';
 
 /**
- * Compact, mobile-first footer.
- *
- * It used to be four stacked columns with a heading over each — which on a
- * phone became a ~700px column of headings and single-item lists that nobody
- * scrolls to the bottom of. There are only eleven links here; eleven links do
- * not need four headings. They are now one wrapping row, with contact reduced
- * to three icon buttons and the legal text to two lines.
+ * Compact footer: a brand row with the ways to reach us, one row of page
+ * links, then the legal links and the small print. Every link is at least
+ * 44px tall, so keep the list short: each thing appears once (TikTok is the
+ * icon only, /contact is the "Contact us" link only).
  *
  * /guides is included deliberately: the landing page's "Essential links" card
  * was removed, and this is now the only internal link to it — dropping both
@@ -57,8 +54,14 @@ const Footer = () => {
     // Suggestions is reachable from /contact only now (a button there) — not
     // its own nav entry. Its route and SEO stay published; just the link.
     { to: '/contact', label: t.footer.contactUs },
-    { to: '/login', label: t.nav.login },
-    { to: '/signup', label: t.nav.signup },
+    // Nothing to log in to or sign up for once signed in.
+    ...(account ? [] : [
+      { to: '/login', label: t.nav.login },
+      { to: '/signup', label: t.nav.signup },
+    ]),
+  ];
+
+  const legalLinks = [
     { to: '/terms', label: t.footer.terms },
     { to: '/refund-policy', label: t.footer.refund },
     { to: '/privacy', label: t.footer.privacy },
@@ -72,22 +75,13 @@ const Footer = () => {
           <div className="footer-brand">
             {/* The product name is "SQB" in both languages —
                 it is the brand. */}
-            <span className="footer-logo"><Icon name="book-open" size={17} /> SQB</span>
+            <span className="footer-logo"><Icon name="book-open" size={18} /> SQB</span>
             <p className="footer-tagline">{t.footer.tagline}</p>
           </div>
 
           <div className="footer-reach">
-            {/* Icon buttons instead of label/value rows. The
-                accessible name carries the channel; the href carries the
-                value, so nothing is lost by dropping the visible text. */}
-            <a
-              className="footer-icon-btn"
-              href="mailto:alshraky3@gmail.com"
-              aria-label={`${t.footer.email}: alshraky3@gmail.com`}
-              title="alshraky3@gmail.com"
-            >
-              <Icon name="mail" size={17} />
-            </a>
+            {/* Icon buttons: the accessible name carries the channel and
+                the href carries the value. */}
             <a
               className="footer-icon-btn"
               href={channelUrl}
@@ -97,7 +91,7 @@ const Footer = () => {
               title={t.footer.telegram}
               onClick={() => trackTelegramClick(channelTrack, 'footer')}
             >
-              <Icon name="telegram" size={17} />
+              <Icon name="telegram" size={20} />
             </a>
             <a
               className="footer-icon-btn"
@@ -107,12 +101,17 @@ const Footer = () => {
               aria-label={t.footer.tiktok}
               title={t.footer.tiktok}
             >
-              <Icon name="tiktok" size={17} />
+              <Icon name="tiktok" size={20} />
             </a>
-            <Link className="footer-icon-btn" to="/contact" aria-label={t.footer.contactPage}>
-              <Icon name="message-circle" size={17} />
-            </Link>
-            <LanguageToggle compact className="footer-lang-toggle" />
+            <a
+              className="footer-icon-btn"
+              href="mailto:alshraky3@gmail.com"
+              aria-label={`${t.footer.email}: alshraky3@gmail.com`}
+              title="alshraky3@gmail.com"
+            >
+              <Icon name="mail" size={20} />
+            </a>
+            <LanguageToggle className="footer-lang-toggle" />
           </div>
         </div>
 
@@ -120,13 +119,19 @@ const Footer = () => {
           {links.map((link) => (
             <Link key={link.to} to={link.to}>{link.label}</Link>
           ))}
-          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">{t.footer.tiktok}</a>
         </nav>
 
         <div className="footer-bottom">
-          <p>{t.footer.rights(currentYear)}</p>
-          <p className="footer-legal-entity">{t.footer.legalEntity}</p>
-          <p className="footer-disclaimer">{t.footer.disclaimer}</p>
+          <nav className="footer-legal-links" aria-label={t.footer.legal}>
+            {legalLinks.map((link) => (
+              <Link key={link.to} to={link.to}>{link.label}</Link>
+            ))}
+          </nav>
+          <div className="footer-fine">
+            <p>{t.footer.rights(currentYear)}</p>
+            <p>{t.footer.legalEntity}</p>
+            <p>{t.footer.disclaimer}</p>
+          </div>
         </div>
       </div>
     </footer>

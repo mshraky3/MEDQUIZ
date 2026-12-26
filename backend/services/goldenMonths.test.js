@@ -61,17 +61,17 @@ test('a payment created before the deadline still gets its month while it is ver
 
 test('the price is untouched: nothing in the price path knows about the offer', () => {
     const p = PLANS.four_month;
-    assert.equal(p.priceHalalas, 12900);
-    assert.equal(effectivePriceHalalas(p, inside), 12900);
-    assert.equal(minAcceptableHalalas(p, inside), 12900);
-    assert.equal(PLANS.monthly.priceHalalas, 5000);
+    assert.equal(p.priceHalalas, 17900);
+    assert.equal(effectivePriceHalalas(p, inside), 17900);
+    assert.equal(minAcceptableHalalas(p, inside), 17900);
+    assert.equal(PLANS.monthly.priceHalalas, 7900);
 });
 
 test('/config plans carry bonusMonths for display only while live, with the same price', () => {
     const live = listPlansForDisplay('individual', inside);
     const four = live.find((p) => p.id === 'four_month');
     assert.equal(four.bonusMonths, 1);
-    assert.equal(four.priceHalalas, 12900);
+    assert.equal(four.priceHalalas, 17900);
     assert.equal(four.offerId, undefined, 'must not look like the price offer to the pages');
     for (const p of live.filter((x) => x.id !== 'four_month')) assert.equal(p.bonusMonths, undefined, p.id);
     for (const p of listPlansForDisplay('individual', endsAtMs + 1)) assert.equal(p.bonusMonths, undefined, p.id);

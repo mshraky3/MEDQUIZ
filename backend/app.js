@@ -34,6 +34,7 @@ import androidTestersRouter, { androidTestersAdminRouter, androidTestersPublicRo
 import groupRoutes from './routes/groups.js';
 import trialRouter from './routes/trial.js';
 import telegramRouter from './routes/telegram.js';
+import videosRouter from './routes/videos.js';
 import { checkMilestones } from './services/notificationService.js';
 import {
     revenueSnapshot, subscriptionSnapshot, conversionSnapshot,
@@ -8265,6 +8266,9 @@ app.use('/api/groups', (req, res, next) => { req.db = db; next(); }, groupRoutes
 // Retired trial heartbeat — answers 410 so tabs left open across the deploy
 // stop retrying. See routes/trial.js.
 app.use('/api/trial', requireSession, (req, res, next) => { req.db = db; next(); }, trialRouter);
+
+// Video lessons from the private buckets. Off until the VIDEO_* variables are set.
+app.use('/api/videos', requireSession, (req, res, next) => { req.db = db; next(); }, videosRouter());
 // Telegram bot/channel: webhook, cron endpoints, admin test/setup routes —
 // each declares its own full path (see routes/telegram.js), same mount style
 // as emailCampaignsRouter below.
@@ -8374,7 +8378,7 @@ app.get('/api/public/stats', async (req, res) => {
                           SELECT id FROM user_quiz_sessions WHERE start_time > NOW() - INTERVAL '30 days'
                       )`),
             db.query(`SELECT COUNT(*)::int AS n FROM user_quiz_sessions WHERE start_time > NOW() - INTERVAL '30 days' AND end_time IS NOT NULL`),
-            db.query(`SELECT COUNT(*)::int AS n, MAX(created_at) AS newest FROM questions`),
+            db.query(`SELECT COUNT(*)::int AS n, MAX(created_at) AS newest FROM questions WHERE track IS DISTINCT FROM 'hidden'`),
             db.query(`SELECT COUNT(*)::int AS n FROM summaries WHERE is_published = TRUE`),
         ]);
         const newest = inventory.rows[0]?.newest || null;
@@ -8382,8 +8386,8 @@ app.get('/api/public/stats', async (req, res) => {
             activeStudentsThisWeek: activeWeek.rows[0]?.n || 0,
             questionsAnsweredThisMonth: questionsMonth.rows[0]?.n || 0,
             quizzesCompletedThisMonth: quizzesMonth.rows[0]?.n || 0,
-            // Inventory. `questionsTotal` is every question in the bank across
-            // both tracks, which is what the landing page's claim is about.
+            // Inventory. `questionsTotal` is every question a visitor can use
+            // (all tracks, without the removed 'hidden' ones), which is what the landing page's claim is about.
             questionsTotal: inventory.rows[0]?.n || 0,
             summaryDecks: decks.rows[0]?.n || 0,
             // Null until a question is added after the created_at column

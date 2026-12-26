@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
 import axios from 'axios';
+import '../../utils/axiosReporting.js';
 import Icon from './Icon.jsx';
 import Globals from '../../global.js';
 import { UserContext } from '../../UserContext';

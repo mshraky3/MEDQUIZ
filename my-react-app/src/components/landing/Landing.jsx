@@ -1,18 +1,21 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { safeTrack, trackFunnel } from '../../utils/analytics.js';
 import Icon from '../common/Icon.jsx';
-import HeroArt from './HeroArt.jsx';
+import LessonDemo from './LessonDemo.jsx';
+import TopicBoard from './TopicBoard.jsx';
+import PlayMark from './PlayMark.jsx';
+import { Ecg, HeroStage, Scoreboard, TopicMarquee, HowItWorks } from './LandingVisuals.jsx';
 import ExamCountdown from './ExamCountdown.jsx';
 import InstallPrompt from '../common/InstallPrompt.jsx';
-import { Reveal } from './useScrollReveal.jsx';
 import Globals from '../../global.js';
 import { UserContext } from '../../UserContext';
-import { TRACKS, MEDICAL, NURSING, DENTAL, pick } from '../../utils/tracks.js';
+import { TRACKS, MEDICAL, NURSING, DENTAL, PUBLIC_HEALTH, RADIOLOGY, pick } from '../../utils/tracks.js';
 import { useCopy, useLang, LanguageToggle, LocaleLink as Link, formatNumber, formatDate } from '../../i18n';
 import ThemeToggle from '../../theme/ThemeToggle.jsx';
 import landingCopy from '../../i18n/copy/landing.js';
 import mockExamCopy from '../../i18n/copy/mockExam.js';
+import recallAnnouncementCopy from '../../i18n/copy/recallAnnouncement.js';
 import { MOCKS, MOCK_EXAM_KEYS } from '../../utils/mockExam.js';
 import nationalDayCopy from '../../i18n/copy/nationalDay.js';
 import { WhiteFridayStrip } from '../common/WhiteFridayOffer.jsx';
@@ -21,6 +24,7 @@ import WhiteFridaySection from './WhiteFridaySection.jsx';
 import { GoldenStrip } from '../common/GoldenMonths.jsx';
 import GoldenMonthsSection from './GoldenMonthsSection.jsx';
 import RecallAnnouncement from './RecallAnnouncement.jsx';
+import { recallNewsLive } from './recallNews.js';
 import TelegramCard from './TelegramCard.jsx';
 import AndroidTestersSection from './AndroidTestersSection.jsx';
 import AndroidTestersTeaser from './AndroidTestersTeaser.jsx';
@@ -29,6 +33,7 @@ import { clearAndroidReturn } from '../../utils/androidReturn.js';
 import { currentDevice } from '../../utils/androidTesters.js';
 import { useGoldenMonths } from '../../utils/goldenMonths.js';
 import { SHOW_GROUP_PLANS } from '../../config/features.js';
+import { VIDEO_COUNTS } from '../../config/videoCounts.js';
 import './Landing.css';
 
 /**
@@ -75,11 +80,14 @@ const EXPLANATION_SAMPLE = {
   ],
 };
 
+const EXAM_ICONS = { SMLE: 'stethoscope', SNLE: 'pill', SDLE: 'shield-check', SPHLE: 'globe', SRTLE: 'zap' };
+
 const Landing = () => {
   const navigate = useNavigate();
   const { user, sessionToken, logout } = useContext(UserContext);
   const t = useCopy(landingCopy);
   const tm = useCopy(mockExamCopy);
+  const tr = useCopy(recallAnnouncementCopy);
   const tnd = useCopy(nationalDayCopy);
   const { lang, dir } = useLang();
 
@@ -95,53 +103,26 @@ const Landing = () => {
   const onAndroid = currentDevice() === 'android';
 
   /**
-   * The two student populations the platform serves. `ready` reflects whether
-   * the track's question bank and summaries are actually loaded — stated
-   * plainly rather than hidden, so nobody subscribes expecting content that
-   * isn't there. Both tracks have been live since July 2026.
-   *
-   * Track and specialty names come from tracks.js so the landing page can never
-   * drift from what the signup picker and the quiz launcher call them.
+   * The five exams, in one shape, so their cards are the same size and say the
+   * same things. Names and topics come from tracks.js, so the landing page can
+   * never drift from what the signup picker and the quiz launcher call them.
    */
-  const studyTracks = [
-    {
-      key: MEDICAL,
-      icon: TRACKS[MEDICAL].icon,
-      title: pick(TRACKS[MEDICAL].label, lang),
-      exam: pick(TRACKS[MEDICAL].exam, lang),
-      desc: t.tracks.medicalDesc,
-      specialties: TRACKS[MEDICAL].specialties.map((sp) => pick(sp.label, lang)),
-      ready: true,
-    },
-    {
-      key: NURSING,
-      icon: TRACKS[NURSING].icon,
-      title: pick(TRACKS[NURSING].label, lang),
-      exam: pick(TRACKS[NURSING].exam, lang),
-      desc: t.tracks.nursingDesc,
-      specialties: TRACKS[NURSING].specialties.map((sp) => pick(sp.label, lang)),
-      ready: true,
-    },
-    {
-      key: DENTAL,
-      icon: TRACKS[DENTAL].icon,
-      title: pick(TRACKS[DENTAL].label, lang),
-      exam: pick(TRACKS[DENTAL].exam, lang),
-      desc: t.tracks.dentalDesc,
-      specialties: TRACKS[DENTAL].specialties.map((sp) => pick(sp.label, lang)),
-      ready: true,
-    },
-  ];
-
-  // The three columns of the "why SQB" comparison, rendered as cards rather
-  // than a table. Icons only — the actual comparison values stay in
-  // landing.js's compare.rows, keyed sqb/files/courses same as before, so no
-  // copy restructuring was needed for the numbers themselves.
-  const compareColumns = [
-    { key: 'sqb', label: t.compare.colSqb, icon: 'sparkles', badge: t.compare.badge },
-    { key: 'files', label: t.compare.colFiles, icon: 'folder' },
-    { key: 'courses', label: t.compare.colCourses, icon: 'users' },
-  ];
+  const descOf = { [MEDICAL]: t.tracks.medicalDesc, [NURSING]: t.tracks.nursingDesc, [DENTAL]: t.tracks.dentalDesc };
+  const exams = [MEDICAL, NURSING, DENTAL, PUBLIC_HEALTH, RADIOLOGY].map((key) => {
+    const track = TRACKS[key];
+    // "Saudi Medical Licensing Exam (SMLE)" -> SMLE
+    const code = /\((\w+)\)/.exec(track.exam.en)[1];
+    return {
+      key,
+      code,
+      title: pick(track.label, lang),
+      desc: descOf[key] || pick(track.blurb, lang),
+      page: `/exams/${code.toLowerCase()}`,
+      videos: VIDEO_COUNTS[key] || 0,
+      specialties: track.specialties.map((sp) => ({ name: pick(sp.label, lang), icon: sp.icon })),
+    };
+  });
+  const videoTotal = exams.reduce((sum, e) => sum + e.videos, 0);
 
   // Bank size and deck count, counted from the database on request rather than
   // typed into the copy. /api/public/stats has existed (and been cached) for a
@@ -150,8 +131,8 @@ const Landing = () => {
   // Plain fetch, no apiClient: this page is the anonymous entry point and must
   // not pull axios into the landing bundle, and an anonymous visitor has no
   // session for the interceptor to attach anyway. Failure is silent — the
-  // static trust list above already carries the page, and a broken number
-  // would undo exactly the credibility this line is meant to build.
+  // page reads complete without the numbers, and a broken number would undo
+  // exactly the credibility they are meant to build.
   const [liveStats, setLiveStats] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -162,6 +143,33 @@ const Landing = () => {
       })
       .catch(() => { /* the line simply does not render */ });
     return () => controller.abort();
+  }, []);
+
+  // The four figures under the hero. The bank and deck counts are live; if they
+  // have not arrived, a floor that was true on 26 Dec 2026 is shown with a "+".
+  const answered = liveStats?.questionsAnsweredThisMonth || 0;
+  const scores = [
+    { key: 'bank', icon: 'clipboard', value: liveStats?.questionsTotal || 18600, plus: !liveStats, ...t.score.bank, to: '/questions' },
+    { key: 'videos', icon: 'monitor', value: videoTotal, ...t.score.videos },
+    // Real activity is the better third figure; a quiet month falls back to the decks.
+    answered >= 1000
+      ? { key: 'answered', icon: 'users', value: answered, ...t.score.answered }
+      : { key: 'answered', icon: 'book-open', value: liveStats?.summaryDecks || 40, plus: !liveStats, ...t.score.decks },
+    {
+      key: 'free', icon: 'zap', value: 10, ...t.score.free,
+      ...(user ? {} : { to: '/signup', onClick: () => trackSignupClick('stats') }),
+    },
+  ];
+
+  // On phones the start button is pinned to the bottom, but only once the one in
+  // the hero has scrolled away: two copies of it on the first screen is noise.
+  const heroCta = useRef(null);
+  const [heroCtaGone, setHeroCtaGone] = useState(false);
+  useEffect(() => {
+    if (!heroCta.current || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([entry]) => setHeroCtaGone(!entry.isIntersecting));
+    io.observe(heroCta.current);
+    return () => io.disconnect();
   }, []);
 
   // Mirrors Navbar's definition so both agree on what counts as "logged in".
@@ -178,15 +186,42 @@ const Landing = () => {
   // While the offer is on, the price card, the group tiers and the "cost" row
   // of the comparison read their numbers from the server instead of the static
   // copy — otherwise the page would say 129 in one place and 96 in another.
-  const ndPricingLine = nd
-    ? tnd.pricing.line(nd.plans.fourMonth.price, nd.plans.fourMonth.was, nd.plans.annual.price, nd.plans.annual.was)
-    : null;
   const ndGroupTiers = nd
     ? [nd.plans.group3, nd.plans.group5].filter(Boolean).map((g) => tnd.pricing.tier(g.seats, g.months, g.price, g.perSeat))
     : null;
   const ndGroupPct = nd
     ? Math.max(0, ...[nd.plans.group3, nd.plans.group5].filter(Boolean).map((g) => g.seatSavingPct))
     : 0;
+  // The three price cards. During a priced offer the numbers come from the
+  // server, so the page never quotes one price here and charges another.
+  const tierCopy = t.value.tiers;
+  const tiers = [
+    {
+      key: 'month',
+      name: tierCopy.month.name,
+      price: nd ? nd.plans.monthly : tierCopy.month.price,
+      months: 1,
+      days: 30,
+    },
+    {
+      key: 'four',
+      name: tierCopy.four.name,
+      price: nd ? nd.plans.fourMonth.price : tierCopy.four.price,
+      was: nd ? nd.plans.fourMonth.was : null,
+      months: 4,
+      days: 120,
+    },
+    {
+      key: 'year',
+      name: tierCopy.year.name,
+      price: nd ? nd.plans.annual.price : tierCopy.year.price,
+      was: nd ? nd.plans.annual.was : null,
+      months: 12,
+      days: 365,
+    },
+  ];
+  // Row 0 is the cost row in both languages; the videos come right after it.
+  const compareRows = [t.compare.rows[0], t.compare.videoRow, ...t.compare.rows.slice(1)];
 
   // Usernames ARE email addresses on this platform, so greeting someone by
   // `user.username` printed "Welcome back, alshraky3@gmail.com" across the
@@ -234,8 +269,8 @@ const Landing = () => {
             {/* The landing page has its own topbar (no navbar on "/"), so the
                 language switch has to live here too — it is the first thing a
                 visitor in the wrong language needs. */}
-            <ThemeToggle />
-            <LanguageToggle compact />
+            <ThemeToggle variant="dark" />
+            <LanguageToggle compact variant="dark" />
             {isAuthenticated ? (
               <button className="btn ghost topbar-btn" onClick={handleContinue}>
                 {t.topbar.account}
@@ -260,456 +295,394 @@ const Landing = () => {
           </div>
         </header>
 
-        <section className="hero">
-          <HeroArt />
-          {isAuthenticated ? (
-            <>
-              <Link to="/quizs" className="hero-new">
-                <span className="hero-new-tag">{t.hero.newTag}</span>
-                {t.hero.newSet}
-              </Link>
-              <span className="pill">{t.heroReturning.pill}</span>
-              <h1>
-                {displayName
-                  ? <>{t.heroReturning.titlePrefix}<bdi>{displayName}</bdi></>
-                  : t.heroReturning.title}
-              </h1>
-              <p>{t.heroReturning.body}</p>
-              {onAndroid ? <AndroidTestersTeaser view={androidOffer.view} /> : null}
-              <div className="cta-row">
-                <button className="btn primary" onClick={handleContinue}>
-                  {t.heroReturning.primary}
-                </button>
-                <button className="btn ghost" onClick={handleLogout}>
-                  {t.heroReturning.secondary}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <Link to="/signup" className="hero-new" onClick={() => trackSignupClick('hero_new_set')}>
-                <span className="hero-new-tag">{t.hero.newTag}</span>
-                {t.hero.newSet}
-              </Link>
-              <span className="pill">{t.hero.pill}</span>
-              <h1>{t.hero.title}</h1>
-              <p>{t.hero.body}</p>
-              <ExamCountdown copy={t.hero.examCountdown} />
+        <section className="lx-hero">
+          <div className="lx-wrap lx-hero-grid">
+            <div className="lx-hero-copy">
+              {/* The newest recall set: what most visitors from Telegram came for. */}
+              {recallNewsLive() && (
+                <Link
+                  to={isAuthenticated ? '/quizs' : '/signup'}
+                  className="lx-news"
+                  onClick={isAuthenticated ? undefined : () => trackSignupClick('hero_new_set')}
+                >
+                  <mark>{tr.tag}</mark>
+                  <span>{tr.title}</span>
+                </Link>
+              )}
+              {isAuthenticated ? (
+                <>
+                  <h1>
+                    {displayName
+                      ? <>{t.heroReturning.titlePrefix}<bdi>{displayName}</bdi></>
+                      : t.heroReturning.title}
+                  </h1>
+                  <p className="lx-lead">{t.heroReturning.body}</p>
+                </>
+              ) : (
+                <>
+                  <h1>
+                    {t.hero.videoTitle.map((line, i) => (
+                      <span key={line}>{i === t.hero.videoTitle.length - 1 ? <mark>{line}</mark> : line} </span>
+                    ))}
+                  </h1>
+                  <p className="lx-lead">{t.hero.videoBody}</p>
+                </>
+              )}
               {/* Above the buttons on Android, where students can act on it. */}
               {onAndroid ? <AndroidTestersTeaser view={androidOffer.view} /> : null}
-              <div className="cta-row">
-                <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('hero')}>
-                  {t.hero.primary}
-                </Link>
-                <button className="btn ghost" onClick={handleLogin}>
-                  {t.hero.secondary}
-                </button>
+              <div className="lx-cta" ref={heroCta}>
+                {isAuthenticated ? (
+                  <>
+                    <button className="btn lx-btn-white" onClick={handleContinue}>{t.heroReturning.primary}</button>
+                    <button className="btn lx-btn-clear" onClick={handleLogout}>{t.heroReturning.secondary}</button>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/signup" className="btn lx-btn-white" onClick={() => trackSignupClick('hero')}>
+                      {t.tracks.start}
+                      <Icon name="chevron-left" size={20} strokeWidth={3} className="lx-go" />
+                    </Link>
+                    <a className="btn lx-btn-clear lx-pick" href="#exams">{t.hero.pickExam}</a>
+                  </>
+                )}
               </div>
-              <ul className="hero-trust">
-                {t.hero.trust.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-              {/* Counted from the database, not typed here. Renders nothing
-                  until the numbers arrive, so a slow or failed request costs a
-                  line rather than showing a zero or a placeholder. */}
-              {liveStats && (
-                <p className="hero-live">
-                  <span>{t.hero.liveQuestions(formatNumber(liveStats.questionsTotal, lang))}</span>
-                  {liveStats.summaryDecks > 0 && (
-                    <span>{t.hero.liveDecks(formatNumber(liveStats.summaryDecks, lang))}</span>
-                  )}
-                  {liveStats.contentUpdatedAt && (
-                    <span>{t.hero.liveUpdated(formatDate(liveStats.contentUpdatedAt, lang))}</span>
-                  )}
-                </p>
-              )}
-            </>
-          )}
-
-          {/* The hero fills the viewport, so it needs to say that there is
-              more below it — otherwise a full-screen first section reads as
-              the whole page on a phone. */}
-          <span className="hero-scroll" aria-hidden="true">
-            {t.hero.scrollCue}
-            <Icon name="chevron-down" size={16} />
-          </span>
+              {!isAuthenticated && <p className="lx-note">{t.hero.note}</p>}
+              {!isAuthenticated && <ExamCountdown copy={t.hero.examCountdown} />}
+            </div>
+            <HeroStage>
+              <LessonDemo t={t.demo} showCta={!isAuthenticated} onCta={trackSignupClick} />
+              <div className="lx-chip is-video" aria-hidden="true">
+                <span className="lx-chip-play"><PlayMark size={18} /></span>
+                <span>
+                  <strong>{formatNumber(videoTotal, lang)} {t.stats.videos}</strong>
+                  <i className="lx-chip-bar" />
+                </span>
+              </div>
+              <div className="lx-chip is-free" aria-hidden="true">
+                <span className="lx-chip-tick"><Icon name="check" size={16} strokeWidth={3} /></span>
+                <strong>{t.hero.freeTopic}</strong>
+              </div>
+            </HeroStage>
+          </div>
+          <Ecg />
         </section>
 
-        <div className="landing-shell">
-
-          {/* The White Friday offer. First thing under the
-              hero on purpose: a visitor who arrives for the occasion should
-              not have to scroll past the product pitch to find it. */}
-          {nd && (
-            <WhiteFridaySection
-              offer={nd.offer}
-              plans={nd.plans}
-              isAuthenticated={isAuthenticated}
-              isSubscribed={isSubscribed}
-              onCta={trackSignupClick}
-            />
-          )}
-
-          {/* Golden Months: four months become five at the same price. Under
-              the hero for the same reason as the National Day panel (which, if
-              both were ever live, takes this spot instead). */}
-          {!nd && gm && (
-            <GoldenMonthsSection
-              offer={gm.offer}
-              plan={gm.plan}
-              isAuthenticated={isAuthenticated}
-              isSubscribed={isSubscribed}
-              onCta={trackSignupClick}
-            />
-          )}
-
-          {/* Android testers offer (the only place it is shown). Under the live
-              offer so the hero's signup button and the price offer keep their
-              places; renders nothing while the API has it switched off. */}
-          <AndroidTestersSection offer={androidOffer} />
-
-          {/* Dark mode launch note (Oct 2026). Under any live offer, above the
-              product pitch; hides itself after its end date. */}
-          <RecallAnnouncement />
-          <TelegramCard />
-
-          {/* Two tracks, one platform. Placed high on the page so a nursing
-              student knows within seconds whether this is for them — and each
-              card is now its own conversion point, not just a description,
-              since the two tracks lead to different accounts. */}
-          <Reveal as="section" className="tracks-section" aria-labelledby="tracks-h">
-            <div className="section-head">
-              <p className="pill subtle">{t.tracks.pill}</p>
-              <h2 id="tracks-h">{t.tracks.title}</h2>
-              <p>{t.tracks.body}</p>
-            </div>
-            <div className="tracks-grid">
-              {studyTracks.map((st) => (
-                <article key={st.key} className={`track-tile${st.ready ? '' : ' is-soon'}`}>
-                  <div className="track-tile-head">
-                    <span className="track-tile-icon"><Icon name={st.icon} size={22} /></span>
-                    <div>
-                      <h3>{st.title}</h3>
-                      <span className="track-tile-exam">{st.exam}</span>
-                    </div>
-                    <span className={`track-tile-badge${st.ready ? '' : ' is-soon'}`}>
-                      {st.ready ? t.tracks.ready : t.tracks.soon}
-                    </span>
-                  </div>
-                  <p className="track-tile-desc">{st.desc}</p>
-                  <ul className="track-tile-specs">
-                    {st.specialties.map((sp) => <li key={sp}>{sp}</li>)}
-                  </ul>
-                  {!st.ready && <p className="track-tile-note">{t.tracks.soonNote}</p>}
-                  {/* Pre-selects this track at signup and skips the picker
-                      modal there — clicking here already was the deliberate
-                      choice that modal exists to force. See Signup.jsx. */}
-                  {!isAuthenticated && (
-                    <Link
-                      to={`/signup?track=${st.key}`}
-                      className="btn primary track-tile-cta"
-                      onClick={() => trackSignupClick(`tracks_${st.key}`)}
-                    >
-                      {t.tracks.cardCta(st.title)}
-                    </Link>
-                  )}
-                </article>
-              ))}
-            </div>
-
-            {/* The two newest tracks: a small card to their exam pages. */}
-            <div className="tracks-new">
-              <div>
-                <h3>{t.tracks.newTitle}</h3>
-                <p>{t.tracks.newBody}</p>
-              </div>
-              <ul>
-                <li><Link to="/exams/sphle">SPHLE</Link></li>
-                <li><Link to="/exams/srtle">SRTLE</Link></li>
-              </ul>
-            </div>
-
-            {!isAuthenticated && (
-              <p className="section-cta-note tracks-note">{t.tracks.ctaNote}</p>
-            )}
-
-            {!isAuthenticated && (
-              <p className="tracks-mock">
-                {MOCK_EXAM_KEYS.map((key) => (
-                  <Link key={key} to={`/mock-exam/${key}`}>{tm.promoTitle(MOCKS[key].exam)}</Link>
-                ))}
-              </p>
-            )}
-          </Reveal>
-
-          {/* Moved directly after the tracks pick: the strongest objection a
-              visitor has right after "which track is mine" is "why not just
-              use free files", so it gets answered next, before anything else
-              is asked of them. */}
-          <Reveal as="section" className="compare-section" aria-label={t.compare.sectionLabel}>
-            <div className="section-head">
-              <p className="pill subtle">{t.compare.pill}</p>
-              <h2>{t.compare.title}</h2>
-              <p>{t.compare.body}</p>
-            </div>
-            <div className="compare-cards">
-              {compareColumns.map((col) => (
-                <article key={col.key} className={`compare-card${col.key === 'sqb' ? ' is-featured' : ''}`}>
-                  <div className="compare-card-head">
-                    <span className="compare-card-icon" aria-hidden="true"><Icon name={col.icon} size={20} /></span>
-                    <h3>{col.label}</h3>
-                    {col.badge && <span className="compare-card-badge">{col.badge}</span>}
-                  </div>
-                  <ul className="compare-card-list">
-                    {t.compare.rows.map((row, rowIndex) => (
-                      <li key={row.label}>
-                        <span className="compare-card-row-label">
-                          {col.key === 'sqb' && <Icon name="check-circle" size={13} aria-hidden="true" />}
-                          {row.label}
-                        </span>
-                        {/* Row 0 is the cost row in both languages. */}
-                        <span className="compare-card-row-value">
-                          {nd && col.key === 'sqb' && rowIndex === 0
-                            ? tnd.pricing.compareCost(nd.plans.annual.price)
-                            : row[col.key]}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-
-            {/* Same reasoning as the tracks CTA: a comparison is a decision
-                moment, and a decision moment needs a button. */}
-            {!isAuthenticated && (
-              <div className="section-cta">
-                <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('compare')}>
-                  {t.compare.cta}
-                </Link>
-                <p className="section-cta-note">{t.compare.ctaNote}</p>
-              </div>
-            )}
-          </Reveal>
-
-          {/* Explanations get a section of their own — the single thing this
-              bank has that the free PDF collections passed around in group
-              chats do not, so it is made right after the comparison names the
-              gap, while the reader is already thinking about it. */}
-          <Reveal as="section" className="explain-section" aria-label={t.explain.sectionLabel}>
-            <div className="section-head">
-              <p className="pill subtle">{t.explain.pill}</p>
-              <h2>{t.explain.title}</h2>
-              <p>{t.explain.body}</p>
-            </div>
-
-            <div className="explain-grid">
-              <div className="explain-points">
-                {t.explain.points.map((point) => (
-                  <div key={point.title} className="explain-point">
-                    <span className="feature-icon" aria-hidden="true"><Icon name={point.icon} size={22} /></span>
-                    <div>
-                      <h3>{point.title}</h3>
-                      <p>{point.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* A replica of the real explanation panel, down to the section
-                  labels the imported content actually uses. Like the panel in
-                  the app, the body stays English and LTR in both site
-                  languages — explanations are study material, not UI. */}
-              <figure className="explain-sample">
-                <figcaption className="explain-sample-head">
-                  <Icon name="lightbulb" size={16} />
-                  <span>{t.explain.sampleTitle}</span>
-                </figcaption>
-                <p className="explain-sample-stem" dir="ltr">{EXPLANATION_SAMPLE.stem}</p>
-                <div className="explain-sample-body" dir="ltr">
-                  {EXPLANATION_SAMPLE.blocks.map((block) => (
-                    <div key={block.label} className="explain-sample-block">
-                      <strong>{block.label}</strong>
-                      <ul>
-                        {block.lines.map((line) => <li key={line}>{line}</li>)}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </figure>
-            </div>
-
-            {!isAuthenticated && (
-              <div className="section-cta">
-                <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('explain')}>
-                  {t.explain.cta}
-                </Link>
-                <p className="section-cta-note">{t.explain.ctaNote}</p>
-              </div>
-            )}
-          </Reveal>
-
-          {/* How easy it is to actually start, placed right before the price
-              — "here's how simple this is" immediately ahead of "here's what
-              it costs" reads as a much shorter step than it did further up
-              the page, before pricing. */}
-          <Reveal as="section" className="flow-section">
-            <div className="flow-card">
-              <div className="flow-head">
-                <p className="pill subtle">{t.flow.pill}</p>
-                <h2>{t.flow.title}</h2>
-                <p>{t.flow.body}</p>
-              </div>
-              <div className="steps">
-                {t.flow.steps.map((step, index) => (
-                  <div key={step.label} className="step">
-                    <div className="step-index">0{index + 1}</div>
-                    <div>
-                      <h4>{step.label}</h4>
-                      <p>{step.hint}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Step 1 of the flow is "create your account" — so step 1 is
-                  reachable from the card that describes it. */}
-              {!isAuthenticated && (
-                <div className="section-cta">
-                  <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('flow')}>
-                    {t.flow.cta}
-                  </Link>
-                  <p className="section-cta-note">{t.flow.ctaNote}</p>
-                </div>
-              )}
-            </div>
-          </Reveal>
-
-          <Reveal as="section" className="value-section" aria-label={t.value.sectionLabel}>
-            <div className="section-head">
-              <p className="pill subtle">{t.value.pill}</p>
-              <h2>{t.value.title}</h2>
-              <p>{t.value.body}</p>
-            </div>
-
-            {/* Short, scannable chips rather than four paragraphs — the case
-                for subscribing is made by the heading above and the price
-                card below; this row is a skim, not a second read. */}
-            <div className="value-highlights">
-              {t.value.points.map((point) => (
-                <span key={point.title} className="value-highlight">
-                  <Icon name={point.icon} size={16} aria-hidden="true" />
-                  {point.title}
-                </span>
-              ))}
-            </div>
-
-            {/* Individual and group plans as two equal-weight cards, side by
-                side — the group plan used to be a subdued band beneath the
-                individual card and was easy to scroll past. /groups renders
-                for logged-out visitors too, so the card can link there directly. */}
-            <div className={SHOW_GROUP_PLANS ? 'pricing-cards' : 'pricing-cards pricing-cards-single'}>
-              <aside className="price-card" aria-label={t.value.priceCardLabel}>
-                <p className="price-card-plan">{t.value.plan}</p>
-                <div className="price-card-amount">
-                  <span className="price-card-value">{t.value.amount}</span>
-                  <span className="price-card-cur">{t.value.currency}</span>
-                </div>
-                <p className="price-card-permonth">{ndPricingLine || t.value.perMonth}</p>
-                <ul className="price-card-list">
-                  {t.value.included.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <Link to="/signup" className="btn primary price-card-cta" onClick={() => trackSignupClick('price_card')}>
-                  {t.value.cta}
-                </Link>
-                <p className="price-card-note">{t.value.note}</p>
-              </aside>
-
-              {SHOW_GROUP_PLANS && (
-              <aside className="price-card price-card-group" aria-label={t.value.group.title}>
-                <span className="price-card-badge">
-                  {nd && ndGroupPct > 0 ? tnd.pricing.groupBadge(ndGroupPct) : t.value.group.badge}
-                </span>
-                <p className="price-card-plan">{t.value.group.title}</p>
-                <p className="price-card-group-body">{t.value.group.body}</p>
-                <div className="price-card-group-tiers">
-                  {(ndGroupTiers && ndGroupTiers.length ? ndGroupTiers : t.value.group.tiers).map((tier) => (
-                    <div key={tier.label} className="group-tier">
-                      <span className="group-tier-label">{tier.label}</span>
-                      <span className="group-tier-price">{tier.price}</span>
-                      <span className="group-tier-each">{tier.each}</span>
-                    </div>
-                  ))}
-                </div>
-                <Link to="/groups" className="btn primary price-card-cta">{t.value.group.cta}</Link>
-              </aside>
-              )}
-            </div>
-          </Reveal>
-
-          <Reveal as="section" className="cta-band">
-            <div className="cta-band-content">
-              <div>
-                {isAuthenticated ? (
-                  <>
-                    <p className="pill subtle">{t.ctaBand.returning.pill}</p>
-                    <h2>{t.ctaBand.returning.title}</h2>
-                    <p>{t.ctaBand.returning.body}</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="pill subtle">{t.ctaBand.visitor.pill}</p>
-                    <h2>{t.ctaBand.visitor.title}</h2>
-                    <p>{t.ctaBand.visitor.body}</p>
-                  </>
-                )}
-              </div>
-              <div className="cta-actions">
-                {isAuthenticated ? (
-                  <>
-                    <button className="btn primary" onClick={handleContinue}>
-                      {t.ctaBand.returning.primary}
-                    </button>
-                    <button className="btn outline" onClick={handleLogout}>
-                      {t.ctaBand.returning.secondary}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('cta_band')}>
-                      {t.ctaBand.visitor.primary}
-                    </Link>
-                    <button className="btn outline" onClick={handleLogin}>
-                      {t.ctaBand.visitor.secondary}
-                    </button>
-                    <p className="cta-band-note">{t.ctaBand.visitor.note}</p>
-                  </>
-                )}
-              </div>
-            </div>
-          </Reveal>
+        <div className="lx-wrap">
+          <Scoreboard items={scores} lang={lang} />
         </div>
 
-        <div className="mobile-cta">
+        {/* A live offer comes first: a visitor who arrives for the occasion
+            should not have to scroll past the product pitch to find it.
+            Golden Months gives way to a priced offer if both were ever live. */}
+        {(nd || gm) && (
+          <div className="lx-wrap lx-slot">
+            {nd ? (
+              <WhiteFridaySection
+                offer={nd.offer}
+                plans={nd.plans}
+                isAuthenticated={isAuthenticated}
+                isSubscribed={isSubscribed}
+                onCta={trackSignupClick}
+              />
+            ) : (
+              <GoldenMonthsSection
+                offer={gm.offer}
+                plan={gm.plan}
+                isAuthenticated={isAuthenticated}
+                isSubscribed={isSubscribed}
+                onCta={trackSignupClick}
+              />
+            )}
+          </div>
+        )}
+
+        {/* Each card preselects its track at signup and skips the picker there
+            (see Signup.jsx): the click here already was that choice. */}
+        <section className="lx-band" id="exams" aria-labelledby="exams-h">
+          <div className="lx-wrap">
+            <div className="lx-head is-center">
+              <h2 id="exams-h">{t.tracks.title}</h2>
+              <p>{t.tracks.body}</p>
+            </div>
+            <div className="lx-exams">
+              {exams.map((e) => (
+                <article key={e.key} className="lx-exam" data-exam={e.code}>
+                  <span className="lx-exam-art" aria-hidden="true"><Icon name={EXAM_ICONS[e.code]} size={150} strokeWidth={1.4} /></span>
+                  <h3><span className="lx-code">{e.code}</span> <span className="lx-field">{e.title}</span></h3>
+                  <p className="lx-count">
+                    {e.videos > 0 ? <PlayMark /> : <Icon name="help-circle" size={16} />}
+                    {e.videos > 0 ? t.tracks.videos(formatNumber(e.videos, lang)) : t.tracks.noVideos}
+                  </p>
+                  <p className="lx-exam-desc">{e.desc}</p>
+                  <div className="lx-exam-foot">
+                    {!isAuthenticated && (
+                      <Link
+                        to={`/signup?track=${e.key}`}
+                        className="btn lx-btn-white"
+                        aria-label={t.tracks.cardCta(e.title)}
+                        onClick={() => trackSignupClick(`tracks_${e.key}`)}
+                      >
+                        {t.tracks.start}
+                      </Link>
+                    )}
+                    <Link to={e.page} className="lx-link" aria-label={`${t.tracks.aboutExam} ${e.code}`}>{t.tracks.aboutExam}</Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+          <TopicMarquee exams={exams} />
+        </section>
+
+        <section className="lx-band lx-white" aria-labelledby="how-h">
+          <div className="lx-wrap">
+            <div className="lx-head is-center">
+              <h2 id="how-h">{t.how.title}</h2>
+            </div>
+            <HowItWorks t={t.how} topics={exams[0].specialties.map((sp) => sp.name)} lang={lang} />
+          </div>
+        </section>
+
+        {/* Navy means video, here and in the app. */}
+        <section className="lx-band lx-navy" aria-labelledby="topics-h">
+          <div className="lx-wrap">
+            <div className="lx-head">
+              <h2 id="topics-h">{t.topics.title}</h2>
+              <p>{t.topics.body}</p>
+            </div>
+            <TopicBoard exams={exams} t={t.topics} lang={lang} isAuthenticated={isAuthenticated} onCta={trackSignupClick} />
+            <ul className="lx-feats">
+              {t.topics.features.map((f) => (
+                <li key={f.title}>
+                  <span aria-hidden="true"><Icon name={f.icon} size={24} /></span>
+                  <strong>{f.title}</strong>
+                  <p>{f.desc}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="lx-band" aria-labelledby="inside-h">
+          <div className="lx-wrap">
+            <div className="lx-head">
+              <h2 id="inside-h">{t.inside.title}</h2>
+              {liveStats?.contentUpdatedAt && <p>{t.hero.liveUpdated(formatDate(liveStats.contentUpdatedAt, lang))}</p>}
+            </div>
+            <RecallAnnouncement />
+            <div className="lx-bento">
+              {/* Yellow means the exam's own words: that is what a recall is. */}
+              <div className="lx-tile is-recalls">
+                <div>
+                  <h3>{t.inside.recalls}</h3>
+                  <p>{t.inside.recallsDesc}</p>
+                  <Link to="/past-papers" className="lx-link">{t.inside.recallsLink}</Link>
+                </div>
+                <div className="lx-slips" aria-hidden="true">
+                  <span><i /><i /><i /></span>
+                  <span><i /><i /><i /></span>
+                  <span><i /><i /><i /></span>
+                </div>
+              </div>
+              <div className="lx-tile is-bank">
+                <h3>{t.inside.bank}</h3>
+                <p>{t.inside.bankDesc}</p>
+                <ul className="lx-modes">
+                  {t.inside.bankChips.map((chip) => <li key={chip}>{chip}</li>)}
+                </ul>
+                <Link to="/questions" className="lx-link">{t.inside.bankLink}</Link>
+              </div>
+              <div className="lx-tile is-decks">
+                <span className="lx-tile-icon" aria-hidden="true"><Icon name="book-open" size={28} /></span>
+                <h3>{t.inside.decks}</h3>
+                <p>{t.inside.decksDesc}</p>
+                <div className="lx-pages" aria-hidden="true"><span /><span /><span><i /><i /><i /><i /></span></div>
+              </div>
+              <div className="lx-tile is-mocks">
+                <span className="lx-tile-icon" aria-hidden="true"><Icon name="clock" size={28} /></span>
+                <h3>{t.inside.mocks}</h3>
+                <p>{t.inside.mocksDesc}</p>
+                {/* The exam's question grid: answered, marked for review, still to do. */}
+                <div className="lx-grid-q" aria-hidden="true">
+                  {Array.from({ length: 30 }, (_, i) => <i key={i} className={i === 6 || i === 15 ? 'is-flag' : i < 19 ? 'is-done' : undefined} />)}
+                </div>
+                <div className="lx-mocks">
+                  {MOCK_EXAM_KEYS.map((key) => (
+                    <Link key={key} to={`/mock-exam/${key}`} className="lx-link">{tm.promoTitle(MOCKS[key].exam)}</Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="lx-band lx-white" aria-labelledby="explain-h">
+          <div className="lx-wrap lx-explain">
+            <div>
+              <div className="lx-head">
+                <h2 id="explain-h">{t.explain.title}</h2>
+                <p>{t.explain.body}</p>
+              </div>
+              <dl className="lx-points">
+                {t.explain.points.map((point) => (
+                  <div key={point.title}>
+                    <dt>{point.title}</dt>
+                    <dd>{point.desc}</dd>
+                  </div>
+                ))}
+              </dl>
+              {!isAuthenticated && (
+                <div className="lx-cta">
+                  <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('explain')}>{t.explain.cta}</Link>
+                </div>
+              )}
+            </div>
+
+            {/* A replica of the real explanation panel, down to the section
+                labels. Like the panel in the app, the body stays English and LTR
+                in both site languages: it is study material, not interface. */}
+            <figure className="explain-sample">
+              <figcaption className="explain-sample-head">
+                <Icon name="lightbulb" size={16} />
+                <span>{t.explain.sampleTitle}</span>
+              </figcaption>
+              <p className="explain-sample-stem" dir="ltr">{EXPLANATION_SAMPLE.stem}</p>
+              <div className="explain-sample-body" dir="ltr">
+                {EXPLANATION_SAMPLE.blocks.map((block) => (
+                  <div key={block.label} className="explain-sample-block">
+                    <strong>{block.label}</strong>
+                    <ul>
+                      {block.lines.map((line) => <li key={line}>{line}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </figure>
+          </div>
+        </section>
+
+        <section className="lx-band" aria-labelledby="compare-h">
+          <div className="lx-wrap">
+            <div className="lx-head">
+              <h2 id="compare-h">{t.compare.title}</h2>
+            </div>
+            <table className="lx-compare">
+              <thead>
+                <tr>
+                  <td />
+                  <th scope="col">{t.compare.colSqb}</th>
+                  <th scope="col">{t.compare.colFiles}</th>
+                  <th scope="col">{t.compare.colCourses}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {compareRows.map((row, rowIndex) => (
+                  <tr key={row.label}>
+                    <th scope="row">{row.label}</th>
+                    <td className="is-sqb" data-label={t.compare.colSqb}>
+                      {nd && rowIndex === 0 ? tnd.pricing.compareCost(nd.plans.annual.price) : row.sqb}
+                    </td>
+                    <td data-label={t.compare.colFiles}>{row.files}</td>
+                    <td data-label={t.compare.colCourses}>{row.courses}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!isAuthenticated && (
+              <div className="lx-cta">
+                <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('compare')}>{t.compare.cta}</Link>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="lx-band lx-tint" aria-labelledby="price-h">
+          <div className="lx-wrap">
+            <div className="lx-head is-center">
+              <h2 id="price-h">{t.value.payOnce}</h2>
+              <p>{t.value.payOnceBody}</p>
+            </div>
+
+            <ul className="lx-tiers" aria-label={t.value.priceCardLabel}>
+              {tiers.map((tier) => (
+                <li key={tier.key} className={tier.key === 'year' ? 'lx-tier is-best' : 'lx-tier'}>
+                  {tier.key === 'year' && <span className="lx-best">{tierCopy.best}</span>}
+                  <h3>{tier.name}</h3>
+                  <p className="lx-amount"><strong>{tier.price}</strong> {tierCopy.unit}</p>
+                  <p className="lx-tier-note">{tierCopy.perDay(Number(tier.price) / tier.days)}</p>
+                  {/* Arithmetic on the prices shown, not a claimed former price. */}
+                  <p className="lx-save">
+                    {tier.months > 1
+                      ? tierCopy.save(Number(tiers[0].price) * tier.months - Number(tier.price))
+                      : tierCopy.month.note}
+                  </p>
+                  {tier.was && <p className="lx-was">{tierCopy.was} <s>{tier.was}</s></p>}
+                  <ul className="lx-perks">
+                    {t.value.perks.map((perk) => (
+                      <li key={perk}><Icon name="check" size={17} strokeWidth={3} aria-hidden="true" />{perk}</li>
+                    ))}
+                  </ul>
+                  <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('price_card')}>{t.tracks.start}</Link>
+                </li>
+              ))}
+            </ul>
+            <p className="lx-note lx-price-note">{t.value.note}</p>
+
+            {SHOW_GROUP_PLANS && (
+              <aside className="lx-price-card lx-group" aria-label={t.value.group.title}>
+                <h3>{t.value.group.title}</h3>
+                <p>{nd && ndGroupPct > 0 ? tnd.pricing.groupBadge(ndGroupPct) : t.value.group.badge}</p>
+                <p>{t.value.group.body}</p>
+                <ul className="lx-plans">
+                  {(ndGroupTiers && ndGroupTiers.length ? ndGroupTiers : t.value.group.tiers).map((tier) => (
+                    <li key={tier.label}><strong>{tier.price}</strong> {tier.label} ({tier.each})</li>
+                  ))}
+                </ul>
+                <Link to="/groups" className="btn primary">{t.value.group.cta}</Link>
+              </aside>
+            )}
+          </div>
+        </section>
+
+        {/* Android testers offer (draws nothing while the API has it off) and
+            the Telegram channels: for someone not ready to sign up yet. */}
+        <div className="lx-wrap lx-slot">
+          <AndroidTestersSection offer={androidOffer} />
+          <TelegramCard />
+        </div>
+
+        <section className="lx-band lx-close" aria-labelledby="close-h">
+          <div className="lx-wrap">
+            <h2 id="close-h">{isAuthenticated ? t.ctaBand.returning.title : t.start.title}</h2>
+            {isAuthenticated ? (
+              <p>{t.ctaBand.returning.body}</p>
+            ) : (
+              <ol className="lx-steps">
+                {t.start.steps.map((step) => <li key={step}>{step}</li>)}
+              </ol>
+            )}
+            <div className="lx-cta">
+              {isAuthenticated ? (
+                <button className="btn lx-btn-white" onClick={handleContinue}>{t.ctaBand.returning.primary}</button>
+              ) : (
+                <>
+                  <Link to="/signup" className="btn lx-btn-white" onClick={() => trackSignupClick('cta_band')}>
+                    {t.ctaBand.visitor.primary}
+                  </Link>
+                  <button className="btn lx-btn-clear" onClick={handleLogin}>{t.ctaBand.visitor.secondary}</button>
+                </>
+              )}
+            </div>
+            {!isAuthenticated && <p className="lx-note">{t.ctaBand.visitor.note}</p>}
+          </div>
+          <Ecg />
+        </section>
+
+        <div className={heroCtaGone ? 'mobile-cta is-on' : 'mobile-cta'}>
           {isAuthenticated ? (
-            <>
-              <button className="btn primary" onClick={handleContinue}>
-                {t.mobileCta.continue}
-              </button>
-              <button className="btn outline" onClick={handleLogout}>
-                {t.mobileCta.logout}
-              </button>
-            </>
+            <button className="btn primary" onClick={handleContinue}>{t.mobileCta.continue}</button>
           ) : (
-            <>
-              <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('mobile_bar')}>
-                {t.mobileCta.tryFree}
-              </Link>
-              <button className="btn outline" onClick={handleLogin}>
-                {t.mobileCta.login}
-              </button>
-            </>
+            <Link to="/signup" className="btn primary" onClick={() => trackSignupClick('mobile_bar')}>{t.mobileCta.tryFree}</Link>
           )}
         </div>
 

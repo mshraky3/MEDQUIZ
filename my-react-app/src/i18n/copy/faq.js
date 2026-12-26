@@ -13,27 +13,27 @@ const faqCopy = {
         items: [
             {
                 question: 'ما هي منصة SQB؟',
-                answer: 'SQB منصة تعليمية متخصّصة في التحضير لاختبارات الهيئة السعودية للتخصصات الصحية والبرومترك، بمسارين مستقلّين: الطب البشري (SMLE) والتمريض (SNLE). توفّر المنصة بنك أسئلة شاملاً يُحدَّث باستمرار، مع ملخّصات وتحليلات مفصّلة وتتبّع كامل لأدائك.',
+                answer: 'SQB منصة تعليمية متخصّصة في التحضير لاختبارات الهيئة السعودية للتخصصات الصحية والبرومترك، بخمسة مسارات مستقلّة: الطب البشري (SMLE) والتمريض (SNLE) وطب الأسنان (SDLE) والصحة العامة (SPHLE) وتقنية الأشعة (SRTLE). توفّر المنصة بنك أسئلة شاملاً يُحدَّث باستمرار، مع ملخّصات وتحليلات مفصّلة وتتبّع كامل لأدائك.',
             },
             {
                 question: 'هل يوجد مسار للتمريض؟',
-                answer: 'نعم. مسار التمريض متاح بالكامل وله بنك أسئلته وملخّصاته وتحليلات أدائه الخاصة، ويغطي:\n• أساسيات التمريض\n• التمريض الباطني والجراحي\n• تمريض الأمومة والمواليد\n• تمريض الأطفال\n• الصحة النفسية\n• الأدوية وحسابات الجرعات\n\nتختار مسارك عند إنشاء الحساب، وبعدها لن يظهر لك إلا محتوى مسارك. والاشتراك نفسه لكلا المسارين.',
+                answer: 'نعم. مسار التمريض متاح بالكامل وله بنك أسئلته وملخّصاته وتحليلات أدائه الخاصة، ويغطي:\n• أساسيات التمريض\n• التمريض الباطني والجراحي\n• تمريض الأمومة والمواليد\n• تمريض الأطفال\n• الصحة النفسية\n• الأدوية وحسابات الجرعات\n\nتختار مسارك عند إنشاء الحساب، وبعدها لن يظهر لك إلا محتوى مسارك. والاشتراك نفسه لكل المسارات.',
             },
             {
                 question: 'ما التخصصات التي يغطيها بنك الأسئلة؟',
-                answer: 'مسار الطب البشري يغطي الباطنة (Internal Medicine) والجراحة (Surgery) والأطفال (Pediatrics) والنساء والولادة (OB/GYN).\n\nومسار التمريض يغطي أساسيات التمريض، والتمريض الباطني والجراحي، وتمريض الأمومة والمواليد، وتمريض الأطفال، والصحة النفسية، والأدوية وحسابات الجرعات.',
+                answer: 'مسار الطب البشري يغطي الباطنة (Internal Medicine) والجراحة (Surgery) والأطفال (Pediatrics) والنساء والولادة (OB/GYN).\n\nومسار التمريض يغطي أساسيات التمريض، والتمريض الباطني والجراحي، وتمريض الأمومة والمواليد، وتمريض الأطفال، والصحة النفسية، والأدوية وحسابات الجرعات.\n\nومسار طب الأسنان يغطي علاج الجذور، والترميمية، والمواد السنية، وأمراض اللثة، وزراعة الأسنان، والتعويضات الثابتة والمتحركة، وتقويم الأسنان، وأسنان الأطفال، وجراحة الفم، وطب الفم والأشعة، والأدوية والحالات الطبية، والأخلاقيات ومكافحة العدوى.\n\nومسار الصحة العامة يغطي العلوم الحيوية، وأساسيات الصحة العامة، والإحصاء الحيوي، والصحة البيئية والمهنية، والوبائيات، والسياسات والإدارة الصحية، والعلوم الاجتماعية والسلوكية.\n\nومسار الأشعة يغطي الممارسة المهنية، والصحة والسلامة، وتشغيل الأجهزة، وإدارة البروتوكولات.',
             },
             {
                 question: 'هل يمكنني تجربة المنصة مجاناً؟',
-                answer: 'نعم، وبدون بطاقة دفع وبدون حد زمني. كل حساب جديد يحصل على 10 أسئلة مجانية يستخدمها متى شاء، بالإضافة إلى أول درس من كل تخصص في الملخصات — وهذا الدرس يبقى مفتوحاً لك للأبد.\n\nوحتى بعد انتهاء الأسئلة الأربعين لا يُغلق حسابك: تبقى تحليلاتك وتقدّمك ودروسك المجانية متاحة، والاشتراك هو ما يفتح بقية بنك الأسئلة والملخصات كاملة.',
+                answer: 'نعم، وبدون بطاقة دفع وبدون حد زمني. كل حساب جديد يحصل على 10 أسئلة مجانية يستخدمها متى شاء، بالإضافة إلى أول درس من كل تخصص في الملخصات — وهذا الدرس يبقى مفتوحاً لك للأبد.\n\nوحتى بعد انتهاء أسئلتك المجانية لا يُغلق حسابك: تبقى تحليلاتك وتقدّمك ودروسك المجانية متاحة، والاشتراك هو ما يفتح بقية بنك الأسئلة والملخصات كاملة.',
             },
             {
                 question: 'كم تكلفة الاشتراك؟',
-                answer: 'اختر المدة التي تناسبك — وكلها دفعة واحدة بدون تجديد تلقائي:\n• شهر واحد: 50 ريالاً\n• أربعة أشهر: 129 ريالاً\n• سنة كاملة: 299 ريالاً\n\nوقد نطرح أحياناً أسعاراً خاصة لفترات محدودة (مثل عرض اليوم الوطني)، والسعر المعروض في صفحة الدفع قبل إتمام الشراء هو السعر الذي تدفعه.\n\nوالدفع عبر بوابة ميسر السعودية المرخّصة (مدى، Visa، Mastercard، Apple Pay).',
+                answer: 'اختر المدة التي تناسبك — وكلها دفعة واحدة بدون تجديد تلقائي:\n• شهر واحد: 79 ريالاً\n• أربعة أشهر: 179 ريالاً\n• سنة كاملة: 299 ريالاً\n\nوقد نطرح أحياناً أسعاراً خاصة لفترات محدودة (مثل عرض اليوم الوطني)، والسعر المعروض في صفحة الدفع قبل إتمام الشراء هو السعر الذي تدفعه.\n\nوالدفع عبر بوابة ميسر السعودية المرخّصة (مدى، Visa، Mastercard، Apple Pay) (البطاقات الصادرة في السعودية فقط).',
             },
             {
                 question: 'هل يوجد اشتراك جماعي لي ولأصدقائي؟',
-                answer: 'نعم، وبسعر أقل للحساب الواحد:\n• 3 حسابات: 250 ريالاً لأربعة أشهر\n• 5 حسابات: 299 ريالاً لأربعة أشهر\n\nمن يدفع يُفعَّل حسابه مباشرة، ويحصل على روابط دعوة لبقية المقاعد يوزّعها كما يشاء. كل رابط يفتح حساباً واحداً فقط، ويختار صاحبه مساره الدراسي بنفسه (طب أو تمريض)، وكل المقاعد تنتهي في نفس التاريخ. ويتابع المشتري من صفحة «مجموعتي» أي المقاعد استُخدم ومتى — دون أن نكشف له بريد أحد.',
+                answer: 'نعم، وبسعر أقل للحساب الواحد:\n• 3 حسابات: 399 ريالاً لأربعة أشهر\n• 5 حسابات: 599 ريالاً لأربعة أشهر\n\nمن يدفع يُفعَّل حسابه مباشرة، ويحصل على روابط دعوة لبقية المقاعد يوزّعها كما يشاء. كل رابط يفتح حساباً واحداً فقط، ويختار صاحبه مساره الدراسي بنفسه (أحد المسارات الخمسة)، وكل المقاعد تنتهي في نفس التاريخ. ويتابع المشتري من صفحة «مجموعتي» أي المقاعد استُخدم ومتى — دون أن نكشف له بريد أحد.',
             },
             {
                 question: 'هل يتجدّد الاشتراك تلقائياً؟',
@@ -81,15 +81,15 @@ const faqCopy = {
         items: [
             {
                 question: 'What is SQB?',
-                answer: 'SQB is an educational platform built for the SCFHS licensing and Prometric exams, across two independent tracks: medicine (SMLE) and nursing (SNLE). It gives you a comprehensive, continuously updated question bank, plus summaries, detailed analytics and full performance tracking.',
+                answer: 'SQB is an educational platform built for the SCFHS licensing and Prometric exams, across five independent tracks: medicine (SMLE), nursing (SNLE), dentistry (SDLE), public health (SPHLE) and radiology (SRTLE). It gives you a comprehensive, continuously updated question bank, plus summaries, detailed analytics and full performance tracking.',
             },
             {
                 question: 'Is there a nursing track?',
-                answer: 'Yes. The nursing track is fully available, with its own question bank, summaries and performance analytics. It covers:\n• Nursing fundamentals\n• Medical-surgical nursing\n• Maternal and newborn nursing\n• Paediatric nursing\n• Mental health nursing\n• Pharmacology and dosage calculations\n\nYou choose your track when you create your account, and from then on you only see content for that track. The subscription is the same for both.',
+                answer: 'Yes. The nursing track is fully available, with its own question bank, summaries and performance analytics. It covers:\n• Nursing fundamentals\n• Medical-surgical nursing\n• Maternal and newborn nursing\n• Paediatric nursing\n• Mental health nursing\n• Pharmacology and dosage calculations\n\nYou choose your track when you create your account, and from then on you only see content for that track. The subscription is the same for every track.',
             },
             {
                 question: 'Which specialties does the question bank cover?',
-                answer: 'The medical track covers Internal Medicine, Surgery, Paediatrics and OB/GYN.\n\nThe nursing track covers nursing fundamentals, medical-surgical nursing, maternal and newborn nursing, paediatric nursing, mental health nursing, and pharmacology with dosage calculations.',
+                answer: 'The medical track covers Internal Medicine, Surgery, Paediatrics and OB/GYN.\n\nThe nursing track covers nursing fundamentals, medical-surgical nursing, maternal and newborn nursing, paediatric nursing, mental health nursing, and pharmacology with dosage calculations.\n\nThe dental track covers endodontics, restorative dentistry, dental materials, periodontics, implant dentistry, fixed and removable prosthodontics, orthodontics, paediatric dentistry, oral surgery, oral medicine and radiology, medical dentistry, and professionalism and infection control.\n\nThe public health track covers biological and life sciences, public health fundamentals, biostatistics, environmental and occupational health, epidemiology, health policy and management, and social and behavioural health.\n\nThe radiology track covers professional practice, health and safety, operation of equipment, and protocol management.',
             },
             {
                 question: 'Can I try the platform for free?',
@@ -97,11 +97,11 @@ const faqCopy = {
             },
             {
                 question: 'How much does the subscription cost?',
-                answer: 'Pick the term that suits you — all of them are a single payment with no auto-renewal:\n• One month: SAR 50\n• Four months: SAR 129\n• A full year: SAR 299\n\nWe sometimes run special prices for limited periods (such as the National Day offer); the price shown at checkout, before you pay, is the price you are charged.\n\nPayment goes through Moyasar, the licensed Saudi gateway (mada, Visa, Mastercard, Apple Pay).',
+                answer: 'Pick the term that suits you — all of them are a single payment with no auto-renewal:\n• One month: SAR 79\n• Four months: SAR 179\n• A full year: SAR 299\n\nWe sometimes run special prices for limited periods (such as the National Day offer); the price shown at checkout, before you pay, is the price you are charged.\n\nPayment goes through Moyasar, the licensed Saudi gateway (mada, Visa, Mastercard, Apple Pay) (cards issued in Saudi Arabia only).',
             },
             {
                 question: 'Is there a group subscription for me and my friends?',
-                answer: 'Yes, and it works out cheaper per account:\n• 3 accounts: SAR 250 for four months\n• 5 accounts: SAR 299 for four months\n\nWhoever pays has their own account activated immediately and receives invite links for the remaining seats to share however they like. Each link opens exactly one account, whoever uses it picks their own study track (medicine or nursing), and every seat ends on the same date. The buyer can see which seats have been used, and when, from their group page — without us revealing anyone\'s email address.',
+                answer: 'Yes, and it works out cheaper per account:\n• 3 accounts: SAR 399 for four months\n• 5 accounts: SAR 599 for four months\n\nWhoever pays has their own account activated immediately and receives invite links for the remaining seats to share however they like. Each link opens exactly one account, whoever uses it picks their own study track (any of the five tracks), and every seat ends on the same date. The buyer can see which seats have been used, and when, from their group page — without us revealing anyone\'s email address.',
             },
             {
                 question: 'Does the subscription renew automatically?',

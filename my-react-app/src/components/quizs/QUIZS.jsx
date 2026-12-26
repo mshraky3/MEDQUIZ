@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import apiClient from '../../utils/apiClient.js';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { track } from '@vercel/analytics';
 import './QUIZS.css';
 import './QuizsHub.css';
@@ -14,15 +14,17 @@ import { getTypeLabel } from '../../utils/typeLabels';
 import { getSourceLabel } from '../../utils/sourceLabels';
 import { telegramUrl, trackExamName } from '../../utils/telegramChannels.js';
 import { trackTelegramClick } from '../../utils/telegramClick.js';
-import { featuredSourceFor, featuredIsDecember, specialtiesOf, userTrack, examLabel, bankLabel, trackLabel, normalizeTrack } from '../../utils/tracks.js';
+import { featuredSourceFor, specialtiesOf, userTrack, examLabel, trackLabel, normalizeTrack } from '../../utils/tracks.js';
 import { readQuizMode } from '../../utils/quizMode.js';
 import { useCopy, useLang, formatNumber } from '../../i18n';
 import quizCopy from '../../i18n/copy/quiz.js';
+import SpecialtyTabs from '../videos/SpecialtyTabs.jsx';
+import VideoStage from '../videos/VideoStage.jsx';
+import videoCopy from '../videos/videoCopy.js';
+import { VIDEO_SECTION, isDone, nextUp, typeOfSection, useProgress, useVideoLibrary } from '../videos/videoData.js';
 
 // Single unified bank — see QuizLauncher.jsx.
 const SOURCE = 'MidgardGameBoy';
-
-// The collection promoted on the Questions panel while it is the freshest.
 
 // Below this many answered questions, an accuracy figure is noise: 100% off
 // eight questions is not a strength and 0% off two is not a weakness. Under
@@ -31,26 +33,10 @@ const SOURCE = 'MidgardGameBoy';
 // specialty as the weakest one.
 const MIN_ACCURACY_SAMPLE = 10;
 
-// Same thresholds as Analysis.jsx's accuracyTone, so a percentage means the
-// same colour wherever it appears.
-const accuracyTone = (pct) => (pct >= 75 ? 'high' : pct >= 50 ? 'mid' : 'low');
-
-// Under this, more questions is not the answer — the study material is.
-const STRUGGLING_ACCURACY = 50;
-
-// And a performance report is only worth being sent to once it has enough
-// answers behind it to actually point somewhere.
-const REPORT_WORTH_READING = 100;
-
 /**
- * The post-login home, built as a study dashboard rather than a menu of cards.
- *
- * The previous version was three big navigation cards, which read as empty and
- * buried the primary action (start a quiz) behind a card tap. This version puts
- * the quick-start in the header, then fills the page with the user's own data —
- * headline stats and per-specialty mastery — so the page earns its space and
- * doubles as a reason to come back. Summaries and analysis become slim links
- * rather than equal-weight cards, because they are secondary to practising.
+ * The post-login home. The question bank first (recalls, quick quiz, custom,
+ * wrong questions), then study by specialty: its questions beside its next
+ * video. The other places to go come last.
  *
  * All three requests run through Promise.allSettled: a stats failure must never
  * stop someone starting a quiz, so the header actions render regardless.
@@ -77,6 +63,8 @@ const QUIZS = () => {
     // which is the difference between a menu item and a reason to click.
     const [wrongCount, setWrongCount] = useState(null);
     const [state, setState] = useState('loading'); // loading | ready | error
+    // The specialty tab the student opened; until then the page picks one.
+    const [picked, setPicked] = useState(null);
     // Null until the content check lands. Drives the empty state shown while a
     // track's bank is still being loaded — the nursing bank starts out empty,
     // and a hub full of live-looking buttons that all lead to "0 questions"
@@ -86,6 +74,10 @@ const QUIZS = () => {
     // Display order of the mastery rows: this student's own specialties.
     const myTrack = userTrack(user);
     const SPECIALTIES = React.useMemo(() => specialtiesOf(myTrack), [myTrack]);
+    const library = useVideoLibrary(myTrack);
+    const { progress } = useProgress(user?.id);
+    const vt = useCopy(videoCopy);
+    const hasVideos = library.status === 'ready';
 
     const protectedGet = async (url) => {
         if (!user || !sessionToken) throw new Error('Not authenticated');
@@ -212,13 +204,6 @@ const QUIZS = () => {
     const bankEmpty = content ? !content.hasQuestions : false;
     const summariesEmpty = content ? !content.hasSummaries : false;
 
-    // The whole bank in one line: what is answered, and what is still waiting.
-    // Summed from the same rows the list below renders, so the header and the
-    // rows can never disagree.
-    const bankTotal = rows.reduce((n, r) => n + r.total, 0);
-    const bankAnswered = rows.reduce((n, r) => n + r.answered, 0);
-    const bankRemaining = Math.max(0, bankTotal - bankAnswered);
-
     // Where to send them next. Accuracy only gets to nominate a weakest
     // specialty once at least two of them carry a real sample — otherwise the
     // "weakest" is whichever one they happened to get wrong twice. With no
@@ -235,112 +220,48 @@ const QUIZS = () => {
     const suggestKey = weakestKey || leastCoveredKey;
 
     const fmt = (n) => formatNumber(n, lang);
-    // The journey chevrons point "forward", which is leftwards in Arabic and
-    // rightwards in English.
+    // Forward is leftwards in Arabic.
     const arrow = dir === 'rtl' ? 'chevron-left' : 'chevron-right';
-
-    /**
-     * The three destinations, framed as one loop: understand → practise →
-     * measure → back again. They stay equal-weight and always visible; the
-     * "journey" is the ordering and the suggested entry point, not a wizard
-     * that hides steps behind each other.
-     */
-    const steps = [
-        {
-            key: 'summaries', tone: 'sum', icon: 'book-open', kicker: t.stepSummariesKicker,
-            title: t.stepSummariesTitle,
-            desc: t.stepSummariesDesc,
-            stat: summariesEmpty
-                ? t.inPreparation
-                : SPECIALTIES.map((sp) => getTypeLabel(sp.key, lang)).join(' · '),
-            cta: t.stepSummariesCta,
-            onClick: () => navigate('/summaries')
-        },
-        {
-            key: 'quiz', tone: 'quiz', icon: 'clipboard', kicker: t.stepQuizKicker,
-            title: t.stepQuizTitle,
-            desc: t.stepQuizDesc(bankLabel(myTrack, lang)),
-            stat: bankEmpty
-                ? t.inPreparation
-                : (hasHistory ? t.stepQuizStat(fmt(stats.total_quizzes)) : t.stepQuizNotStarted),
-            cta: t.stepQuizCta,
-            onClick: openLauncher
-        },
-        {
-            key: 'analysis', tone: 'ana', icon: 'bar-chart', kicker: t.stepAnalysisKicker,
-            title: t.stepAnalysisTitle,
-            desc: t.stepAnalysisDesc,
-            stat: hasHistory ? t.stepAnalysisStat(Math.round(stats.avg_accuracy)) : t.stepAnalysisEmpty,
-            cta: t.stepAnalysisCta,
-            onClick: () => navigate('/analysis', { state: { id } })
-        }
-    ];
-
-    // Where to point someone next.
-    //
-    // The old rule only ever chose between "drill" and "open the report" once
-    // a student had taken a single quiz, which meant it recommended reading
-    // analytics to someone answering a quarter of their questions correctly.
-    // A report does not teach anything: below a passing-ish accuracy the
-    // highest-value next hour is the study material, and it stays that way
-    // however many quizzes have been taken. Above it, drilling is what moves
-    // the number, and the report is worth a look only once there is enough
-    // history in it to point somewhere.
-    const accuracyNow = hasHistory ? Math.round(stats.avg_accuracy) : null;
-    const nextStep = (bankEmpty && summariesEmpty) ? null
-        : summariesEmpty ? 'quiz'
-            : !hasHistory ? 'summaries'
-                : accuracyNow < STRUGGLING_ACCURACY ? 'summaries'
-                    : bankAnswered >= REPORT_WORTH_READING ? 'analysis'
-                        : 'quiz';
-
-    // These sit in the header now rather than in a bordered strip of their own
-    // inside the performance panel. They are the answer to "where am I", which
-    // belongs next to the greeting — and one bordered box fewer on a page whose
-    // main complaint was boxes inside boxes.
-    const tiles = [
-        { k: 'q', value: hasHistory ? fmt(stats.total_questions_answered) : '—', label: t.kpiQuestions },
-        { k: 'quiz', value: hasHistory ? fmt(stats.total_quizzes) : '—', label: t.kpiQuizzes },
-        { k: 'acc', value: hasHistory ? `${Math.round(stats.avg_accuracy)}%` : '—', label: t.kpiAccuracy },
-        // The one number that reframes an almost-empty page: not "you have done
-        // very little" but "this much is still yours to use".
-        { k: 'left', value: bankTotal > 0 ? fmt(bankRemaining) : '—', label: t.kpiRemaining },
-    ];
 
     // The collections this track can practise from, straight from the server.
     const sources = Array.isArray(content?.selectableSources) ? content.selectableSources : [];
     const featuredSource = sources.find((x) => x.key === featuredSourceFor(myTrack)) || null;
-    const quizStep = steps.find((x) => x.key === 'quiz');
-    const sideSteps = steps.filter((x) => x.key !== 'quiz');
-    const pctOf = (x) => Math.min(100, Math.max(0, x.completedPct || 0));
+    // "December 2026 Recalls (1–20 Dec)": the dates go on the second line.
+    const [recallName, recallDates] = featuredSource
+        ? getSourceLabel(featuredSource.key, lang).replace(/\)$/, '').split(' (')
+        : [];
+
+    // The folder opens where they left off: the specialty of the video to
+    // continue, or, on a track without videos yet, the one that needs work.
+    const isSubscriber = user?.accessAllowed !== false;
+    const upNext = hasVideos ? nextUp(library.sections, progress, isSubscriber) : null;
+    const withVideos = upNext?.section || library.sections.find((x) => x.videos.some((v) => v.ready));
+    const openKey = picked || (withVideos && typeOfSection(withVideos.id)) || suggestKey || rows[0]?.key;
+    const open = rows.find((r) => r.key === openKey) || rows[0];
+    const films = open && library.sections.find((s) => s.id === VIDEO_SECTION[open.key]);
+    const anyReady = films ? films.videos.some((v) => v.ready) : false;
+    const watched = films ? films.videos.filter((v) => isDone(progress, v)).length : 0;
+
+    const bankTotal = rows.reduce((sum, r) => sum + r.total, 0);
+    const share = open && open.total > 0 ? Math.min(100, (open.answered / open.total) * 100) : 0;
 
     return (
-        <div className="quiz-selection hubx" dir={dir}>
-            <header className="hubx-top">
-                <div className="hubx-top-row">
-                    <div className="hubx-greet">
-                        <h1>{firstName
-                            ? <>{t.greetingNamePrefix}<bdi>{firstName}</bdi>{t.greetingNameSuffix}</>
-                            : t.greeting}</h1>
-                        <p>{t.subtitle}</p>
-                    </div>
+        <div className="quiz-selection hubx sx" dir={dir}>
+            <header className="h-hello">
+                <div>
+                    <h1>{firstName
+                        ? <>{t.greetingNamePrefix}<bdi>{firstName}</bdi>{t.greetingNameSuffix}</>
+                        : t.greeting}</h1>
+                    {hasHistory && <p>{t.homeStat(fmt(stats.total_questions_answered), fmt(Math.round(stats.avg_accuracy)))}</p>}
                 </div>
-
-                {/* One quiet line instead of four tiles: where the student is. */}
-                {!loading && hasHistory && (
-                    <p className="hubx-progress" aria-label={t.kpiSummary}>
-                        {tiles.filter((tile) => tile.k !== 'quiz').map((tile) => (
-                            <span key={tile.k}><b><bdi>{tile.value}</bdi></b> {tile.label}</span>
-                        ))}
-                    </p>
-                )}
+                <button type="button" className="h-analytics" onClick={() => navigate('/analysis', { state: { id } })}>
+                    <Icon name="bar-chart" size={19} aria-hidden="true" />
+                    {t.analyticsShort}
+                </button>
             </header>
 
             {/* A quiz left half-way comes before anything new. */}
             <ResumeCard key={`resume-${user?.id}`} accountId={user?.id} />
-
-            {/* Android testers offer: small, closable, never blocks the page. */}
-            <AndroidTestersHubCard key={id} accountId={id} />
 
             {/* A track whose bank hasn't been loaded yet says so, once, at the
                 top — rather than letting the student discover it by starting a
@@ -366,178 +287,146 @@ const QUIZS = () => {
                 </section>
             )}
 
-            <div className="hubx-grid">
-                <div className="hubx-col-main">
-                    {/* Questions come first and biggest: it is where students spend
-                        most of their time (about four times the minutes of the
-                        study material). The primary action, the collections and
-                        the specialties all live in this column. */}
-                    <section className={`hubx-qpanel${nextStep === 'quiz' ? ' is-next' : ''}`} aria-labelledby="hubx-q-h">
-                        <div className="hubx-qpanel-head">
-                            <div className="hubx-qpanel-title">
-                                <span className="hubx-qpanel-icon" aria-hidden="true"><Icon name="clipboard" size={26} /></span>
-                                <div>
-                                    <h2 id="hubx-q-h">
-                                        {quizStep.title}
-                                        {nextStep === 'quiz' && <span className="hubx-step-flag">{t.startHere}</span>}
-                                    </h2>
-                                    <p>{quizStep.desc}</p>
-                                    <span className="hubx-qpanel-stat">{quizStep.stat}</span>
-                                </div>
-                            </div>
-                            <div className="hubx-qpanel-actions">
-                                <button type="button" className="hubx-qbtn hubx-qbtn--primary" onClick={() => startQuiz('mix')} disabled={bankEmpty}>
-                                    <Icon name="rocket" size={19} />
-                                    <span>{t.quickStart}</span>
-                                    <small>{bankEmpty ? t.unavailable : t.quickStartHint}</small>
-                                </button>
-                                <button type="button" className="hubx-qbtn hubx-qbtn--ghost" onClick={openLauncher} disabled={bankEmpty}>
-                                    <Icon name="settings" size={17} />
-                                    <span>{t.customize}</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        {featuredSource && !bankEmpty && (
-                            <div className="hubx-qsources">
-                                <h3>{t.pickCollection}</h3>
-                                {(
-                                    <button type="button" className="hubx-qfeature" onClick={() => startQuizFrom(featuredSource.key)}>
-                                        <span className="hubx-qfeature-head">
-                                            <strong><bdi>{getSourceLabel(featuredSource.key, lang)}</bdi></strong>
-                                            <span className="hubx-qnew">{t.newTag}</span>
-                                        </span>
-                                        <span className="hubx-qfeature-desc">{featuredIsDecember(myTrack) ? t.featuredDesc : t.featuredDescNov}</span>
-                                        <span className="hubx-qfeature-meta">
-                                            <span><bdi>{fmt(featuredSource.total)}</bdi> {t.questionsUnit} · {t.doneShort(pctOf(featuredSource))}</span>
-                                            <b>{t.startShort} <Icon name={arrow} size={15} /></b>
-                                        </span>
-                                    </button>
-                                )}
-                            </div>
-                        )}
-                    </section>
-
-            {/* The exam-date/streak/goal cards that used to live here moved to
-                /account — they're personal study-plan settings, not part of
-                what this page is for, and duplicated navigation weight right
-                above the panel that actually matters. */}
-
-            {wrongCount > 0 && (
-                <button type="button" className="hubx-review" onClick={() => navigate('/wrong-questions')}>
-                    <span className="hubx-review-icon" aria-hidden="true"><Icon name="alert-triangle" size={19} /></span>
-                    <span className="hubx-review-text">
-                        <strong>{t.reviewTitle}</strong>
-                        <span>{t.reviewBody(fmt(wrongCount))}</span>
-                    </span>
-                    <span className="hubx-review-go" aria-hidden="true"><Icon name={arrow} size={18} /></span>
-                </button>
+            {state === 'error' && (
+                <div className="hubx-inline-error">
+                    <p>{t.loadError}</p>
+                    <button type="button" className="hubx-retry" onClick={load}>
+                        <Icon name="refresh" size={15} /> {t.retry}
+                    </button>
+                </div>
             )}
-                </div>
 
-            {/* The specialty list. Was four cards, each with a ring showing
-                ACCURACY — which every reader took for completion, so a student
-                who had answered 8 of 765 obstetrics questions correctly saw a
-                full "100%" circle and reasonably concluded they were done with
-                obstetrics. It is a ledger now: how much of each specialty's
-                pool is used up, how they score on what they have answered, and
-                one button to practise it. */}
-            <section className="hubx-mastery" aria-labelledby="hubx-mastery-h">
-                <div className="hubx-sec-head">
-                    <h2 id="hubx-mastery-h">{t.performanceTitle}</h2>
-                    {bankTotal > 0 && (
-                        <span className="hubx-sec-note">{t.bankNote(fmt(bankAnswered), fmt(bankTotal))}</span>
-                    )}
+            {/* Everything that starts questions lives in this one box. */}
+            <section className="h-bank" aria-labelledby="h-bank-t">
+                <div className="h-title">
+                    <h2 id="h-bank-t">{t.bankTitle}</h2>
+                    {bankTotal > 0 && <span>{t.bankCount(fmt(bankTotal))}</span>}
                 </div>
-
-                {state === 'error' ? (
-                    <div className="hubx-inline-error">
-                        <p>{t.loadError}</p>
-                        <button type="button" className="hubx-retry" onClick={load}>
-                            <Icon name="refresh" size={15} /> {t.retry}
+                <div className={`h-starts${featuredSource && !bankEmpty ? ' has-recall' : ''}`}>
+                    {/* The newest recalls: the exam's own words, so marker yellow. */}
+                    {featuredSource && !bankEmpty && (
+                        <button type="button" className="h-recall" onClick={() => startQuizFrom(featuredSource.key)}>
+                            <span className="h-recall-text">
+                                <strong><bdi>{recallName}</bdi></strong>
+                                <span>
+                                    {featuredSource.total > 0 && <span>{t.recallCount(fmt(featuredSource.total))}</span>}
+                                    {recallDates && <bdi>{recallDates}</bdi>}
+                                </span>
+                            </span>
+                            <span className="h-recall-go">{t.recallStart}<Icon name={arrow} size={18} aria-hidden="true" /></span>
                         </button>
-                    </div>
+                    )}
+                    <button type="button" className="h-quick" onClick={() => startQuiz('mix')} disabled={bankEmpty}>
+                        <Icon name="zap" size={26} aria-hidden="true" />
+                        <span><strong>{t.quickShort}</strong><small>{bankEmpty ? t.unavailable : t.quickStartHint}</small></span>
+                        <Icon name={arrow} size={20} aria-hidden="true" />
+                    </button>
+                    <button type="button" className="h-custom" onClick={openLauncher} disabled={bankEmpty}>
+                        <Icon name="settings" size={22} aria-hidden="true" />
+                        <span><strong>{t.customShort}</strong><small>{t.customHint}</small></span>
+                    </button>
+                    <button type="button" className="h-wrong" onClick={() => navigate('/wrong-questions')}>
+                        <Icon name="x-circle" size={22} aria-hidden="true" />
+                        <span><strong>{t.wrongShort}</strong><small>{wrongCount === null ? '\u00a0' : wrongCount > 0 ? t.wrongWaiting(fmt(wrongCount)) : t.wrongNone}</small></span>
+                    </button>
+                </div>
+            </section>
+
+            <section className="h-study folder" aria-labelledby="h-study-t">
+                <h2 id="h-study-t">{t.specialtyTitle}</h2>
+                {library.status === 'soon' ? (
+                /* No videos on this track yet, and up to 13 specialties: a plain list, one tap to start. */
+                <div className="h-specs">
+                    {[...rows].sort((a, b) => (b.key === suggestKey) - (a.key === suggestKey)).map((r) => (
+                        <button type="button" key={r.key} className={r.key === suggestKey ? 'is-next' : undefined} onClick={() => startQuiz(r.key)} disabled={!r.available || bankEmpty}>
+                            <Icon name={r.icon} size={22} aria-hidden="true" />
+                            <span>
+                                <strong>{r.key === suggestKey ? t.practiseName(r.label) : r.label}</strong>
+                                <small>{loading ? '\u00a0' : !r.available ? t.unavailable : t.tenDone(fmt(r.answered), fmt(r.total))}</small>
+                                {!loading && r.key === suggestKey && <small>{r.key === weakestKey ? t.weakestNote : t.leastNote}</small>}
+                            </span>
+                            {r.answered > 0 && <bdi>{fmt(r.accuracy)}%</bdi>}
+                            <Icon name={arrow} size={18} aria-hidden="true" />
+                        </button>
+                    ))}
+                    <p className="h-soon"><Icon name="hourglass" size={17} aria-hidden="true" /><span><b>{vt.comingTitle}.</b> {vt.comingBody}</span></p>
+                </div>
                 ) : (
-                    <ul className="hubx-specs">
-                        {rows.map((r) => {
-                            const isNext = r.key === suggestKey;
-                            const started = r.answered > 0;
-                            return (
-                                <li className={`hubx-spec${isNext ? ' is-next' : ''}${started ? '' : ' is-empty'}`} key={r.key}>
-                                    <span className="hubx-spec-name">
-                                        <span className="hubx-spec-icon" aria-hidden="true"><Icon name={r.icon} size={17} /></span>
-                                        <span className="hubx-spec-label">{r.label}</span>
-                                        {/* Never "start here": that phrase belongs to
-                                            the study loop above, and two of them on
-                                            one page is two different answers to the
-                                            same question. */}
-                                        {isNext && (
-                                            <span className="hubx-tag">
-                                                {r.key === weakestKey ? t.weakest : t.leastCovered}
-                                            </span>
-                                        )}
-                                    </span>
+                <>
+                    <SpecialtyTabs
+                        label={t.specialtyTitle}
+                        value={open?.key}
+                        onChange={setPicked}
+                        items={rows.map((r) => ({
+                            id: r.key,
+                            icon: r.icon,
+                            label: (hasVideos && vt.shortNames[VIDEO_SECTION[r.key]]) || r.label,
+                            title: r.label,
+                            note: r.answered > 0 ? t.rightShort(fmt(r.accuracy)) : '',
+                        }))}
+                    />
 
-                                    <span className="hubx-spec-meter">
-                                        <span className="hubx-spec-sub">
-                                            {loading
-                                                ? <span className="hubx-skel" />
-                                                : r.total > 0
-                                                    ? t.specCoverage(fmt(r.answered), fmt(r.total))
-                                                    : t.specNotStarted}
-                                        </span>
-                                    </span>
-
-                                    {/* Accuracy keeps its real value but only earns a
-                                        colour once the sample can carry one. */}
-                                    <span className="hubx-spec-acc">
-                                        <b className={started && r.solidSample ? `tone-${accuracyTone(r.accuracy)}` : 'is-thin'}>
-                                            {loading ? '' : started ? <bdi>{r.accuracy}%</bdi> : '—'}
-                                        </b>
-                                        <span>{started ? t.specAccuracyOf(fmt(r.answered)) : t.specNotStarted}</span>
-                                    </span>
-
-                                    <button
-                                        type="button"
-                                        className="hubx-practise"
-                                        onClick={() => startQuiz(r.key)}
-                                        disabled={!r.available}
-                                    >
-                                        {!r.available ? t.soon : started ? t.practise : t.start}
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                )}
-
-                {!loading && state !== 'error' && !hasHistory && (
-                    <p className="hubx-empty">{t.noHistory}</p>
+                    {open && (
+                        <div className={`h-desk${hasVideos ? ' has-stage' : ''}`} role="tabpanel" aria-label={open.label}>
+                            <div className="h-qs">
+                                <h3>{t.specialtyQuestions(open.label)}</h3>
+                                <p>{loading ? '\u00a0' : !open.available ? t.unavailable : t.tenDone(fmt(open.answered), fmt(open.total))}</p>
+                                <span className="h-bar" aria-hidden="true"><i style={{ width: `${share}%` }} /></span>
+                                {!loading && open.key === suggestKey && (
+                                    <p className="h-note">{open.key === weakestKey ? t.weakestNote : t.leastNote}</p>
+                                )}
+                                <button type="button" className="h-practise" onClick={() => startQuiz(open.key)} disabled={!open.available || bankEmpty}>
+                                    <span>{t.startTen}</span>
+                                    <Icon name={arrow} size={20} aria-hidden="true" />
+                                </button>
+                            </div>
+                            {hasVideos && (
+                                <div className="h-vids">
+                                    <VideoStage
+                                        key={open.key}
+                                        section={films}
+                                        label={open.label}
+                                        progress={progress}
+                                        isSubscriber={isSubscriber}
+                                        t={vt}
+                                    />
+                                    {films && (
+                                        <Link className="h-all" to={`/videos?s=${films.id}`}>
+                                            <span>{anyReady ? vt.allOf(fmt(films.videos.length), vt.shortNames[films.id]) : vt.seeComing}</span>
+                                            {anyReady && <small>{vt.seenShort(fmt(watched))}</small>}
+                                            <Icon name={arrow} size={18} aria-hidden="true" />
+                                        </Link>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </>
                 )}
             </section>
 
-                <nav className="hubx-links">
-                    {sideSteps.map((x) => (
-                        <button type="button" key={x.key} className={`hubx-link${x.key === nextStep ? ' is-next' : ''}`} onClick={x.onClick}>
-                            <Icon name={x.icon} size={17} aria-hidden="true" />
-                            <span>{x.title}</span>
-                        </button>
-                    ))}
-                    {trackExamName(myTrack) && (
-                        <a
-                            className="hubx-link"
-                            href={telegramUrl(myTrack)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => trackTelegramClick(myTrack, 'study_home')}
-                        >
-                            <Icon name="telegram" size={17} aria-hidden="true" />
-                            <span>{t.telegramCtaTitle}</span>
-                        </a>
-                    )}
-                </nav>
-            </div>
+            <nav className="h-more">
+                <button type="button" onClick={() => navigate('/summaries')}>
+                    <Icon name="book-open" size={21} aria-hidden="true" />
+                    <span>{t.stepSummariesTitle}</span>
+                    <Icon name={arrow} size={18} aria-hidden="true" />
+                </button>
+                {trackExamName(myTrack) && (
+                    <a
+                        href={telegramUrl(myTrack)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackTelegramClick(myTrack, 'study_home')}
+                    >
+                        <Icon name="telegram" size={21} aria-hidden="true" />
+                        <span>{t.telegramCtaTitle}</span>
+                        <Icon name={arrow} size={18} aria-hidden="true" />
+                    </a>
+                )}
+            </nav>
 
+            {/* Android testers offer: one line, after everything to study. */}
+            <AndroidTestersHubCard key={id} accountId={id} />
         </div>
     );
 };

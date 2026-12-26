@@ -7,6 +7,7 @@ import { sendMail } from './mailer.js';
 import { developerEmails } from '../config/recipients.js';
 import { renderOwnerMail, ADMIN_LINKS } from './ownerMail.js';
 import { ensureRateLimitTable } from '../middleware/rateLimit.js';
+import { isTransientConnectionError } from '../utils/observability.js';
 
 
 // Rate limiting configuration
@@ -101,6 +102,29 @@ function allowWhileDegraded() {
     return true;
 }
 
+// Per-day ceilings on top of the hourly ones: a bug that keeps firing is at most
+// 4 mails a day, and all errors together at most 40.
+export const ALERT_DAY_BUCKET = 'alert_day';
+const ALERT_KEY_MAX_PER_DAY = 4;
+const ALERT_GLOBAL_MAX_PER_DAY = 40;
+
+async function withinDailyBudget(identifier) {
+  const dayStart = new Date(Math.floor(Date.now() / 86_400_000) * 86_400_000);
+  const count = async (id) => {
+    const { rows } = await _db.query(
+      `INSERT INTO rate_limit_hits (bucket, identifier, window_start, count)
+       VALUES ($1, $2, $3, 1)
+       ON CONFLICT (bucket, identifier, window_start)
+       DO UPDATE SET count = rate_limit_hits.count + 1
+       RETURNING count`,
+      [ALERT_DAY_BUCKET, id, dayStart]
+    );
+    return rows[0]?.count ?? 1;
+  };
+  if (await count(identifier) > ALERT_KEY_MAX_PER_DAY) return false;
+  return (await count('__global__')) <= ALERT_GLOBAL_MAX_PER_DAY;
+}
+
 /**
  * Atomically record an alert attempt and report whether it should be sent.
  *
@@ -151,6 +175,11 @@ async function claimAlertSlot(errorKey) {
         `Suppressing "${identifier}" and everything after it until the window rolls. ` +
         `Check Vercel logs — something is failing broadly.`
       );
+      return { send: false, repeatCount };
+    }
+
+    if (!(await withinDailyBudget(identifier))) {
+      console.error(`[ErrorNotification] Daily alert ceiling reached; not mailing "${identifier}".`);
       return { send: false, repeatCount };
     }
 
@@ -215,11 +244,62 @@ function classifyErrorSeverity(errorData) {
   return SEVERITY.LOW;
 }
 
+// ── privacy ─────────────────────────────────────────────────────────────────
+// Invite tokens, reset codes, emails and session tokens can sit in a URL, a
+// message or a stack. None of them helps fix a bug, so none goes into a mail.
+const SECRET_PARAM_RE = /([?&](?:token|access_token|session|sessionToken|otp|otp_code|code|password|email|username|key|secret|u|t)=)[^&#\s"']+/gi;
+const TOKEN_PATH_RE = /(\/(?:signup|join|validate-temp-link|groups\/seat)\/)(?!free\b|temp-link\b|group-seat\b)[^/?#\s"':]+/gi;
+const EMAIL_RE = /[\w.+-]+(?:@|%40)[\w-]+(?:\.[\w-]+)+/g;
+const JWT_RE = /\beyJ[\w-]+\.[\w-]+\.[\w-]+/g;
+const BEARER_RE = /\b(Bearer\s+)[\w.~+/=-]+/gi;
+
+export function scrubText(value) {
+  if (typeof value !== 'string') return value;
+  return value
+    .replace(SECRET_PARAM_RE, '$1***')
+    .replace(TOKEN_PATH_RE, '$1***')
+    .replace(BEARER_RE, '$1***')
+    .replace(JWT_RE, '***')
+    .replace(EMAIL_RE, '[email]');
+}
+
+/** A copy of the report that is safe to mail. The "User" row is left as it was. */
+export function scrubReport(errorData) {
+  const out = { ...errorData };
+  for (const key of ['message', 'page', 'endpoint', 'stackTrace']) out[key] = scrubText(out[key]);
+  if (out.additionalInfo != null) {
+    try {
+      out.additionalInfo = JSON.parse(JSON.stringify(out.additionalInfo, (k, v) => scrubText(v)));
+    } catch {
+      out.additionalInfo = undefined;
+    }
+  }
+  return out;
+}
+
+/** Path only, with ids removed, so the client's and server's URL for one route match. */
+function routeOf(endpoint) {
+  return String(endpoint || '')
+    .replace(/^https?:\/\/[^/]+/i, '')
+    .split(/[?#]/)[0]
+    .replace(/\/(\d+|[0-9a-f]{8}-[0-9a-f-]{27})(?=\/|$)/gi, '/:id');
+}
+
 /**
  * Generate unique error key for rate limiting
  */
-function getErrorKey(errorData) {
-  return `${errorData.errorType || 'UNKNOWN'}_${errorData.endpoint || 'unknown'}_${errorData.statusCode || 0}`;
+export function getErrorKey(errorData) {
+  const route = routeOf(errorData.endpoint);
+  const status = errorData.statusCode || 0;
+  // One failing request is seen twice, by the server and by the browser that
+  // sent it. Both get this key, so whichever arrives first is the only mail.
+  const serverSaw = errorData.additionalInfo?.middleware === 'alertOn5xx';
+  if (route && status >= 500 && (serverSaw || errorData.errorType === 'SERVER_ERROR')) {
+    return `HTTP5XX_${route}`;
+  }
+  // With no route, the message is what tells two bugs apart.
+  const what = route || String(errorData.message || '').replace(/\d+/g, '#').slice(0, 60) || 'unknown';
+  return `${errorData.errorType || 'UNKNOWN'}_${what}_${status}`;
 }
 
 /**
@@ -447,8 +527,9 @@ async function countIgnoredReport(reason) {
  * @param {Object} errorData - Error details
  * @returns {Promise<{success: boolean, errorId?: string, message?: string}>}
  */
-export async function sendErrorNotification(errorData) {
+export async function sendErrorNotification(report) {
   try {
+    const errorData = scrubReport(report);
     const junkReason = junkClientReportReason(errorData);
     if (junkReason) {
       await countIgnoredReport(junkReason);
@@ -561,6 +642,28 @@ export async function notifyBackendError(error, req = null, additionalInfo = {})
   };
 
   return sendErrorNotification(errorData);
+}
+
+/**
+ * A cron run that answers 200 although some of its steps failed: nothing else
+ * would tell anyone. One mail per job per hour, and it never throws.
+ */
+export async function notifyJobErrors(job, errors) {
+  try {
+    const real = (errors || []).filter((e) => e?.error && !isTransientConnectionError({ message: e.error }));
+    if (!real.length) return null;
+    const messages = [...new Set(real.map((e) => scrubText(String(e.error))))].slice(0, 3);
+    const err = Object.assign(new Error(`${job}: ${real.length} step(s) failed. ${messages.join(' | ')}`), {
+      name: 'CRON_JOB_ERRORS',
+      statusCode: 500,
+    });
+    return await notifyBackendError(err, { originalUrl: job, method: 'GET', headers: {} }, {
+      steps: [...new Set(real.map((e) => e.job || e.track || 'item'))],
+    });
+  } catch (e) {
+    console.error('[ErrorNotification] could not report job errors:', e?.message);
+    return null;
+  }
 }
 
 /**

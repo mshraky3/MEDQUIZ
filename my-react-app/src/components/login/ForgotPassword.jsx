@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import '../../utils/axiosReporting.js';
+import { reportCaught } from '../../utils/errorTracking.js';
 import Globals from '../../global.js';
 import { useCopy, useLang } from '../../i18n';
 import authCopy from '../../i18n/copy/auth.js';
@@ -82,6 +84,7 @@ const ForgotPassword = () => {
             });
             navigate('/login', { state: { message: t.done } });
         } catch (err) {
+            reportCaught('reset-password', err);
             setError(err.response?.data?.message || t.errResetFailed);
         } finally {
             setLoading(false);

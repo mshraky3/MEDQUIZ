@@ -732,3 +732,33 @@ button.card:hover,
     scroll-behavior: auto !important;
   }
 }
+
+/* The title block of the public pages (free questions, collections, guides, exam
+   pages, mock exam, Telegram, FAQ, contact), in the home page's cobalt. `body`
+   lifts these above each page's own stylesheet, which loads later. */
+body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero, .faq-header, .contact-header) {
+  box-sizing: border-box;
+  margin-block-end: var(--space-6);
+  padding: clamp(22px, 4vw, 36px);
+  border: 0;
+  border-radius: 28px;
+  background: radial-gradient(90% 130% at 100% 0%, #3b82f6, transparent 65%), #1b3cc9;
+  box-shadow: 0 18px 40px rgba(27, 60, 201, 0.28);
+  color: #fff;
+}
+body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero, .faq-header, .contact-header) h1 {
+  color: #fff;
+  font-weight: 900;
+  background: none;
+  -webkit-text-fill-color: #fff;
+}
+body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero, .faq-header, .contact-header) p:not([class*='kicker']) { color: #e4eaff; }
+body :is(.pq-hero, .guides-hero, .guide-header, .mock-hero, .tgh-hero) [class*='kicker'] { align-self: flex-start; background: #ffe14a; color: #101a33; -webkit-text-fill-color: #101a33; padding: 3px 12px; border-radius: 999px; width: fit-content; }
+body .tgh-hero [class*='kicker'] { margin-inline: auto; align-self: center; }
+body :is(.pq-hero, .guide-header) p a { color: #fff; }
+body :is(.pq-hero, .guide-header) p a:is(.pq-cta-btn, .guide-cta) { display: inline-flex; min-height: 44px; align-items: center; padding-inline: 22px; border-radius: 14px; background: #ffe14a; color: #101a33; font-weight: 900; text-decoration: none; }
+
+/* The link cards under those titles: a coloured edge and a lift, so a hub reads
+   as things to open rather than boxes of text. */
+body :is(.pq-specialty-card, .guide-card) { border-block-start: 4px solid #2f6bf2; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+body :is(.pq-specialty-card, .guide-card):hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(27, 60, 201, 0.18); }

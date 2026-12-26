@@ -4,16 +4,13 @@ import { useCopy, LocaleLink as Link } from '../../i18n';
 import { safeTrack } from '../../utils/analytics.js';
 import { collectionPath } from '../../seo/pastPapers.js';
 import recallAnnouncementCopy from '../../i18n/copy/recallAnnouncement.js';
+import { recallNewsLive } from './recallNews.js';
 import './RecallAnnouncement.css';
-
-// News, not a feature of the page: hides itself after this date (Riyadh time).
-// Removal steps are at the top of i18n/copy/recallAnnouncement.js.
-const SHOW_UNTIL = new Date('2027-01-10T00:00:00+03:00');
 
 /** "December 2026 recall set is here": a small card under the hero (same pattern as ThemeAnnouncement). */
 const RecallAnnouncement = () => {
     const t = useCopy(recallAnnouncementCopy);
-    if (Date.now() >= SHOW_UNTIL.getTime()) return null;
+    if (!recallNewsLive()) return null;
 
     return (
         <section className="ra-card" aria-label={t.sectionLabel}>

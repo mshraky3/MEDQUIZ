@@ -1,5 +1,7 @@
 import React, { Component, useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
+import '../../utils/axiosReporting.js';
+import { reportCaught } from '../../utils/errorTracking.js';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import Globals from '../../global.js';
 import { useLang } from '../../i18n';
@@ -125,6 +127,7 @@ const OAuthButtons = ({ dividerLabel, onSuccess, onError, track, mode = 'signup'
       // without asking them to click the Google button a second time.
       onSuccess({ ...data, credential: credentialResponse.credential });
     } catch (err) {
+      reportCaught('google-sign-in', err);
       onError?.(err);
     }
   }, [mode, track, onSuccess, onError]);

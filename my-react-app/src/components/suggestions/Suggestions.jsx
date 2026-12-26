@@ -1,4 +1,5 @@
 import React, { useState, useContext } from 'react';
+import { reportFetchFailure } from '../../utils/errorTracking.js';
 import { Link } from 'react-router-dom';
 import Icon from '../common/Icon.jsx';
 import Spinner from '../common/Spinner.jsx';
@@ -65,6 +66,7 @@ const Suggestions = () => {
                     username: user?.username || null
                 })
             });
+            if (!response.ok) reportFetchFailure('/api/suggestions', 'POST', response);
 
             if (response.ok) {
                 setSuccess(true);
@@ -74,6 +76,8 @@ const Suggestions = () => {
                 throw new Error('Failed to submit suggestion');
             }
         } catch (error) {
+            // A refused request was reported above; this is a dead connection or a code fault.
+            if (error.name === 'TypeError') reportFetchFailure('/api/suggestions', 'POST', error);
             console.error('Error:', error);
             alert(t.failed);
         } finally {
