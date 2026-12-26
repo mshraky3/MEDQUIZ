@@ -1,0 +1,95 @@
+/* Own question reports on /account. Colours come from the theme tokens so dark mode needs nothing extra. */
+
+.my-reports-totals {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0 16px;
+}
+
+.my-reports-totals > div {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align: center;
+}
+
+.my-reports-totals dt {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.my-reports-totals dd {
+    margin: 2px 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+.my-reports-list {
+    list-style: none;
+    margin: 0 0 4px;
+    padding: 0;
+}
+
+.my-reports-list li {
+    border-top: 1px solid var(--border-color);
+    padding: 12px 0;
+}
+
+.my-reports-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.my-reports-chip {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    color: var(--text-light);
+}
+
+.my-reports-chip.is-accepted {
+    border-color: var(--fg-166534);
+    color: var(--fg-166534);
+}
+
+.my-reports-chip.is-pending {
+    border-color: var(--fg-b45309);
+    color: var(--fg-b45309);
+}
+
+.my-reports-date {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.my-reports-question {
+    margin: 8px 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-dark);
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.my-reports-line {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-light);
+    overflow-wrap: anywhere;
+}
+
+.my-reports-line.is-change {
+    color: var(--text-dark);
+}
+
+/* Free text can be in either language: on its own line it takes its own direction and wraps cleanly. */
+.my-reports-quote {
+    display: block;
+}
