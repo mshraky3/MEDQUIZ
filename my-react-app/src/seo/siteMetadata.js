@@ -145,14 +145,14 @@ const webSiteSchema = {
     alternateName: 'SQB',
     url: SITE_ORIGIN,
     inLanguage: 'ar-SA',
-    description: 'منصة عربية للتحضير لاختبار SMLE للطب البشري وSNLE للتمريض وSDLE لطب الأسنان والبرومترك، من خلال بنك أسئلة وتحليلات أداء ومسارات تدريب عملية.'
+    description: 'منصة عربية للتحضير لاختبار SMLE للطب البشري وSNLE للتمريض وSDLE لطب الأسنان وSPHLE للصحة العامة وSRTLE للأشعة والبرومترك، من خلال بنك أسئلة وتحليلات أداء ومسارات تدريب عملية.'
 };
 
 const routeMap = {
     '/': {
-        title: 'بنك أسئلة SMLE وSNLE وSDLE وبرومترك | اس كيو بي SQB',
-        description: 'منصة SQB للتحضير لاختبار SMLE للطب البشري وSNLE للتمريض وSDLE لطب الأسنان والبرومترك: بنك أسئلة عربي، تحليلات أداء، واختبارات تدريبية.',
-        keywords: 'SMLE, SNLE, SDLE, Saudi Dental Licensing Examination, Prometric, Saudi Medical Licensing Examination, Saudi Nursing Licensure Examination, بنك أسئلة SMLE, بنك اسئلة تمريض, اسئلة SNLE, اسئلة برومترك, اسئلة الهيئة السعودية للتخصصات الصحية, تحضير SMLE, تحضير اختبار التمريض, منصة طبية, بنك اسئلة طبية, Saudi Prometric questions, nursing MCQ, medical MCQ',
+        title: 'بنك أسئلة SMLE وSNLE وSDLE وSPHLE وSRTLE وبرومترك | SQB',
+        description: 'منصة SQB: بنك أسئلة SMLE للطب وSNLE للتمريض وSDLE للأسنان وSPHLE للصحة العامة وSRTLE للأشعة، مع تحليلات أداء واختبارات تدريبية.',
+        keywords: 'SMLE, SNLE, SDLE, SPHLE, SRTLE, Saudi Dental Licensing Examination, Prometric, Saudi Medical Licensing Examination, Saudi Nursing Licensure Examination, بنك أسئلة SMLE, بنك اسئلة تمريض, اسئلة SNLE, اسئلة برومترك, اسئلة الهيئة السعودية للتخصصات الصحية, تحضير SMLE, تحضير اختبار التمريض, منصة طبية, بنك اسئلة طبية, Saudi Prometric questions, nursing MCQ, medical MCQ',
         alternates: ['ar-SA', 'ar', 'x-default'],
         structuredData: [
             routePageData('/', 'اس كيو بي | بنك أسئلة SMLE وبرومترك', 'منصة عربية للتحضير لاختبار الهيئة السعودية للتخصصات الصحية وبرومترك.'),
@@ -163,16 +163,16 @@ const routeMap = {
       <main class="seo-shell" dir="rtl">
         <header class="seo-hero">
           <p class="seo-kicker">SQB</p>
-          <h1>منصة عربية للتحضير لاختبار SMLE وSNLE والبرومترك</h1>
-          <p>بنك أسئلة، تحليلات أداء، مراجعة للأخطاء، واختبارات تدريبية تساعد طلاب الطب والتمريض والأطباء في السعودية على الاستعداد لاختبارات الهيئة السعودية للتخصصات الصحية.</p>
+          <h1>منصة عربية للتحضير لاختبارات SMLE وSNLE وSDLE وSPHLE وSRTLE والبرومترك</h1>
+          <p>بنك أسئلة، تحليلات أداء، مراجعة للأخطاء، واختبارات تدريبية تساعد الأطباء والممرضين وأطباء الأسنان ومختصي الصحة العامة وتقنيي الأشعة وطلابهم في السعودية على الاستعداد لاختبارات الهيئة السعودية للتخصصات الصحية.</p>
         </header>
         <section>
           <h2>لماذا يستخدم الطلاب والأطباء منصة SQB؟</h2>
           <p>لأنها تجمع بين الأسئلة التدريبية المنظمة، وتتبع التقدم، والقدرة على التركيز على نقاط الضعف، مع تجربة عربية سهلة على الجوال والكمبيوتر.</p>
         </section>
         <section>
-          <h2>مساران مستقلان: طب بشري وتمريض</h2>
-          <p>تختار مسارك عند إنشاء الحساب. مسار الطب البشري يغطي الباطنة والجراحة والأطفال والنساء والولادة، ومسار التمريض يغطي أساسيات التمريض والتمريض الباطني والجراحي وتمريض الأمومة والمواليد وتمريض الأطفال والصحة النفسية والأدوية وحسابات الجرعات. كل مسار له بنك أسئلته وملخصاته وتحليلات أدائه الخاصة.</p>
+          <h2>خمسة مسارات مستقلة: الطب البشري والتمريض وطب الأسنان والصحة العامة والأشعة</h2>
+          <p>تختار مسارك عند إنشاء الحساب. مسار الطب البشري يغطي الباطنة والجراحة والأطفال والنساء والولادة، ومسار التمريض يغطي أساسيات التمريض والتمريض الباطني والجراحي وتمريض الأمومة والمواليد وتمريض الأطفال والصحة النفسية والأدوية وحسابات الجرعات. وهناك مسارات مستقلة لطب الأسنان (SDLE) والصحة العامة (SPHLE) وتقنية الأشعة (SRTLE). كل مسار له بنك أسئلته وملخصاته وتحليلات أدائه الخاصة.</p>
         </section>
         <section>
           <h2>دروس فيديو لاختبارات SMLE وSNLE وSDLE وSPHLE وSRTLE</h2>
@@ -262,7 +262,7 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
     `
     },
     '/faq': {
-        title: 'الأسئلة الشائعة عن بنك أسئلة SQB واختبارات SMLE وSNLE | SQB',
+        title: 'الأسئلة الشائعة عن SQB واختبارات الهيئة السعودية | SQB',
         description: 'إجابات واضحة على أكثر الأسئلة شيوعاً حول منصة SQB، الاشتراك، بنك الأسئلة، التحضير لاختبار SMLE، والتواصل مع الدعم.',
         keywords: 'الأسئلة الشائعة SQB, FAQ SMLE, FAQ Prometric, أسئلة منصة طبية, تحضير SMLE',
         alternates: ['ar-SA', 'ar', 'x-default'],
@@ -630,8 +630,8 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
     // moment before the collection data resolves, with the real per-page
     // metadata rendered by the page from src/seo/pastPapers.js.
     '/past-papers': {
-        title: 'تجميعات أسئلة SMLE وSNLE وبنك أسئلة الهيئة | SQB',
-        description: 'دليل تجميعات أسئلة اختبار الهيئة السعودية للتخصصات الصحية للطب والتمريض، مع أسئلة مفتوحة من كل تجميعة بدون حساب.',
+        title: 'تجميعات أسئلة SMLE وSNLE وSDLE وSPHLE وSRTLE | SQB',
+        description: 'دليل تجميعات أسئلة اختبارات الهيئة السعودية للتخصصات الصحية للطب والتمريض والأسنان والصحة العامة والأشعة.',
         keywords: 'smle past papers, تجميعات سملي, تجميعات SMLE, تجميعات SNLE, اسئلة سملي سابقة',
         alternates: ['ar-SA', 'ar', 'x-default']
     },
@@ -648,9 +648,9 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
     // seo/examGuides.js, which postbuild-seo.mjs calls directly. Putting a body
     // here as well would emit /exams twice with different content.
     '/exams': {
-        title: 'اختبارات الهيئة السعودية: SMLE وSNLE | SQB',
+        title: 'اختبارات الهيئة: SMLE وSNLE وSDLE وSPHLE وSRTLE | SQB',
         description: 'شكل اختبارات الهيئة السعودية للتخصصات الصحية وتوزيعها ودرجات النجاح وشروط التقديم وعدد المحاولات، منقولة من أدلة الهيئة الرسمية.',
-        keywords: 'اختبار SMLE, اختبار SNLE, الهيئة السعودية للتخصصات الصحية, درجة النجاح, شروط التقديم',
+        keywords: 'اختبار SMLE, اختبار SNLE, اختبار SDLE, اختبار SPHLE, اختبار SRTLE, الهيئة السعودية للتخصصات الصحية, درجة النجاح, شروط التقديم',
         alternates: ['ar-SA', 'ar', 'x-default']
     },
     // Every Telegram channel on one page. Copy and body live with the page
@@ -797,12 +797,12 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
     // enter the index, and canonical points at the homepage rather than at the
     // junk path itself.
     default: {
-        title: 'SQB | بنك أسئلة SMLE وSNLE',
-        description: 'منصة عربية للتحضير لاختبار SMLE للطب البشري وSNLE للتمريض وSDLE لطب الأسنان والبرومترك، من خلال بنك أسئلة وتحليلات أداء.',
-        keywords: 'SQB, SMLE, SNLE, Prometric, بنك أسئلة SMLE, بنك أسئلة تمريض',
+        title: 'SQB | بنك أسئلة SMLE وSNLE وSDLE وSPHLE وSRTLE',
+        description: 'منصة SQB: بنك أسئلة SMLE للطب وSNLE للتمريض وSDLE للأسنان وSPHLE للصحة العامة وSRTLE للأشعة، مع تحليلات أداء واختبارات تدريبية.',
+        keywords: 'SQB, SMLE, SNLE, SDLE, SPHLE, SRTLE, Prometric, بنك أسئلة SMLE, بنك أسئلة تمريض',
         robots: 'noindex, nofollow, noarchive',
         canonicalPath: '/',
-        structuredData: [routePageData('/', 'SQB', 'منصة تحضير لاختبارات SMLE وSNLE والبرومترك.')]
+        structuredData: [routePageData('/', 'SQB', 'منصة تحضير لاختبارات SMLE وSNLE وSDLE وSPHLE وSRTLE والبرومترك.')]
     }
 };
 
@@ -817,10 +817,10 @@ ${guidesTeaserHtml(guidesCopy.ar.hub, {
  */
 const enOverlay = {
     '/': {
-        title: 'SQB | SMLE, SNLE & SDLE Question Bank for Saudi Arabia',
-        description: 'SQB helps you prepare for the SMLE (medicine), SNLE (nursing), SDLE (dental) and Prometric exams with a question bank, performance analytics and mock exams.'
+        title: 'SQB | SMLE, SNLE, SDLE, SPHLE & SRTLE Question Bank',
+        description: 'Prepare for the SMLE, SNLE, SDLE, SPHLE, SRTLE and Prometric exams with a question bank, performance analytics and practice quizzes.'
     },
-    '/about': { title: 'About us | SQB', description: 'Who is behind SQB, what the platform offers, and how it helps you prepare for the SMLE, SNLE and Prometric exams.' },
+    '/about': { title: 'About us | SQB', description: 'Who is behind SQB, what the platform offers, and how it helps you prepare for the SMLE, SNLE, SDLE, SPHLE and SRTLE exams.' },
     '/faq': { title: 'Frequently asked questions | SQB', description: 'Answers to the most common questions about SQB: subscriptions, the question bank, the nursing track, refunds and support.' },
     '/contact': { title: 'Contact us | SQB', description: 'Get in touch with the SQB team by email for help, feedback or billing questions.' },
     '/telegram': { title: telegramHubCopy.en.meta.title, description: telegramHubCopy.en.meta.description },
@@ -829,7 +829,7 @@ const enOverlay = {
     '/refund-policy': { title: 'Refund Policy | SQB', description: 'When and how you can request a refund for an SQB subscription.' },
     '/groups': { title: 'Group plans | SQB', description: 'Share one SQB subscription with your study group: 3 accounts for SAR 399 or 5 for SAR 599 over four months, one payment, invite links you hand out yourself.' },
     '/guides': { title: 'SMLE, SNLE & SDLE study guides | SQB', description: 'Practical guides for the Saudi Commission exams: SMLE, SNLE and SDLE study plans, high-yield topics, and how to review your wrong questions.' },
-    '/exams': { title: 'The Saudi licensing exams: SMLE and SNLE | SQB', description: 'Format, blueprint, passing score, eligibility, attempts and test day for the SMLE and SNLE, transcribed from the SCFHS applicant guides.' },
+    '/exams': { title: 'Saudi licensing exams: SMLE, SNLE, SDLE, SPHLE, SRTLE | SQB', description: 'Format, blueprint, passing score, eligibility, attempts and test day for the SMLE, SNLE, SDLE, SPHLE and SRTLE, from the SCFHS applicant guides.' },
     '/mock-exam': { title: 'Free SMLE and SNLE mock exams | SQB', description: 'A short timed SMLE or SNLE mock with no account, your score by section and every answer explained.' },
     '/guides/how-to-use-a-question-bank': { title: 'How to Use a Question Bank for the SMLE & SNLE | SQB', description: 'How to use a question bank for the SMLE and SNLE, the Saudi Prometric exams: a diagnostic block, timed sets, reviewing every answer, and weighting topics.' },
     '/guides/smle-study-plan': { title: 'The 12-week SMLE study plan | SQB', description: 'A week-by-week SMLE study plan you can actually follow, built around question practice and spaced review.' },
@@ -840,7 +840,7 @@ const enOverlay = {
     '/guides/snle-high-yield-topics': { title: 'SNLE high-yield topics from the blueprint | SQB', description: 'SNLE study priorities across the four official sections and their weights, linked to the open nursing questions for each.' },
     '/guides/sdle-study-plan': { title: 'A 10-week SDLE study plan for dentistry | SQB', description: 'A ten-week SDLE plan across the five sections in the Commission’s guide: the official numbers, section weights, and simulation weeks.' },
     '/login': { title: 'Log in | SQB', description: 'Log in to your SQB account to continue studying.' },
-    '/signup': { title: 'Create a free account | SQB', description: 'Create an SQB account and start practising for the SMLE, SNLE and Prometric exams.' },
+    '/signup': { title: 'Create a free account | SQB', description: 'Create an SQB account and start practising for the SMLE, SNLE, SDLE, SPHLE and SRTLE exams.' },
     '/quizs': { title: 'Start a quiz | SQB', description: 'Choose how many questions to practise and which mode to use.' },
     '/exam': { title: 'Exam mode | SQB', description: 'An exam-style simulation inside SQB.' },
     '/suggestions': { title: 'Suggestions and ideas | SQB', description: 'Send the SQB team your suggestions.' },
@@ -850,7 +850,7 @@ const enOverlay = {
     '/wrong-questions': { title: 'Review your wrong questions | SQB', description: 'Review the questions you got wrong.' },
     '/signup-token': { title: 'Create an account | SQB', description: 'A personal invite link for creating an SQB account.' },
     '/quiz-dynamic': { title: 'Quiz session | SQB', description: 'An SQB quiz session.' },
-    default: { title: 'SQB | SMLE & SNLE Question Bank', description: 'Prepare for the SMLE, SNLE and Prometric exams with a question bank and performance analytics.' }
+    default: { title: 'SQB | SMLE, SNLE, SDLE, SPHLE & SRTLE Question Bank', description: 'Prepare for the SMLE, SNLE, SDLE, SPHLE, SRTLE and Prometric exams with a question bank and performance analytics.' }
 };
 
 function resolveRouteKey(pathname) {

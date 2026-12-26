@@ -265,11 +265,11 @@ function buildLlmsTxt(routes) {
     return items.length ? `## ${heading}\n\n${items.map(line).join('\n')}` : null;
   }).filter(Boolean);
 
-  return `# SQB — SMLE, SNLE & SDLE question bank
+  return `# SQB — SMLE, SNLE, SDLE, SPHLE & SRTLE question bank
 
 > A preparation platform for the Saudi Commission for Health Specialties
-> licensing exams: the SMLE for medicine, the SNLE for nursing and the SDLE for
-> dentistry. A question bank with a written explanation for every answer,
+> licensing exams: the SMLE for medicine, the SNLE for nursing, the SDLE for
+> dentistry, the SPHLE for public health and the SRTLE for radiology. A question bank with a written explanation for every answer,
 > illustrated topic summaries, performance analytics, and study guides.
 > A separate track for each field, with its own questions and analytics.
 

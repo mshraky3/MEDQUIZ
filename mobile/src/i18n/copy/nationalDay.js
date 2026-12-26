@@ -115,7 +115,7 @@ const nationalDayCopy = {
         pricing: {
             line: (fourMonth, wasFourMonth, annual, wasAnnual) =>
                 `أربعة أشهر بـ ${fourMonth} ريالاً بدلاً من ${wasFourMonth} · سنة بـ ${annual} ريالاً بدلاً من ${wasAnnual} — عرض الجمعة البيضاء`,
-            compareCost: (annual) => `من 50 ريالاً شهرياً — وسنة كاملة بـ${annual} ريالاً`,
+            compareCost: (annual) => `من 79 ريالاً شهرياً — وسنة كاملة بـ${annual} ريالاً`,
             groupBadge: (pct) => `وفّر حتى ${pct}% للحساب`,
             tier: (seats, months, price, each) => ({
                 label: `${seats} حسابات · ${months} أشهر`,
@@ -196,7 +196,7 @@ const nationalDayCopy = {
         pricing: {
             line: (fourMonth, wasFourMonth, annual, wasAnnual) =>
                 `Four months for SAR ${fourMonth}, down from ${wasFourMonth} · a year for SAR ${annual}, down from ${wasAnnual} — White Friday offer`,
-            compareCost: (annual) => `From SAR 50 a month — a whole year for SAR ${annual}`,
+            compareCost: (annual) => `From SAR 79 a month — a whole year for SAR ${annual}`,
             groupBadge: (pct) => `Save up to ${pct}% per seat`,
             tier: (seats, months, price, each) => ({
                 label: `${seats} accounts · ${months} months`,

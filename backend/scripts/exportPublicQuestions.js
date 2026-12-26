@@ -118,7 +118,8 @@ const SPECIALTIES = Object.values(TRACKS)
  * A question can belong to several collections (`questions.sources`, kept by a
  * trigger; `source` is only its primary one), so collection sizes are counted by
  * membership and will add up to MORE than the bank. The bank total is therefore
- * its own query (every row, the same figure /api/public/stats reports).
+ * its own query (every row except the removed 'hidden' ones, the same figure
+ * /api/public/stats reports).
  */
 async function loadTotals() {
     const { rows: collectionRows } = await db.query(
@@ -129,7 +130,7 @@ async function loadTotals() {
           GROUP BY 1, 2
           ORDER BY 1, 3 DESC`
     );
-    const { rows: [bank] } = await db.query('SELECT count(*)::int AS n FROM questions');
+    const { rows: [bank] } = await db.query("SELECT count(*)::int AS n FROM questions WHERE track IS DISTINCT FROM 'hidden'");
     return { collectionRows, bankTotal: bank.n };
 }
 

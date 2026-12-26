@@ -24,7 +24,7 @@ import mockExamCopy from '../i18n/copy/mockExam.js';
 export const FAQ_ITEMS_EN = [
     {
         question: 'What is SQB?',
-        answer: 'SQB is a preparation platform for the Saudi Commission for Health Specialties exams — the SMLE for medicine and the SNLE for nursing — built around a large question bank, a written explanation for every answer, performance analytics and practical study plans.',
+        answer: 'SQB is a preparation platform for the Saudi Commission for Health Specialties exams — the SMLE (medicine), SNLE (nursing), SDLE (dentistry), SPHLE (public health) and SRTLE (radiology) — built around a large question bank, a written explanation for every answer, performance analytics and practical study plans.',
     },
     {
         question: 'Is SQB suitable for preparing for the SMLE?',
@@ -60,16 +60,16 @@ export function enLandingHtml({ guidesTeaser = '', questionsTeaser = '' } = {}) 
       <main class="seo-shell" dir="ltr">
         <header class="seo-hero">
           <p class="seo-kicker">SQB</p>
-          <h1>Practise for the SMLE, SNLE and Prometric exams</h1>
-          <p>A question bank matched to the current Saudi Commission exam style, written explanations, and analytics that name the specialty losing you marks — for doctors, nurses and medical students preparing in Saudi Arabia and abroad.</p>
+          <h1>Practise for the SMLE, SNLE, SDLE, SPHLE, SRTLE and Prometric exams</h1>
+          <p>A question bank matched to the current Saudi Commission exam style, written explanations, and analytics that name the specialty losing you marks — for doctors, nurses, dentists, public health specialists, radiologic technologists and students preparing in Saudi Arabia and abroad.</p>
         </header>
         <section>
           <h2>Why candidates use SQB</h2>
           <p>Because it puts structured practice, progress tracking and targeted revision in one place. An explained question gives you the concept behind it, how the presentation is distinguished, how it is diagnosed and how it is managed, so a question you get wrong turns into something that works on ten more.</p>
         </section>
         <section>
-          <h2>Two separate tracks: medicine and nursing</h2>
-          <p>You choose your track when you create an account. The medical track covers internal medicine, surgery, paediatrics and obstetrics &amp; gynaecology for the SMLE. The nursing track covers nursing fundamentals, medical-surgical nursing, maternal and newborn nursing, paediatric nursing, mental health and pharmacology with dosage calculations for the SNLE. Each track has its own questions, summaries and analytics.</p>
+          <h2>Five separate tracks: medicine, nursing, dentistry, public health and radiology</h2>
+          <p>You choose your track when you create an account. The medical track covers internal medicine, surgery, paediatrics and obstetrics &amp; gynaecology for the SMLE. The nursing track covers nursing fundamentals, medical-surgical nursing, maternal and newborn nursing, paediatric nursing, mental health and pharmacology with dosage calculations for the SNLE. There are also separate tracks for dentistry (SDLE), public health (SPHLE) and radiology (SRTLE). Each track has its own questions, summaries and analytics.</p>
         </section>
         <section>
           <h2>Video lessons for the SMLE, SNLE, SDLE, SPHLE and SRTLE</h2>
@@ -119,7 +119,7 @@ export const EN_PRERENDER = {
     '/about': `
       <main class="seo-shell" dir="ltr">
         <h1>About SQB</h1>
-        <p>SQB is an exam-preparation platform for the Saudi Commission for Health Specialties licensing exams — the SMLE for medicine and the SNLE for nursing — and for Prometric-style testing generally.</p>
+        <p>SQB is an exam-preparation platform for the Saudi Commission for Health Specialties licensing exams — the SMLE (medicine), SNLE (nursing), SDLE (dentistry), SPHLE (public health) and SRTLE (radiology) — and for Prometric-style testing generally.</p>
         <p>The platform is built around one idea: a large question bank only helps if every question teaches you something. Every item in the bank carries a written, reviewed explanation covering the core concept, the presentation that distinguishes it, how it is diagnosed and how it is managed — including why the other options are wrong.</p>
         <p>Alongside the questions sit illustrated topic summaries, analytics that identify your weakest specialty automatically, and a page that collects every question you answered incorrectly so you can work through your own mistakes.</p>
         <nav aria-label="Key links">
@@ -163,7 +163,7 @@ export const EN_PRERENDER = {
         <h1>Group plans for study partners</h1>
         <p>If you are preparing alongside classmates, a group plan costs considerably less per person than individual subscriptions.</p>
         <p>One payment activates your own account immediately and gives you single-use invite links for the remaining seats to hand out. Every seat ends on the same date, and each link opens exactly one account.</p>
-        <p>Group plans are available for both tracks — the SMLE medical bank and the SNLE nursing bank — with the same content, analytics and summaries as an individual subscription.</p>
+        <p>Group plans are available for all five tracks — SMLE, SNLE, SDLE, SPHLE and SRTLE — with the same content, analytics and summaries as an individual subscription.</p>
         <nav aria-label="Key links">
           <a href="/en/faq">Frequently asked questions</a>
           <a href="/en/questions">Free practice questions</a>
@@ -203,7 +203,7 @@ export const EN_PRERENDER = {
     '/signup': `
       <main class="seo-shell" dir="ltr">
         <h1>Create a free SQB account</h1>
-        <p>A free account gives you 10 questions from the bank with no payment card, plus the first lesson of every specialty. Choose your track — medicine for the SMLE or nursing for the SNLE — when you sign up.</p>
+        <p>A free account gives you 10 questions from the bank with no payment card, plus the first lesson of every specialty. Choose your track — medicine (SMLE), nursing (SNLE), dentistry (SDLE), public health (SPHLE) or radiology (SRTLE) — when you sign up.</p>
       </main>
     `,
 };

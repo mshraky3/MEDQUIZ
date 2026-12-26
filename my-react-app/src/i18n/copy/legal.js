@@ -17,7 +17,7 @@ const legalCopy = {
     ar: {
         terms: {
             title: 'شروط الاستخدام',
-            updated: 'آخر تحديث: نوفمبر 2026',
+            updated: 'آخر تحديث: ديسمبر 2026',
             sections: [
                 {
                     heading: '1. قبول الشروط',
@@ -26,13 +26,24 @@ const legalCopy = {
                 {
                     heading: '2. وصف الخدمة',
                     blocks: [
-                        { p: 'SQB منصة تعليمية تساعد الأطباء وطلاب الطب والتمريض على التحضير لاختبار الترخيص السعودي (SMLE) واختبار التمريض (SNLE). تقدّم الخدمة:' },
+                        { p: 'SQB منصة تعليمية تساعد الأطباء والممرضين وأطباء الأسنان ومختصي الصحة العامة وتقنيي الأشعة، وطلاب هذه التخصصات، على التحضير لاختبارات الترخيص السعودية: الطب البشري (SMLE) والتمريض (SNLE) وطب الأسنان (SDLE) والصحة العامة (SPHLE) وتقنية الأشعة (SRTLE). تقدّم الخدمة:' },
                         {
                             ul: [
                                 'بنك أسئلة شامل يُحدَّث باستمرار',
                                 'اختبارات تدريبية واختبارات محاكية',
                                 'تحليلات أداء وتتبّعاً للتقدّم',
                                 'محتوى دراسي مرتّب حسب التخصص',
+                                'دروس فيديو قصيرة',
+                            ],
+                        },
+                        { h3: 'دروس الفيديو' },
+                        {
+                            ul: [
+                                'دروس الفيديو باللغة الإنجليزية، والتعليق الصوتي والرسوم المتحركة فيها مولَّدة بالحاسوب.',
+                                'هي لمذاكرة الاختبار فقط، وليست نصيحة طبية، وقد تحتوي على أخطاء.',
+                                'لا يجوز تنزيل الفيديوهات أو تسجيلها أو إعادة نشرها أو مشاركتها أو مشاركة روابطها.',
+                                'قد نضيف فيديوهات أو نغيّرها أو نحذفها، وقد تكون غير متاحة أحياناً.',
+                                'أول درس فيديو من كل تخصص مجاني.',
                             ],
                         },
                     ],
@@ -82,7 +93,7 @@ const legalCopy = {
                             ul: [
                                 'SQB منصة مستقلة وليست الاختبار الرسمي، ولسنا تابعين لشركة Prometric أو الهيئة السعودية للتخصصات الصحية (SCFHS) أو أي جهة ترخيص رسمية',
                                 'أسئلتنا مواد تدريبية وقد لا تطابق محتوى الاختبار الفعلي',
-                                'النجاح على منصتنا لا يضمن النجاح في اختبار SMLE الفعلي',
+                                'النجاح على منصتنا لا يضمن النجاح في اختبار الترخيص الفعلي الخاص بك',
                                 'على المستخدم التحقق من المعلومات عبر المصادر الرسمية',
                             ],
                         },
@@ -103,6 +114,7 @@ const legalCopy = {
                                 'الاشتراكات الفردية: **79 ريالاً سعودياً للشهر**، أو **179 ريالاً لأربعة أشهر**، أو **299 ريالاً للسنة**.',
                                 'الاشتراكات الجماعية: **399 ريالاً لثلاثة حسابات** أو **599 ريالاً لخمسة حسابات**، ومدتها أربعة أشهر. يُفعَّل حساب المشتري مباشرة، ويحصل على روابط دعوة أحادية الاستخدام لبقية المقاعد. وتنتهي جميع مقاعد المجموعة في تاريخ واحد يُحدَّد وقت الشراء، ولا يمدّد استخدام أي رابط هذا التاريخ.',
                                 'قد نطرح أسعاراً ترويجية لفترات محدودة (مثل المناسبات الوطنية). الأسعار المذكورة أعلاه هي الأسعار المعتادة، والسعر الذي يظهر لك في صفحة الدفع قبل إتمام الشراء هو السعر الذي تدفعه.',
+                                'أي تغيير في الأسعار لا يؤثر على مدة سبق أن دفعت ثمنها.',
                                 'جميع الخطط **دفعة واحدة ولا تتجدّد تلقائياً**. لا نحفظ بيانات بطاقتك لخصم لاحق، ولن يُخصم منك أي مبلغ ما لم تقم بعملية شراء جديدة بنفسك.',
                                 'المستخدمون الذين سجّلوا قبل تفعيل الاشتراك المدفوع يحتفظون بوصولهم المجاني.',
                                 'الحسابات التي ينشئها المشرفون معفاة من رسوم الاشتراك.',
@@ -142,7 +154,7 @@ const legalCopy = {
 
         refund: {
             title: 'سياسة الاسترجاع',
-            updated: 'آخر تحديث: يونيو 2026',
+            updated: 'آخر تحديث: ديسمبر 2026',
             sections: [
                 {
                     heading: '1. الاشتراك',
@@ -156,6 +168,7 @@ const legalCopy = {
                             ul: [
                                 '**الخطة الشهرية:** يمكن طلب استرجاع كامل خلال **3 أيام** من تاريخ الشراء فقط.',
                                 '**خطة 4 أشهر والخطة السنوية:** يمكن طلب استرجاع كامل خلال **14 يوماً** من تاريخ الشراء.',
+                                'لا يشمل الاسترجاع الكامل الحساب الذي شاهد عدداً كبيراً من دروس الفيديو.',
                                 'في جميع الحالات، يجب أن يكون طلب الاسترجاع بحسن نيّة، وطلبات الاسترجاع بعد انتهاء المهلة المذكورة أعلاه غير مؤهّلة عادةً، إلا في الحالات التي يوجبها نظام حماية المستهلك السعودي.',
                                 'الخطط دفعة واحدة ولا تتجدّد تلقائياً (راجع [[/terms|شروط الاستخدام]])، لذلك لا يوجد تجديد لإلغائه ولن يُخصم منك أي مبلغ مستقبلاً ما لم تقم بعملية شراء جديدة بنفسك. والتوقف عن استخدام SQB وحده لا يسترجع قيمة الفترة الجارية؛ ويخضع الاسترجاع للمهل المذكورة أعلاه.',
                                 'الحسابات التي حصلت على وصول مجاني (المستخدمون السابقون والحسابات التي أنشأها المشرفون) لا تُحتسب عليها رسوم، وبالتالي لا تنطبق عليها سياسة الاسترجاع.',
@@ -190,7 +203,7 @@ const legalCopy = {
 
         privacy: {
             title: 'سياسة الخصوصية',
-            updated: 'آخر تحديث: نوفمبر 2026',
+            updated: 'آخر تحديث: ديسمبر 2026',
             sections: [
                 {
                     heading: '1. مقدمة',
@@ -225,6 +238,14 @@ const legalCopy = {
                         { h3: 'تطبيق أندرويد وتسجيل الدخول بحساب Google' },
                         { p: 'يستخدم تطبيق SQB لأندرويد حسابك نفسه وبياناتك نفسها على الموقع، وتُنشأ الحسابات عبر الموقع. وإذا سجّلت الدخول بحساب Google فإننا نستخدم البريد الإلكتروني الموثَّق للحساب ومعرّف حساب Google لربطه بحسابك في SQB. ولا نعرض إعلانات ولا نستخدم معرّفات إعلانية.' },
                         { p: 'إذا انضممت من الموقع إلى برنامج مجرّبي تطبيق أندرويد فإننا نحفظ بريد حساب Google الذي تكتبه لمتجر Google Play مرتبطًا بحسابك، ونضيفه إلى قائمة الاختبار لدى Google، ولا نستخدمه إلا لهذا البرنامج. يُحذف مع حذف حسابك، ويمكنك طلب حذفه من صفحة التواصل.' },
+                        { h3: 'دروس الفيديو وتقارير الأعطال' },
+                        {
+                            ul: [
+                                '**دروس الفيديو:** ملفات الفيديو محفوظة لدى Cloudflare R2 وOracle Cloud وBackblaze، ويتصل متصفحك بها مباشرة، فتستقبل هذه الخدمات عنوان IP ونوع متصفحك.',
+                                '**موضع المشاهدة:** يُحفظ موضعك في كل فيديو داخل متصفحك فقط.',
+                                '**تقارير الأعطال:** عند حدوث عطل يرسل الموقع إلى فريقنا تقريراً بالبريد الإلكتروني يتضمن: الصفحة، ونص الخطأ وتفاصيله التقنية، والوقت، واسم المستخدم ورقم الحساب إن كنت مسجّلاً دخولك. ولا يتضمن التقرير محتوى الطلبات ولا كلمة المرور، وتُحجب من تلك النصوص عناوين البريد الإلكتروني، ورموز الدخول، والأكواد الواردة في الروابط.',
+                            ],
+                        },
                     ],
                 },
                 {
@@ -361,11 +382,11 @@ const legalCopy = {
 
         about: {
             title: 'من نحن',
-            updated: 'SQB · بنك أسئلة SMLE وSNLE',
+            updated: 'SQB · بنك أسئلة SMLE وSNLE وSDLE وSPHLE وSRTLE',
             sections: [
                 {
                     heading: 'من نحن',
-                    blocks: [{ p: 'SQB منصة تعليمية سعودية متخصّصة في التحضير لاختبارات الهيئة السعودية للتخصصات الصحية والبرومترك، بمسارين مستقلّين: الطب البشري (SMLE) والتمريض (SNLE). تأسّست المنصة لمساعدة طلاب وخريجي الطب والتمريض في المملكة والمنطقة العربية على اجتياز هذه الاختبارات بنجاح.' }],
+                    blocks: [{ p: 'SQB منصة تعليمية سعودية متخصّصة في التحضير لاختبارات الهيئة السعودية للتخصصات الصحية والبرومترك، بخمسة مسارات مستقلّة: الطب البشري (SMLE) والتمريض (SNLE) وطب الأسنان (SDLE) والصحة العامة (SPHLE) وتقنية الأشعة (SRTLE). تأسّست المنصة لمساعدة طلاب وخريجي هذه التخصصات في المملكة والمنطقة العربية على اجتياز هذه الاختبارات بنجاح.' }],
                 },
                 {
                     heading: 'مهمتنا',
@@ -380,7 +401,7 @@ const legalCopy = {
                                 '**تحليلات مفصّلة:** تتبّع أداءك وحدّد نقاط قوّتك وضعفك.',
                                 '**اختبارات متنوّعة:** من جلسات قصيرة (10 أسئلة) إلى عدد مخصّص تختاره، إضافة إلى اختبار نهائي لكل تخصص.',
                                 '**تتبّع التقدّم:** تابع تطوّرك عبر الزمن بإحصائيات دقيقة.',
-                                '**مساران مستقلّان:** طب بشري (SMLE) وتمريض (SNLE)، لكلٍّ منهما أسئلته وملخّصاته وتحليلاته.',
+                                '**خمسة مسارات مستقلّة:** الطب البشري (SMLE) والتمريض (SNLE) وطب الأسنان (SDLE) والصحة العامة (SPHLE) وتقنية الأشعة (SRTLE)، لكلٍّ منها أسئلته وملخّصاته وتحليلاته.',
                                 '**بداية مجانية:** 10 أسئلة مجانية وأول درس من كل تخصص، بلا حد زمني وبلا بطاقة دفع.',
                             ],
                         },
@@ -436,7 +457,7 @@ const legalCopy = {
     en: {
         terms: {
             title: 'Terms of Service',
-            updated: 'Last updated: November 2026',
+            updated: 'Last updated: December 2026',
             sections: [
                 {
                     heading: '1. Acceptance of terms',
@@ -445,13 +466,24 @@ const legalCopy = {
                 {
                     heading: '2. Description of the service',
                     blocks: [
-                        { p: 'SQB is an educational platform that helps doctors and medical and nursing students prepare for the Saudi Medical Licensing Examination (SMLE) and the Saudi Nursing Licensure Examination (SNLE). The Service provides:' },
+                        { p: 'SQB is an educational platform that helps doctors, nurses, dentists, public health specialists and radiologic technologists, and students in these fields, prepare for the Saudi licensing examinations: the Saudi Medical Licensing Examination (SMLE), the Saudi Nursing Licensure Examination (SNLE), the Saudi Dental Licensing Examination (SDLE), the Saudi Public Health Licensure Examination (SPHLE) and the Saudi Radiologic Technologist Licensure Examination (SRTLE). The Service provides:' },
                         {
                             ul: [
                                 'Access to a comprehensive, regularly updated question bank',
                                 'Quiz and practice-test functionality',
                                 'Performance analytics and progress tracking',
                                 'Study resources organised by specialty',
+                                'Short video lessons',
+                            ],
+                        },
+                        { h3: 'Video lessons' },
+                        {
+                            ul: [
+                                'Video lessons are in English; the narration and animation are computer-generated.',
+                                'They are for exam study only. They are not medical advice and may contain errors.',
+                                'You may not download, record, re-publish or share the videos or their links.',
+                                'Videos may be added, changed or removed, or be unavailable at times.',
+                                'The first video lesson of every specialty is free.',
                             ],
                         },
                     ],
@@ -501,7 +533,7 @@ const legalCopy = {
                             ul: [
                                 'SQB is an independent platform and is not the official exam. We are not affiliated with Prometric, SCFHS, or any official licensing body',
                                 'Our questions are practice material and may not reflect actual exam content',
-                                'Success on our platform does not guarantee success in the actual SMLE exam',
+                                'Success on our platform does not guarantee success in your actual licensing exam',
                                 'You should verify information against official sources',
                             ],
                         },
@@ -522,6 +554,7 @@ const legalCopy = {
                                 'Individual subscriptions: **79 SAR for one month**, **179 SAR for four months**, or **299 SAR for one year**.',
                                 'Group subscriptions: **399 SAR for three accounts** or **599 SAR for five accounts**, each for four months. The purchaser’s own account is activated immediately and they receive single-use invite links for the remaining seats. All seats in a group expire on one shared date fixed at the time of purchase; claiming a link later does not extend that date.',
                                 'We may run promotional prices for limited periods (for example around national occasions). The prices above are our standard prices; the price shown at checkout, before you complete your purchase, is the price you pay.',
+                                'A price change does not affect a term you have already paid for.',
                                 'All plans are **a single payment and do not renew automatically**. We do not retain your card details for future charges, and you will never be charged again unless you make a new purchase yourself.',
                                 'Users who registered before the paid rollout are grandfathered and retain free access.',
                                 'Accounts created by administrators are exempt from subscription charges.',
@@ -561,7 +594,7 @@ const legalCopy = {
 
         refund: {
             title: 'Refund Policy',
-            updated: 'Last updated: June 2026',
+            updated: 'Last updated: December 2026',
             sections: [
                 {
                     heading: '1. Subscription',
@@ -575,6 +608,7 @@ const legalCopy = {
                             ul: [
                                 '**Monthly plan:** a full refund may be requested within **3 days** of purchase.',
                                 '**4-month and annual plans:** a full refund may be requested within **14 days** of purchase.',
+                                'The full refund does not cover an account that has already watched many of the video lessons.',
                                 'In all cases the request must be made in good faith, and requests made after the window above are generally not eligible, except where required by applicable Saudi consumer protection law.',
                                 'Plans are a single payment and do not renew automatically (see the [[/terms|Terms of Service]]), so there is no renewal to cancel and you will not be charged again unless you make a new purchase yourself. Simply ceasing to use SQB does not by itself refund the current active period; refunds follow the windows above.',
                                 'Accounts that received access for free (grandfathered users and admin-created accounts) are not billed and are therefore not eligible for refunds.',
@@ -609,7 +643,7 @@ const legalCopy = {
 
         privacy: {
             title: 'Privacy Policy',
-            updated: 'Last updated: November 2026',
+            updated: 'Last updated: December 2026',
             sections: [
                 {
                     heading: '1. Introduction',
@@ -642,6 +676,14 @@ const legalCopy = {
                         { h3: 'Android app and Google sign-in' },
                         { p: 'The SQB Android app uses the same SQB account and the same data as the website, and accounts are created on the website. If you sign in with Google, we use the verified e-mail address of your Google account and Google’s account identifier to link it to your SQB account. We do not show advertisements and do not use advertising identifiers.' },
                         { p: 'If you join the Android app tester programme on the website, we store the Google Play account e-mail you type, linked to your SQB account, add it to the test list held by Google, and use it only for that programme. It is deleted when your account is deleted, and you can ask us to delete it from the contact page.' },
+                        { h3: 'Video lessons and error reports' },
+                        {
+                            ul: [
+                                '**Video lessons:** the video files are stored with Cloudflare R2, Oracle Cloud and Backblaze, and your browser connects to them directly, so those services receive your IP address and browser type.',
+                                '**Your place in a video:** saved in your browser only.',
+                                '**Error reports:** when something fails, the site e-mails our team a report with the page, the error text and technical details, the time, and your username and account number if you are signed in. The report contains no request contents and no password. In those texts, e-mail addresses, sign-in tokens and access codes in links are masked.',
+                            ],
+                        },
                     ],
                 },
                 {
@@ -778,11 +820,11 @@ const legalCopy = {
 
         about: {
             title: 'About us',
-            updated: 'SQB · SMLE & SNLE Question Bank',
+            updated: 'SQB · SMLE, SNLE, SDLE, SPHLE & SRTLE Question Bank',
             sections: [
                 {
                     heading: 'Who we are',
-                    blocks: [{ p: 'SQB is a Saudi educational platform dedicated to preparing candidates for the SCFHS licensing and Prometric exams, across two independent tracks: medicine (SMLE) and nursing (SNLE). It was built to help medical and nursing students and graduates in Saudi Arabia and the wider region pass those exams.' }],
+                    blocks: [{ p: 'SQB is a Saudi educational platform dedicated to preparing candidates for the SCFHS licensing and Prometric exams, across five independent tracks: medicine (SMLE), nursing (SNLE), dentistry (SDLE), public health (SPHLE) and radiology (SRTLE). It was built to help students and graduates of these fields in Saudi Arabia and the wider region pass those exams.' }],
                 },
                 {
                     heading: 'Our mission',
@@ -797,7 +839,7 @@ const legalCopy = {
                                 '**Detailed analytics:** track your performance and identify your strengths and weaknesses.',
                                 '**Varied quizzes:** from short 10-question sessions to any custom length, plus a full final exam per specialty.',
                                 '**Progress tracking:** monitor your improvement over time with precise statistics.',
-                                '**Two independent tracks:** Medicine (SMLE) and Nursing (SNLE), each with its own questions, summaries and analytics.',
+                                '**Five independent tracks:** Medicine (SMLE), Nursing (SNLE), Dentistry (SDLE), Public Health (SPHLE) and Radiology (SRTLE), each with its own questions, summaries and analytics.',
                                 '**A free start:** 10 free questions and the first lesson of every specialty, with no time limit and no payment card.',
                             ],
                         },

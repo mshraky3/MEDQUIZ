@@ -81,7 +81,7 @@ const supportCopy = {
             currency: 'ريال',
             plans: {
                 monthly: { label: 'شهري', period: '/ شهر' },
-                four_month: { label: '4 أشهر', period: '/ 4 أشهر', badge: 'الأكثر توفيراً' },
+                four_month: { label: '4 أشهر', period: '/ 4 أشهر', badge: 'موصى به' },
                 annual: { label: 'سنوي', period: '/ سنة' },
                 group_3: { label: '3 حسابات', period: '/ 4 أشهر' },
                 group_5: { label: '5 حسابات', period: '/ 4 أشهر', badge: 'الأوفر للمجموعات' },
@@ -241,7 +241,7 @@ const supportCopy = {
             currency: 'SAR',
             plans: {
                 monthly: { label: 'Monthly', period: '/ month' },
-                four_month: { label: '4 months', period: '/ 4 months', badge: 'Best value' },
+                four_month: { label: '4 months', period: '/ 4 months', badge: 'Recommended' },
                 annual: { label: 'Annual', period: '/ year' },
                 group_3: { label: '3 accounts', period: '/ 4 months' },
                 group_5: { label: '5 accounts', period: '/ 4 months', badge: 'Best for groups' },
