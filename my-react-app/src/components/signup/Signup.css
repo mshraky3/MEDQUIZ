@@ -58,7 +58,7 @@
     border-radius: 10px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    background: var(--primary-color);
     color: #ffffff;
 }
 
@@ -152,7 +152,7 @@
     border-radius: 10px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    background: var(--primary-color);
     color: #ffffff;
 }
 

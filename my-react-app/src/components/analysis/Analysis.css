@@ -1,27 +1,6 @@
 /*
- * /analysis — the performance report.
- *
- * The layout this replaces was organised by the endpoint each number came
- * from, not by the question it answered: coverage per specialty lived in a
- * "Progress" accordion, accuracy per specialty in a "By specialty" accordion,
- * coverage per source in the first, accuracy per source in an "Overview" one.
- * Four sections, two questions, and the student had to open all four and hold
- * the numbers in their head to compare them.
- *
- * It is one report now. Each section answers one question and carries both
- * numbers side by side, and nothing is behind a click: a performance report
- * you have to expand six times is not a report, it is a filing cabinet.
- *
- * Structure
- *   .an-wrapper > .an-head
- *               > .an-layout > .an-nav (desktop only, sticky)
- *                            > .an-main > .an-score
- *                                       > .an-sec x5
- *
- * The desktop rail is deliberately not mirrored on phones. A horizontal chip
- * strip there would look exactly like the tab scroller this page already got
- * rid of, and with five headed sections the scroll is short enough not to
- * need one.
+ * /analysis, the report. First what to do next (WhatNext.jsx), then the numbers,
+ * then accuracy and coverage by specialty. Everything else is one press away.
  */
 
 .an-wrapper {
@@ -71,168 +50,43 @@
 .an-refresh:disabled { opacity: 0.55; cursor: not-allowed; }
 .an-refresh:focus-visible { outline: 3px solid var(--primary-light); outline-offset: 2px; }
 
-/* ── Scorecard ───────────────────────────────────────────────────────────
-   The hero. One dominant figure (accuracy) sitting directly above the
-   coverage meter, because the relationship between those two numbers is the
-   whole point: the old ring showed 100% on an eight-question specialty with
-   no denominator anywhere near it. Here the denominator is the line under
-   the number it qualifies. */
-
-.an-score {
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-md);
-  overflow: hidden;
+/* ── What next ───────────────────────────────────────────────────────── */
+.wn { display: grid; gap: 10px; }
+.wn-wait { height: 380px; border-radius: 22px; background: var(--brand-paper), var(--brand); opacity: 0.5; }
+.wn-more { display: grid; gap: 10px; }
+.wn-line {
+  display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 64px; padding: 8px 16px;
+  border: 1.5px solid var(--border-color); border-radius: 16px; background: var(--surface); color: var(--text-dark);
 }
+.wn-line:hover { border-color: var(--primary-color); }
+.wn-line > svg { flex: none; color: var(--text-medium); }
+.wn-line > svg:first-child { color: var(--sx-link); }
+.wn-line span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.wn-line strong { font-size: 1rem; font-weight: 800; line-height: 1.4; }
+.wn-line small { font-size: 0.875rem; line-height: 1.45; color: var(--text-medium); }
 
-.an-score-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 20px 28px;
-  padding: 20px 20px 16px;
-}
+.an-empty { padding: 32px 22px; border-radius: 22px; background: var(--brand-paper), var(--brand); color: #fff; }
+.an-empty h2 { margin: 0 0 8px; font-size: 1.625rem; font-weight: 900; line-height: 1.35; color: #fff; }
+.an-empty p { margin: 0 0 20px; line-height: 1.7; color: var(--brand-ink); }
+.an-empty button { min-height: 52px; padding: 0 26px; border: 0; border-radius: 14px; background: #fff; color: #14309f; font: inherit; font-weight: 800; cursor: pointer; }
 
-.an-score-main { display: flex; flex-direction: column; gap: 2px; }
+/* ── The numbers ─────────────────────────────────────────────────────── */
+.an-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; margin-top: 14px; padding: 18px; border: 1px solid var(--border-light); border-radius: 20px; background: var(--surface); }
+.an-nums > div { display: flex; flex-direction: column; gap: 2px; }
+.an-nums b { font-size: 1.625rem; font-weight: 900; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.an-nums b:not([class]) { color: var(--text-dark); }
+.an-nums span { font-size: 0.875rem; line-height: 1.45; color: var(--text-medium); }
+.an-nums p { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.875rem; color: var(--text-medium); }
 
-.an-score-pct {
-  font-size: clamp(2.75rem, 2rem + 4vw, 3.75rem);
-  font-weight: 800;
-  line-height: 0.95;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-
-.an-score-main .an-score-cap {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--text-medium);
-}
-
-/* The supporting pair — exam countdown and streak. Small on purpose: they
-   are context for the score, not scores of their own. */
-.an-score-side {
-  display: flex;
-  gap: 24px;
-  margin-inline-start: auto;
-}
-
-.an-score-fig { display: flex; flex-direction: column; gap: 2px; text-align: start; }
-
-.an-score-val {
-  font-size: var(--text-xl);
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--text-dark);
-  font-variant-numeric: tabular-nums;
-}
-
-.an-score-cap {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-light);
-}
-
-/* Coverage meter — the page's single piece of non-user-triggered motion.
-   It fills once, on load, and only because the number it draws is the one
-   students misread. */
-.an-score-meter {
-  position: relative;
-  height: 10px;
-  margin: 0 20px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-
-.an-score-meter-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
-  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.an-score-cover {
-  margin: 8px 20px 18px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-light);
-}
-
-/* Focus strip — what to actually do, on a tinted foot so it reads as the
-   action end of the card rather than another statistic. */
-.an-score-acts {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 20px;
-  background: var(--surface-tint);
-  box-shadow: inset 0 1px 0 var(--border-light);
-}
-
-.an-score-act {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.an-score-act p {
-  flex: 1;
-  min-width: 180px;
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--text-dark);
-}
-
-.an-score-act p b { font-weight: 800; }
-
-.an-score-cta,
-.an-score-alt {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-}
-
-.an-score-cta {
-  border: 0;
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
-  color: #fff;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.26);
-}
-
-.an-score-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32); }
-
-.an-score-alt {
-  border: 1.5px solid var(--border-color);
-  background: var(--surface);
-  color: var(--primary-dark-ink, var(--primary-dark));
-}
-
-.an-score-alt:hover { border-color: var(--primary-color); background: var(--surface-2); }
-
-.an-score-cta:focus-visible,
-.an-score-alt:focus-visible { outline: 3px solid var(--primary-dark); outline-offset: 2px; }
-
-/* Nothing answered yet. */
-.an-score-empty { padding: 32px 22px; text-align: center; }
-.an-score-empty h2 { margin: 0 0 8px; font-size: var(--text-xl); font-weight: 800; color: var(--text-dark); }
-.an-score-empty p { margin: 0 0 18px; font-size: var(--text-sm); line-height: 1.8; color: var(--text-light); }
+/* ── Closed details ──────────────────────────────────────────────────── */
+.an-fold { margin-top: 10px; border: 1.5px solid var(--border-color); border-radius: 16px; background: var(--surface); scroll-margin-top: calc(var(--navbar-h) + 16px); }
+.an-fold > summary { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 18px; border-radius: 16px; font-size: 1.0625rem; font-weight: 800; color: var(--text-dark); cursor: pointer; list-style: none; }
+.an-fold > summary::-webkit-details-marker { display: none; }
+.an-fold > summary svg { color: var(--text-medium); transition: transform 0.15s ease; }
+.an-fold[open] > summary svg { transform: rotate(180deg); }
+.an-fold-body { padding: 0 14px 16px; }
 
 /* ── Sections ────────────────────────────────────────────────────────── */
-
-.an-main { min-width: 0; }
 
 .an-sec { margin-top: 30px; scroll-margin-top: calc(var(--navbar-h) + 16px); }
 
@@ -354,71 +208,14 @@
   color: var(--text-medium);
 }
 
-/* ── Desktop: sticky section rail beside the report ──────────────────── */
-
-.an-nav { display: none; }
-
-@media (min-width: 1024px) {
-  .an-wrapper {
-    width: 92%;
-    max-width: 1280px;
-    padding: 28px 24px 56px;
-  }
-
-  .an-layout {
-    display: grid;
-    grid-template-columns: 208px minmax(0, 1fr);
-    gap: 32px;
-    align-items: start;
-  }
-
-  .an-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    position: sticky;
-    /* --navbar-h is the single source for the app bar's height; see §3 of
-       docs/DESIGN_MAP.md. */
-    top: calc(var(--navbar-h) + 20px);
-    z-index: var(--z-sticky);
-  }
-
-  .an-nav-label {
-    margin: 0 0 8px;
-    padding-inline-start: 12px;
-    font-size: var(--text-xs);
-    font-weight: 700;
-    color: var(--text-light);
-  }
-
-  .an-nav-link {
-    display: block;
-    padding: 9px 12px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--text-medium);
-    font-family: inherit;
-    font-size: var(--text-sm);
-    font-weight: 700;
-    text-align: start;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-
-  .an-nav-link:hover { background: var(--surface-2); color: var(--text-dark); }
-
-  .an-nav-link.is-on {
-    background: var(--surface-tint);
-    color: var(--primary-dark-ink, var(--primary-dark));
-  }
-
-  .an-nav-link:focus-visible { outline: 3px solid var(--primary-light); outline-offset: 2px; }
-
-  .an-score-top { padding: 26px 26px 18px; }
-  .an-score-meter { margin-inline: 26px; }
-  .an-score-cover { margin-inline: 26px; }
-  .an-score-acts { padding: 16px 26px; }
+@media (min-width: 900px) {
+  .an-wrapper { max-width: 1264px; padding: 26px 32px 64px; }
+  .an-page-title { font-size: 2.25rem; font-weight: 900; }
+  .wn { gap: 14px; }
+  .wn-more { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  .an-nums { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); padding: 22px 26px; margin-top: 18px; }
+  .an-nums b { font-size: 2rem; }
+  .an-fold-body { padding: 0 20px 20px; }
 }
 
 /* ── Page furniture — action bar, danger zone, reset modal ───────────────
@@ -432,12 +229,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--space-3);
-    margin-top: var(--space-8);
-    padding: var(--space-4);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
+    margin-top: var(--space-6);
 }
 
 .an-wrapper .primary-button,
@@ -460,7 +252,7 @@
 
 .an-wrapper .primary-button {
     border: 0;
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    background: var(--primary-color);
     color: #fff;
     box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
 }

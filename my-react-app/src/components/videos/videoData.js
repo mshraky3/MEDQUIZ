@@ -2,7 +2,7 @@
 // and what this student has watched. Watch progress lives in this browser for
 // now; it moves to the account when the videos are published.
 import { useCallback, useEffect, useState } from 'react';
-import { loadPath } from '../summaries/pathMeta.js';
+import { homeOf, loadOutline } from '../summaries/outline/index.js';
 import { safeGetItem, safeSetItem } from '../../utils/safeStorage.js';
 import apiClient from '../../utils/apiClient.js';
 import { reportCaught, reportIssue } from '../../utils/errorTracking.js';
@@ -14,13 +14,6 @@ export const VIDEO_BASE = import.meta.env.VITE_VIDEO_BASE || '';
 
 /** Tracks whose videos are released. The others say "coming soon". */
 export const RELEASED = { medical: 'SMLE', nursing: 'SNLE', dental: 'SDLE', public_health: 'SPHLE', radiology: 'SRTLE' };
-
-// The study path also has a section for each branch of medicine (Cardiology,
-// Nephrology...). The exam has four specialties, so their videos go in Medicine.
-const HOME_OF = {
-    cardiology: 'medicine', pulmonology: 'medicine', nephrology: 'medicine', neurology: 'medicine',
-    gastroenterology: 'medicine', hematology: 'medicine', 'endocrinology-infectious': 'medicine', rheumatology: 'medicine',
-};
 
 /** Question type on the server -> the video specialty that goes with it. */
 export const VIDEO_SECTION = {
@@ -108,7 +101,7 @@ const arrange = (path, videos, exam) => {
 
     const sections = [];
     path.milestones.forEach((m) => {
-        const home = HOME_OF[m.id];
+        const home = homeOf(m.id) === m.id ? '' : homeOf(m.id);
         const lessons = m.steps
             .filter((s) => byLesson.has(s.id))
             .map((s) => ({
@@ -138,7 +131,7 @@ export function useVideoLibrary(track) {
         let alive = true;
         const exam = RELEASED[track];
         // The catalog is asked first: with storage off, no track says "coming soon".
-        Promise.all([loadCatalog(track), loadPath(track)])
+        Promise.all([loadCatalog(track), loadOutline(track)])
             .then(([videos, path]) => {
                 if (!alive) return;
                 const sections = exam ? arrange(path, videos, exam) : [];

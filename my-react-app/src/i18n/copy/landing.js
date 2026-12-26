@@ -19,7 +19,7 @@
  */
 const landingCopy = {
     ar: {
-        topbar: { account: 'حسابي', login: 'تسجيل الدخول', signup: 'ابدأ مجاناً' },
+        topbar: { exams: 'الاختبارات', account: 'حسابي', login: 'تسجيل الدخول', signup: 'ابدأ مجاناً' },
 
         heroReturning: {
             pill: 'مرحباً بعودتك',
@@ -31,6 +31,8 @@ const landingCopy = {
             primary: 'متابعة إلى حسابي',
             secondary: 'تسجيل الخروج',
         },
+        // Website only.
+        lesson: { title: 'جرّب درساً الآن', body: 'كل درس يريك الكلمات التي تدلّك على الجواب، والأخطاء الشائعة، ثم سؤالاً تجيبه بنفسك.' },
         hero: {
             // New-collection notice above the pill, shown while the December SMLE set is the freshest addition.
             newTag: 'جديد',
@@ -39,7 +41,7 @@ const landingCopy = {
             title: 'تدرّب بذكاء، واجتَز اختبار الترخيص بثقة',
             body: 'بنك أسئلة محدّث على نمط البرومترك، مع تفسيرات مكتوبة وتحليل فوري يكشف نقاط ضعفك ويرتّب أولويات مراجعتك.',
             // Website only.
-            videoTitle: ['شاهد الدرس،', 'حلّ أسئلته،', 'وادخل اختبارك واثقاً'],
+            nameTitle: ['من علامة استفهام', 'إلى إجابة'],
             videoBody: 'دروس فيديو قصيرة وبنك أسئلة لاختبارات الترخيص السعودية: SMLE وSNLE وSDLE وSPHLE وSRTLE.',
             note: '10 أسئلة وأول درس من كل تخصص مجاناً. بدون بطاقة دفع.',
             primary: 'ابدأ بـ 10 أسئلة مجانية',
@@ -61,7 +63,7 @@ const landingCopy = {
             ],
             // Rendered only when config/examDates.js has a real, verified future
             // date — otherwise ExamCountdown renders nothing.
-            pickExam: 'اختر اختبارك',
+            tryLesson: 'جرّب درساً',
             freeTopic: 'أول درس من كل تخصص مجاني',
             examCountdown: (days) => `فترة الاختبار القادمة تبدأ بعد ${days === 1 ? 'يوم واحد' : days === 2 ? 'يومين' : `${days} ${days <= 10 ? 'أيام' : 'يوماً'}`}`,
         },
@@ -315,7 +317,7 @@ const landingCopy = {
     },
 
     en: {
-        topbar: { account: 'My account', login: 'Log in', signup: 'Start free' },
+        topbar: { exams: 'Exams', account: 'My account', login: 'Log in', signup: 'Start free' },
 
         heroReturning: {
             pill: 'Welcome back',
@@ -325,6 +327,7 @@ const landingCopy = {
             primary: 'Go to my account',
             secondary: 'Log out',
         },
+        lesson: { title: 'Try a lesson now', body: 'Every lesson shows you the words that give the answer away, the usual traps, then a question to answer yourself.' },
         hero: {
             newTag: 'New',
             newSet: 'New December 2026 recall set (1 to 23 Dec) for the SMLE, plus the November sets for the SNLE and SDLE',
@@ -332,7 +335,7 @@ const landingCopy = {
             title: 'Practise smarter, and walk into your licensing exam confident',
             body: 'A question bank updated to the Prometric style, written explanations, and instant analytics that expose your weak spots and tell you what to revise next.',
             // Website only.
-            videoTitle: ['Watch the lesson,', 'answer its questions,', 'walk in ready'],
+            nameTitle: ['From question mark', 'to answer'],
             videoBody: 'Short video lessons and a question bank for the Saudi licensing exams: SMLE, SNLE, SDLE, SPHLE and SRTLE.',
             note: '10 questions and the first lesson of every topic, free. No payment card.',
             primary: 'Start with 10 free questions',
@@ -356,7 +359,7 @@ const landingCopy = {
             ],
             // Rendered only when config/examDates.js has a real, verified future
             // date — otherwise ExamCountdown renders nothing.
-            pickExam: 'Choose your exam',
+            tryLesson: 'Try a lesson',
             freeTopic: 'First lesson of every topic free',
             examCountdown: (days) => `Next exam window in ${days} day${days === 1 ? '' : 's'}`,
         },

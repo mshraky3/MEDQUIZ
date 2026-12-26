@@ -16,6 +16,7 @@ import androidTestersCopy from '../../i18n/copy/androidTesters.js';
 import { rememberAndroidReturn, hasAndroidReturn, takeAndroidReturn } from '../../utils/androidReturn.js';
 import OAuthButtons, { GOOGLE_SIGN_IN_AVAILABLE } from '../login/OAuthButtons.jsx';
 import TrackModal from '../common/TrackModal.jsx';
+import { Wordmark } from '../common/Brand.jsx';
 import '../login/Login.css';
 import './Signup.css';
 
@@ -532,6 +533,7 @@ const Signup = () => {
     return (
         <div className="login-body" dir={dir}>
             <div className="login-wrapper signup-wide">
+                <Wordmark />
                 <div className="login-card signup-short">
                     <div className="login-header">
                         {/* The free-account pill was a promotional badge repeating what

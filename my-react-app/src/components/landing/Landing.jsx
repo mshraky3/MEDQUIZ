@@ -5,6 +5,7 @@ import Icon from '../common/Icon.jsx';
 import LessonDemo from './LessonDemo.jsx';
 import TopicBoard from './TopicBoard.jsx';
 import PlayMark from './PlayMark.jsx';
+import { BrandBook, Wordmark } from '../common/Brand.jsx';
 import { Ecg, HeroStage, Scoreboard, TopicMarquee, HowItWorks } from './LandingVisuals.jsx';
 import ExamCountdown from './ExamCountdown.jsx';
 import InstallPrompt from '../common/InstallPrompt.jsx';
@@ -264,7 +265,7 @@ const Landing = () => {
       <div className={`landing-body${nd || gm ? ' has-nd' : ''}`} dir={dir} lang={lang}>
         {nd ? <WhiteFridayStrip offer={nd.offer} plans={nd.plans} /> : gm && <GoldenStrip offer={gm.offer} />}
         <header className="landing-topbar">
-          <span className="landing-brand">SQB</span>
+          <a className="landing-brand" href="#exams">{t.topbar.exams}</a>
           <div className="landing-topbar-actions">
             {/* The landing page has its own topbar (no navbar on "/"), so the
                 language switch has to live here too — it is the first thing a
@@ -309,6 +310,7 @@ const Landing = () => {
                   <span>{tr.title}</span>
                 </Link>
               )}
+              <Wordmark className="lx-name" />
               {isAuthenticated ? (
                 <>
                   <h1>
@@ -320,11 +322,7 @@ const Landing = () => {
                 </>
               ) : (
                 <>
-                  <h1>
-                    {t.hero.videoTitle.map((line, i) => (
-                      <span key={line}>{i === t.hero.videoTitle.length - 1 ? <mark>{line}</mark> : line} </span>
-                    ))}
-                  </h1>
+                  <h1><span>{t.hero.nameTitle[0]}</span> <mark>{t.hero.nameTitle[1]}</mark></h1>
                   <p className="lx-lead">{t.hero.videoBody}</p>
                 </>
               )}
@@ -342,12 +340,31 @@ const Landing = () => {
                       {t.tracks.start}
                       <Icon name="chevron-left" size={20} strokeWidth={3} className="lx-go" />
                     </Link>
-                    <a className="btn lx-btn-clear lx-pick" href="#exams">{t.hero.pickExam}</a>
+                    <a className="btn lx-btn-clear" href="#lesson"><PlayMark size={16} />{t.hero.tryLesson}</a>
                   </>
                 )}
               </div>
               {!isAuthenticated && <p className="lx-note">{t.hero.note}</p>}
               {!isAuthenticated && <ExamCountdown copy={t.hero.examCountdown} />}
+              <nav className="lx-codes" aria-label={t.tracks.title}>
+                {exams.map((e) => <Link key={e.key} to={e.page}>{e.code}</Link>)}
+              </nav>
+            </div>
+            <BrandBook className="lx-book" />
+          </div>
+          <Ecg />
+        </section>
+
+        <div className="lx-wrap">
+          <Scoreboard items={scores} lang={lang} />
+        </div>
+
+        {/* One lesson to try, before anything is asked of the visitor. */}
+        <section className="lx-band lx-lesson" id="lesson" aria-labelledby="lesson-h">
+          <div className="lx-wrap lx-lesson-grid">
+            <div className="lx-head">
+              <h2 id="lesson-h">{t.lesson.title}</h2>
+              <p>{t.lesson.body}</p>
             </div>
             <HeroStage>
               <LessonDemo t={t.demo} showCta={!isAuthenticated} onCta={trackSignupClick} />
@@ -364,12 +381,7 @@ const Landing = () => {
               </div>
             </HeroStage>
           </div>
-          <Ecg />
         </section>
-
-        <div className="lx-wrap">
-          <Scoreboard items={scores} lang={lang} />
-        </div>
 
         {/* A live offer comes first: a visitor who arrives for the occasion
             should not have to scroll past the product pitch to find it.

@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { UserContext } from '../../UserContext';
 import Icon from './Icon.jsx';
+import { Wordmark } from './Brand.jsx';
 import NotificationBell from './NotificationBell.jsx';
 import apiClient from '../../utils/apiClient.js';
 import { useCommon, useLang, LanguageToggle, LocaleLink as Link, useLocaleNavigate, formatDate } from '../../i18n';
@@ -79,7 +80,7 @@ const Navbar = () => {
   return (
     <nav className="navbar" dir={dir}>
       <div className="navbar-right">
-        <Link to={homePath} className="navbar-brand">SQB</Link>
+        <Link to={homePath} className="navbar-brand"><Wordmark /></Link>
         {user && user.username && (
           <div className={`user-menu${userMenuOpen ? ' user-menu-open' : ''}`} ref={userMenuRef}>
             <button

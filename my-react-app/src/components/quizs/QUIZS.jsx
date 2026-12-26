@@ -1,22 +1,19 @@
 import React, { useEffect, useState, useContext } from 'react';
 import apiClient from '../../utils/apiClient.js';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { track } from '@vercel/analytics';
 import './QUIZS.css';
 import './QuizsHub.css';
 
 import Icon from '../common/Icon.jsx';
-import QuizLauncher from './QuizLauncher.jsx';
+import Spinner from '../common/Spinner.jsx';
+import BankBox, { useStartQuiz } from './BankBox.jsx';
+import studyCopy from '../study/studyCopy.js';
 import ResumeCard from './ResumeCard.jsx';
 import AndroidTestersHubCard from '../landing/AndroidTestersHubCard.jsx';
 import { UserContext } from '../../UserContext';
 import { getTypeLabel } from '../../utils/typeLabels';
-import { getSourceLabel } from '../../utils/sourceLabels';
-import { telegramUrl, trackExamName } from '../../utils/telegramChannels.js';
-import { trackTelegramClick } from '../../utils/telegramClick.js';
-import { featuredSourceFor, specialtiesOf, userTrack, examLabel, trackLabel, normalizeTrack } from '../../utils/tracks.js';
-import { readQuizMode } from '../../utils/quizMode.js';
-import { bankPct, clampPct } from '../../utils/bankProgress.js';
+import { specialtiesOf, userTrack, examLabel, trackLabel, normalizeTrack } from '../../utils/tracks.js';
+import { clampPct } from '../../utils/bankProgress.js';
 import { useCopy, useLang, formatNumber } from '../../i18n';
 import quizCopy from '../../i18n/copy/quiz.js';
 import SpecialtyTabs from '../videos/SpecialtyTabs.jsx';
@@ -24,8 +21,8 @@ import VideoStage from '../videos/VideoStage.jsx';
 import videoCopy from '../videos/videoCopy.js';
 import { VIDEO_SECTION, isDone, nextUp, typeOfSection, useProgress, useVideoLibrary } from '../videos/videoData.js';
 
-// Single unified bank — see QuizLauncher.jsx.
-const SOURCE = 'MidgardGameBoy';
+// The custom quiz is its own screen, so it loads when it is opened.
+const QuizLauncher = React.lazy(() => import('./QuizLauncher.jsx'));
 
 // Below this many answered questions, an accuracy figure is noise: 100% off
 // eight questions is not a strength and 0% off two is not a weakness. Under
@@ -47,6 +44,7 @@ const QUIZS = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const t = useCopy(quizCopy).hub;
+    const tst = useCopy(studyCopy);
     const { lang, dir } = useLang();
     // Resolve id from context first so a hard refresh (no router state) still works.
     const id = user?.id || location.state?.id || location.state?.user?.id;
@@ -56,7 +54,6 @@ const QUIZS = () => {
     // (which navigates to /quizs) only actually changes anything, and can
     // hand control back to the hub, if the launcher's URL differs from it.
     const view = new URLSearchParams(location.search).get('view') === 'custom' ? 'launcher' : 'hub';
-    const openLauncher = () => navigate({ pathname: '/quizs', search: '?view=custom' });
     const [stats, setStats] = useState(null);
     const [topics, setTopics] = useState([]);
     // How many questions this student has got wrong. The review list used to
@@ -149,20 +146,8 @@ const QUIZS = () => {
 
     useEffect(() => { load(); }, [load]);
 
-    const startQuiz = (types) => {
-        try { track('hub_start_quiz', { types, source: SOURCE }); } catch (e) { /* analytics is best-effort */ }
-        // The hub's quick start skips the launcher, so it reads the saved
-        // study/exam preference directly — without this it would silently
-        // start every quick quiz in exam mode.
-        navigate('/quiz/10', { state: { id, types, source: SOURCE, timer: null, mode: readQuizMode() } });
-    };
-
-    // One tap from a collection tile to a 10-question quiz drawn from just that
-    // collection (same defaults as the quick start, different source).
-    const startQuizFrom = (source) => {
-        try { track('hub_start_source', { source }); } catch (e) { /* analytics is best-effort */ }
-        navigate('/quiz/10', { state: { id, types: 'mix', source, timer: null, mode: readQuizMode() } });
-    };
+    const start = useStartQuiz();
+    const startQuiz = (types) => start({ types });
 
     // Deliberately NOT wrapped in .quiz-selection. That class restyles bare
     // h1/p (18px body, 2.5rem bottom margins, a centred entrance animation)
@@ -171,7 +156,7 @@ const QUIZS = () => {
     // half again too large under 40px of dead space. The launcher owns its
     // page now; see .ql-page in QuizLauncher.css.
     if (view === 'launcher') {
-        return <QuizLauncher id={id} contentStatus={content} />;
+        return <React.Suspense fallback={<Spinner fullScreen />}><QuizLauncher id={id} contentStatus={content} /></React.Suspense>;
     }
 
     // Usernames are often full email addresses. Take the local part first,
@@ -223,15 +208,6 @@ const QUIZS = () => {
     const fmt = (n) => formatNumber(n, lang);
     // Forward is leftwards in Arabic.
     const arrow = dir === 'rtl' ? 'chevron-left' : 'chevron-right';
-
-    // The collections this track can practise from, straight from the server.
-    const sources = Array.isArray(content?.selectableSources) ? content.selectableSources : [];
-    const featuredSource = sources.find((x) => x.key === featuredSourceFor(myTrack)) || null;
-    const otherSources = sources.filter((x) => x !== featuredSource);
-    // "December 2026 Recalls (1–20 Dec)": the dates go on the second line.
-    const [recallName, recallDates] = featuredSource
-        ? getSourceLabel(featuredSource.key, lang).replace(/\)$/, '').split(' (')
-        : [];
 
     // The folder opens where they left off: the specialty of the video to
     // continue, or, on a track without videos yet, the one that needs work.
@@ -299,60 +275,7 @@ const QUIZS = () => {
             )}
 
             {/* Everything that starts questions lives in this one box. */}
-            <section className="h-bank" aria-labelledby="h-bank-t">
-                <div className="h-title">
-                    <h2 id="h-bank-t">{t.bankTitle}</h2>
-                    {content && !bankEmpty && <span>{t.bankDone(fmt(bankPct(content)))}</span>}
-                </div>
-                <div className={`h-starts${featuredSource && !bankEmpty ? ' has-recall' : ''}`}>
-                    {/* The newest recalls: the exam's own words, so marker yellow. */}
-                    {featuredSource && !bankEmpty && (
-                        <button type="button" className="h-recall" onClick={() => startQuizFrom(featuredSource.key)}>
-                            <span className="h-recall-text">
-                                <strong><bdi>{recallName}</bdi></strong>
-                                <span>
-                                    <b>{doneNote(clampPct(featuredSource.completedPct))}</b>
-                                    {recallDates && <bdi>{recallDates}</bdi>}
-                                </span>
-                                <span className="h-meter" aria-hidden="true"><i style={{ width: `${clampPct(featuredSource.completedPct)}%` }} /></span>
-                            </span>
-                            <span className="h-recall-go">{t.recallStart}<Icon name={arrow} size={18} aria-hidden="true" /></span>
-                        </button>
-                    )}
-                    <button type="button" className="h-quick" onClick={() => startQuiz('mix')} disabled={bankEmpty}>
-                        <Icon name="zap" size={26} aria-hidden="true" />
-                        <span><strong>{t.quickShort}</strong><small>{bankEmpty ? t.unavailable : t.quickStartHint}</small></span>
-                        <Icon name={arrow} size={20} aria-hidden="true" />
-                    </button>
-                    <button type="button" className="h-custom" onClick={openLauncher} disabled={bankEmpty}>
-                        <Icon name="settings" size={22} aria-hidden="true" />
-                        <span><strong>{t.customShort}</strong><small>{t.customHint}</small></span>
-                    </button>
-                    <button type="button" className="h-wrong" onClick={() => navigate('/wrong-questions')}>
-                        <Icon name="x-circle" size={22} aria-hidden="true" />
-                        <span><strong>{t.wrongShort}</strong><small>{wrongCount === null ? '\u00a0' : wrongCount > 0 ? t.wrongWaiting(fmt(wrongCount)) : t.wrongNone}</small></span>
-                    </button>
-                </div>
-
-                {/* Every other collection, with how much of it is finished. One
-                    tap starts ten questions from it, like the big one above. */}
-                {!bankEmpty && sources.length > 1 && otherSources.length > 0 && (
-                    <div className="h-sources">
-                        <h3>{t.otherCollections}</h3>
-                        <ul>
-                            {otherSources.map((s) => (
-                                <li key={s.key}>
-                                    <button type="button" onClick={() => startQuizFrom(s.key)}>
-                                        <bdi>{getSourceLabel(s.key, lang)}</bdi>
-                                        <b>{doneNote(clampPct(s.completedPct))}</b>
-                                        <span className="h-meter" aria-hidden="true"><i style={{ width: `${clampPct(s.completedPct)}%` }} /></span>
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
-            </section>
+            <BankBox content={content} wrongCount={wrongCount} />
 
             <section className="h-study folder" aria-labelledby="h-study-t">
                 <h2 id="h-study-t">{t.specialtyTitle}</h2>
@@ -430,25 +353,11 @@ const QUIZS = () => {
                 )}
             </section>
 
-            <nav className="h-more">
-                <button type="button" onClick={() => navigate('/summaries')}>
-                    <Icon name="book-open" size={21} aria-hidden="true" />
-                    <span>{t.stepSummariesTitle}</span>
-                    <Icon name={arrow} size={18} aria-hidden="true" />
-                </button>
-                {trackExamName(myTrack) && (
-                    <a
-                        href={telegramUrl(myTrack)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackTelegramClick(myTrack, 'study_home')}
-                    >
-                        <Icon name="telegram" size={21} aria-hidden="true" />
-                        <span>{t.telegramCtaTitle}</span>
-                        <Icon name={arrow} size={18} aria-hidden="true" />
-                    </a>
-                )}
-            </nav>
+            <Link className="h-lessons" to="/summaries">
+                <Icon name="book-open" size={26} aria-hidden="true" />
+                <span><strong>{tst.title}</strong><small>{hasVideos ? tst.sub : tst.subNoVideo}</small></span>
+                <Icon name={arrow} size={22} aria-hidden="true" />
+            </Link>
 
             {/* Android testers offer: one line, after everything to study. */}
             <AndroidTestersHubCard key={id} accountId={id} />

@@ -20,6 +20,7 @@ import '@fontsource/cairo/700.css'
 import '@fontsource/cairo/800.css'
 import '@fontsource/cairo/900.css'
 import './index.css'
+import './theme/brand.css';
 // The dark-theme migration layer: one token per colour that changes in dark.
 // Light values equal the colours they replaced (see the file's header).
 import './theme/palette.css'
@@ -98,8 +99,8 @@ const TempLinks = lazy(() => import('./components/ADD/TempLinks.jsx'));
 const QuestionReports = lazy(() => import('./components/ADD/QuestionReports.jsx'));
 const SuccessStoriesAdmin = lazy(() => import('./components/ADD/SuccessStoriesAdmin.jsx'));
 const ForgotPassword = lazy(() => import('./components/login/ForgotPassword'));
-const SummariesPage = lazy(() => import('./components/summaries/SummariesPage.jsx'));
-const VideosPage = lazy(() => import('./components/videos/VideosPage.jsx'));
+// Lessons, videos and their questions, on one page.
+const StudyPage = lazy(() => import('./components/study/StudyPage.jsx'));
 const WatchPage = lazy(() => import('./components/videos/WatchPage.jsx'));
 const Subscribe = lazy(() => import('./components/subscribe/Subscribe.jsx'));
 const PaymentCallback = lazy(() => import('./components/subscribe/PaymentCallback.jsx'));
@@ -262,10 +263,10 @@ const router = createBrowserRouter([{
   withBoundary('/exam', <RequireAuth>{lazyEl(<ExamModePage />)}</RequireAuth>),
   authed('/analysis', <Analysis />),
   authed('/wrong-questions', <WrongQuestions />),
-  authed('/videos', <VideosPage />),
+  authed('/videos', <StudyPage />),
   authed('/videos/:videoId', <WatchPage />),
-  authed('/summaries', <SummariesPage />),
-  authed('/summaries/:slug', <SummariesPage />),
+  authed('/summaries', <StudyPage />),
+  authed('/summaries/:slug', <StudyPage />),
   // Checkout and its result page get the same treatment as login/signup above:
   // a footer full of site links is a page-height of scroll appended to a form
   // someone is mid-payment on. These two were the only transaction pages that

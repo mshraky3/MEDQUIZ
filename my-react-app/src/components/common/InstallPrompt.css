@@ -36,7 +36,7 @@
   height: 40px;
   border-radius: 12px;
   color: #fff;
-  background: linear-gradient(135deg, var(--primary-light, #3b82f6), var(--primary-color, #2563eb));
+  background: var(--primary-color);
 }
 
 .install-banner-text {
@@ -71,7 +71,7 @@
   font-weight: 800;
   font-size: var(--text-sm, 0.875rem);
   color: #fff;
-  background: linear-gradient(135deg, var(--primary-light, #3b82f6), var(--primary-color, #2563eb));
+  background: var(--primary-color);
   border: none;
   border-radius: 999px;
   cursor: pointer;

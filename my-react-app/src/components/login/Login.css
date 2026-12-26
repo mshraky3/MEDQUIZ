@@ -84,9 +84,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 10% 20%, var(--bg-3b82f6-a080), transparent 30%),
-    radial-gradient(circle at 85% 10%, var(--bg-6366f1-a090), transparent 25%),
-    linear-gradient(145deg, var(--bg) 0%, var(--surface) 60%, var(--surface) 100%);
+  background: var(--brand-paper), var(--brand);
   color: var(--text);
   /* Was a hardcoded 'Inter' stack. --font-family-primary switches to Cairo on
      html[lang="ar"] (index.css), so hardcoding Inter here meant the Arabic
@@ -95,6 +93,9 @@
   font-family: var(--font-family-primary);
   padding: 24px 20px;
 }
+
+/* The name above the card, on the brand's own surface. */
+.login-body .sqb-name { display: flex; justify-content: center; margin-block-end: 18px; font-size: 64px; color: #fff; }
 
 .login-wrapper {
   width: 100%;
@@ -112,7 +113,6 @@
   border-radius: 24px;
   padding: 36px;
   box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
   animation: login-scale-in 0.35s ease-out;
 }
 
@@ -314,7 +314,7 @@ h1.login-title {
      pages that do not use .login-body as their root (GroupsPage, AccountPage),
      where an unresolvable var() would make the whole background transparent
      under white text. */
-  background: linear-gradient(135deg, var(--accent, #3b82f6), var(--accent-strong, #2563eb));
+  background: var(--primary-color);
   color: #ffffff;
   border: none;
   box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
@@ -671,7 +671,7 @@ h1.login-title {
 
 .popup-btn.try-free {
   width: 100%;
-  background: linear-gradient(135deg, var(--accent, #3b82f6), var(--accent-strong, #2563eb));
+  background: var(--primary-color);
   color: #ffffff;
   border-color: transparent;
   box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);

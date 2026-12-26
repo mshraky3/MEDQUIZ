@@ -7,6 +7,7 @@ import { trackTelegramClick } from '../../utils/telegramClick.js';
 
 import { SHOW_GROUP_PLANS } from '../../config/features.js';
 import Icon from './Icon.jsx';
+import { Wordmark } from './Brand.jsx';
 import { useCommon, useLang, LanguageToggle, LocaleLink as Link } from '../../i18n';
 import storiesData from '../../seo/data/successStories.json';
 import './Footer.css';
@@ -75,7 +76,7 @@ const Footer = () => {
           <div className="footer-brand">
             {/* The product name is "SQB" in both languages —
                 it is the brand. */}
-            <span className="footer-logo"><Icon name="book-open" size={18} /> SQB</span>
+            <span className="footer-logo"><Wordmark /></span>
             <p className="footer-tagline">{t.footer.tagline}</p>
           </div>
 

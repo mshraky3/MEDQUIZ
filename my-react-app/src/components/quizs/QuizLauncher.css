@@ -20,9 +20,7 @@
 .ql-page {
     min-height: 100%;
     flex: 1 0 auto;
-    background: radial-gradient(circle at 10% 20%, var(--bg-3b82f6-a080), transparent 30%),
-        radial-gradient(circle at 85% 10%, var(--bg-104eb9-a090), transparent 25%),
-        linear-gradient(145deg, var(--bg) 0%, var(--surface) 60%, var(--surface) 100%);
+    background: var(--bg);
 }
 
 .ql {
@@ -449,7 +447,7 @@
     padding: 12px 24px;
     border: 0;
     border-radius: 999px;
-    background: linear-gradient(135deg, var(--primary-color, #2563eb), var(--primary-dark, #1d4ed8));
+    background: var(--primary-color);
     color: #fff;
     font-family: inherit;
     font-size: var(--text-base, 1rem);

@@ -115,7 +115,6 @@ const Suggestions = () => {
             <div className="suggestions-card">
                 {/* Header */}
                 <div className="suggestions-header">
-                    <div className="header-icon"><Icon name="lightbulb" size={32} /></div>
                     <h1>{t.title}</h1>
                     <p>{t.subtitle}</p>
                 </div>

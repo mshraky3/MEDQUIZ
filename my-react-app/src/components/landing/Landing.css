@@ -99,7 +99,7 @@ html[dir="ltr"] .lx-go { transform: scaleX(-1); }
   position: sticky; top: 0; z-index: var(--z-navbar); display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%;
   padding: 8px max(16px, calc((100% - 1136px) / 2)); background: var(--lx-cobalt); color: #fff;
 }
-.landing-brand { font-size: 28px; font-weight: 900; line-height: 1; color: #fff; }
+.landing-brand { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 800; color: #fff; text-decoration: none; }
 .landing-topbar-actions { display: flex; align-items: center; gap: 8px; }
 .landing-body .topbar-btn.btn { min-width: 0; min-height: 44px; padding: 8px 14px; border-radius: 999px; font-size: 14px; box-shadow: none; }
 .landing-body .btn.ghost.topbar-btn { background: transparent; border-color: transparent; color: #fff; }
@@ -113,10 +113,7 @@ html[dir="ltr"] .lx-go { transform: scaleX(-1); }
 /* ----------------------------------------------------------------- hero -- */
 .lx-hero {
   position: relative; isolation: isolate; overflow: clip; padding-block: 20px 104px; color: #fff;
-  background:
-    radial-gradient(70% 55% at 88% 22%, rgba(56, 132, 255, 0.85), transparent 70%),
-    radial-gradient(60% 50% at 8% 88%, rgba(112, 56, 220, 0.75), transparent 70%),
-    var(--lx-cobalt);
+  background: var(--lx-cobalt);
 }
 /* The paper a heart trace is printed on. */
 .lx-hero::before, .lx-close::before {
@@ -129,13 +126,29 @@ html[dir="ltr"] .lx-go { transform: scaleX(-1); }
 .lx-ecg path { stroke-dasharray: 1; animation: lx-draw 3s cubic-bezier(0.4, 0.1, 0.3, 1) 0.3s both; }
 @keyframes lx-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-.lx-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
-.lx-hero h1 { margin: 0; font-size: min(42px, 9.1vw); font-weight: 900; line-height: 1.14; color: #fff; }
-/* Three short steps, one per line; the last is what the student is after. */
-.lx-hero h1 > span { display: block; }
-.lx-hero h1 mark { display: inline; line-height: 1.5; }
-.lx-hero h1 > span:last-child { margin-block-start: 8px; }
-html[lang="ar"] .lx-hero h1 { line-height: 1.4; }
+.lx-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.lx-hero h1 { margin: 0; font-size: min(34px, 7.1vw); font-weight: 900; line-height: 1.14; color: #fff; }
+.lx-hero h1 mark { display: inline-block; line-height: 1.35; }
+/* The name is the picture: as wide as a phone allows. */
+.lx-name { display: flex; margin-block-end: 14px; font-size: min(150px, 38vw); color: #fff; }
+[dir='rtl'] .lx-name { justify-content: flex-end; } /* the name is always left to right: this is the right edge */
+.lx-book { display: block; width: min(170px, 44vw); margin-inline: auto; order: -1; }
+.bk-ask circle { fill: var(--lx-cobalt); stroke: #fff; }
+.bk-ask text { fill: #fff; font: 900 30px 'Inter', sans-serif; }
+.bk-yes circle { fill: var(--mk); stroke: var(--mk); }
+.bk-yes path { stroke: var(--mk-ink); }
+/* The questions turn into answers, once. */
+.bk-yes { transform-box: fill-box; transform-origin: center; animation: lx-tick 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) calc(0.3s + var(--i) * 0.09s) backwards; }
+@keyframes lx-tick { from { transform: scale(0.2); opacity: 0; } }
+.lx-codes { display: flex; gap: 6px; margin-block-start: 14px; }
+.lx-codes a { flex: 0 1 70px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); color: #fff; font: 800 13px/1 'Inter', sans-serif; text-decoration: none; }
+.lx-codes a:hover { background: rgba(255, 255, 255, 0.26); }
+.lx-codes a:focus-visible, .landing-brand:focus-visible { outline: 3px solid var(--mk); outline-offset: 2px; }
+.lx-lesson { padding-block-end: 24px; }
+.lx-lesson-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.lx-lesson .lx-head { margin-block-end: 20px; }
+
+html[lang="ar"] .lx-hero h1 { line-height: 1.5; }
 .lx-lead { margin: 16px 0 0; max-width: 46ch; font-size: 17px; line-height: 1.65; color: #e3e9ff; }
 .lx-hero .lx-cta { margin-block-start: 24px; }
 .lx-hero .lx-cta .btn { min-height: 58px; padding-inline: 26px; font-size: 18px; }
@@ -407,6 +420,7 @@ html[lang="ar"] .lx-hero h1 { line-height: 1.4; }
 .lx-compare ~ .lx-cta { justify-content: center; }
 
 @media (max-width: 767px) {
+  .lx-hero .lx-cta .btn { flex: 1 1 0; padding-inline: 12px; font-size: 17px; }
   /* Each row becomes a card: its name, what SQB does, then the other two. */
   .lx-compare, .lx-compare tbody { display: block; }
   .lx-compare thead { display: none; }
@@ -494,9 +508,7 @@ html[lang="ar"] .lx-hero h1 { line-height: 1.4; }
   }
   .mobile-cta.is-on { visibility: visible; transform: none; }
   .mobile-cta .btn { width: 100%; }
-  .lx-hero .lx-cta .btn, .lx-close .lx-cta .btn { flex: 1 1 100%; }
-  /* One button on the first screen, so the sample lesson starts sooner; the exam cards are a swipe away. */
-  .landing-body .lx-hero .lx-cta .lx-pick { display: none; }
+  .lx-close .lx-cta .btn { flex: 1 1 100%; }
 }
 
 /* ----------------------------------------------------------------- wide -- */
@@ -515,7 +527,10 @@ html[lang="ar"] .lx-hero h1 { line-height: 1.4; }
   .lx-head { margin-block-end: 44px; }
   .lx-hero { padding-block: 40px 140px; }
   .lx-news { font-size: 14px; }
-  .lx-hero h1 { font-size: min(60px, 7vw); }
+  .lx-hero h1 { font-size: 34px; }
+  .lx-name { font-size: 170px; }
+  .lx-hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; }
+  .lx-book { order: 0; width: 100%; max-width: 520px; }
   .lx-exam { flex-basis: calc(33.333% - 10px); }
   .ld { padding: 14px; }
   .ld-slide { padding: 24px; }
@@ -567,8 +582,10 @@ html[lang="ar"] .lx-hero h1 { line-height: 1.4; }
 
 @media (min-width: 1024px) {
   .lx-hero { padding-block: 40px 136px; }
-  .lx-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-  .lx-hero h1 { font-size: min(56px, 4.3vw); }
+  .lx-hero-grid { gap: 56px; }
+  .lx-hero h1 { font-size: 42px; }
+  .lx-name { font-size: 210px; margin-block-end: 18px; }
+  .lx-lesson-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 56px; align-items: center; }
   .lx-lead { font-size: 19px; }
   .ld-slide { min-height: 396px; }
   .lx-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }

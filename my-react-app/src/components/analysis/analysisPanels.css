@@ -404,7 +404,7 @@
     .ap-tbl-head,
     .ap-tbl-row {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 76px minmax(120px, 210px) auto;
+        grid-template-columns: minmax(0, 1fr) 76px minmax(120px, 1.4fr) auto;
         grid-template-areas: "name acc cov go";
         gap: 14px;
     }

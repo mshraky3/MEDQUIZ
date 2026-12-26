@@ -5,7 +5,7 @@
     gap: var(--space-4, 1rem);
     flex-wrap: wrap;
     padding: 0.6rem 1rem;
-    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    background: var(--primary-color);
     color: #fff;
 }
 

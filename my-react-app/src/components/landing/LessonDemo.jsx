@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { LocaleLink as Link } from '../../i18n';
 import { safeTrack } from '../../utils/analytics.js';
 import PlayMark from './PlayMark.jsx';
@@ -42,12 +42,15 @@ const LessonDemo = ({ t, showCta, onCta }) => {
     const picked = OPTIONS.find((o) => o.key === chosen);
     const answered = scene === 'question' && picked;
 
-    // Shortly after the page opens, the clue words light up one by one, the way
-    // the lessons teach them. Once; the answer stays the visitor's to give.
+    // When it comes into view, the clue words light up one by one, the way the
+    // lessons teach them. Once; the answer stays the visitor's to give.
     const [live, setLive] = useState(false);
+    const box = useRef(null);
     useEffect(() => {
-        const timer = setTimeout(() => setLive(true), 1400);
-        return () => clearTimeout(timer);
+        if (typeof IntersectionObserver === 'undefined') { setLive(true); return undefined; }
+        const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setLive(true); io.disconnect(); } }, { threshold: 0.5 });
+        io.observe(box.current);
+        return () => io.disconnect();
     }, []);
 
     const choose = (option) => {
@@ -57,7 +60,7 @@ const LessonDemo = ({ t, showCta, onCta }) => {
     };
 
     return (
-        <figure className="ld" aria-label={t.look}>
+        <figure className="ld" ref={box} aria-label={t.look}>
             <div className="ld-top">
                 <span className="ld-label"><PlayMark />{t.label}</span>
                 <span className="ld-exam" dir="ltr">SMLE: Pericardium and Aorta</span>
