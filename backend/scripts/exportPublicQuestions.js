@@ -24,6 +24,15 @@
  *   node scripts/exportPublicQuestions.js --apply                # write the file
  *   node scripts/exportPublicQuestions.js --per-specialty 30 --apply
  *
+ * After questions were CORRECTED in the bank (the usual way a public page goes
+ * stale), update the published ones without picking the sample again:
+ *   node scripts/exportPublicQuestions.js --refresh              # dry run
+ *   node scripts/exportPublicQuestions.js --refresh --apply      # rewrite the file
+ * It keeps every id, slug, order, track, specialty and source, reads the wording,
+ * options, key and explanation again, drops questions that are now 'hidden', and
+ * stops if a key matches none of the options. A plain re-run cannot do this: a
+ * corrected explanation shorter than the minimum would take its page down.
+ *
  * Refreshing only the numbers (the usual case after new collections are added):
  *   node scripts/exportPublicQuestions.js --totals-only          # dry run
  *   node scripts/exportPublicQuestions.js --totals-only --apply  # rewrite bankTotal + collections only
@@ -52,6 +61,7 @@ const arg = (name, fallback) => {
 };
 const APPLY = args.includes('--apply');
 const TOTALS_ONLY = args.includes('--totals-only');
+const REFRESH = args.includes('--refresh');
 const PER_SPECIALTY = Math.max(1, Number(arg('per-specialty', 24)));
 // Every question in the bank has an explanation, but a 120-character one makes
 // a thin page — exactly the kind Google already refused to index here. 500 is
@@ -103,6 +113,24 @@ function headline(stem) {
     return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:]$/, '')}…`;
 }
 
+/**
+ * The parts of a public entry that come straight from the bank row, or null when
+ * the stored key matches none of the four options.
+ */
+function publicContent(row) {
+    const options = [row.option1, row.option2, row.option3, row.option4];
+    const correctIndex = options.findIndex(
+        (o) => String(o).trim() === String(row.correct_option).trim()
+    );
+    if (correctIndex === -1) return null;
+    return {
+        stem: row.question_text.trim(),
+        options: options.map((o) => String(o).trim()),
+        correctIndex,
+        explanation: row.explanation.trim(),
+    };
+}
+
 // Soft-start tracks have no public question pages yet.
 const NO_PUBLIC_PAGES = new Set(['radiology', 'public_health']);
 
@@ -121,8 +149,8 @@ const SPECIALTIES = Object.values(TRACKS)
  * its own query (every row except the removed 'hidden' ones, the same figure
  * /api/public/stats reports).
  */
-async function loadTotals() {
-    const { rows: collectionRows } = await db.query(
+async function loadTotals(conn = db) {
+    const { rows: collectionRows } = await conn.query(
         `SELECT q.track, s AS source, count(*)::int AS total
            FROM questions q, unnest(COALESCE(q.sources, ARRAY[q.source])) AS s
           WHERE s IS NOT NULL
@@ -130,8 +158,22 @@ async function loadTotals() {
           GROUP BY 1, 2
           ORDER BY 1, 3 DESC`
     );
-    const { rows: [bank] } = await db.query("SELECT count(*)::int AS n FROM questions WHERE track IS DISTINCT FROM 'hidden'");
+    const { rows: [bank] } = await conn.query("SELECT count(*)::int AS n FROM questions WHERE track IS DISTINCT FROM 'hidden'");
     return { collectionRows, bankTotal: bank.n };
+}
+
+/** Collection sizes next to how many of each are in the published set. */
+function withPublishedCounts(collectionRows, questions) {
+    const publishedPerSource = questions.reduce((acc, q) => {
+        acc[q.source] = (acc[q.source] || 0) + 1;
+        return acc;
+    }, {});
+    return collectionRows.map((row) => ({
+        source: row.source,
+        track: row.track,
+        total: row.total,
+        published: publishedPerSource[row.source] || 0,
+    }));
 }
 
 /** Rewrite only bankTotal + collections, leaving the published questions untouched. */
@@ -140,16 +182,7 @@ async function refreshTotalsOnly() {
     const existing = JSON.parse(fs.readFileSync(OUT_PATH, 'utf8'));
     const { collectionRows, bankTotal } = await loadTotals();
 
-    const publishedPerSource = existing.questions.reduce((acc, q) => {
-        acc[q.source] = (acc[q.source] || 0) + 1;
-        return acc;
-    }, {});
-    const collections = collectionRows.map((row) => ({
-        source: row.source,
-        track: row.track,
-        total: row.total,
-        published: publishedPerSource[row.source] || 0,
-    }));
+    const collections = withPublishedCounts(collectionRows, existing.questions);
     const payload = {
         ...existing,
         generatedAt: new Date().toISOString().slice(0, 10),
@@ -170,6 +203,85 @@ async function refreshTotalsOnly() {
     console.log(`\nWrote ${OUT_PATH}`);
 }
 
+/**
+ * Bring the published questions up to date with the bank WITHOUT re-sampling,
+ * so no indexed URL appears, moves or disappears (except a hidden question's).
+ */
+async function refreshPublished() {
+    if (!fs.existsSync(OUT_PATH)) throw new Error(`Nothing to refresh: ${OUT_PATH} does not exist`);
+    const existing = JSON.parse(fs.readFileSync(OUT_PATH, 'utf8'));
+
+    const client = await db.connect();
+    let rows;
+    let totals;
+    try {
+        await client.query('BEGIN READ ONLY');
+        ({ rows } = await client.query(
+            `SELECT id, track, question_text, option1, option2, option3, option4,
+                    correct_option, explanation
+               FROM questions
+              WHERE id = ANY($1::int[])`,
+            [existing.questions.map((q) => q.id)]
+        ));
+        totals = await loadTotals(client);
+    } finally {
+        await client.query('ROLLBACK').catch(() => {});
+        client.release();
+    }
+
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const questions = [];
+    const changed = [];
+    const dropped = [];
+
+    for (const published of existing.questions) {
+        const row = byId.get(published.id);
+        // Questions are retired by hiding them, never deleted. A missing row
+        // means something else is wrong (the stale database, most likely).
+        if (!row) throw new Error(`q${published.id} is not in this database`);
+        if (row.track === 'hidden') {
+            dropped.push(published.id);
+            continue;
+        }
+        const required = [row.question_text, row.option1, row.option2, row.option3, row.option4, row.explanation];
+        if (required.some((value) => !String(value ?? '').trim())) {
+            throw new Error(`q${published.id}: the stem, an option or the explanation is empty`);
+        }
+        const content = publicContent(row);
+        if (!content) throw new Error(`q${published.id}: correct_option matches none of the four options`);
+
+        const next = {
+            ...published,
+            headline: content.stem === published.stem ? published.headline : headline(content.stem),
+            ...content,
+        };
+        const fields = ['stem', 'options', 'correctIndex', 'explanation']
+            .filter((f) => JSON.stringify(next[f]) !== JSON.stringify(published[f]));
+        if (fields.length) changed.push(`  q${published.id}: ${fields.join(', ')}`);
+        questions.push(next);
+    }
+
+    const payload = {
+        ...existing,
+        generatedAt: new Date().toISOString().slice(0, 10),
+        count: questions.length,
+        bankTotal: totals.bankTotal,
+        collections: withPublishedCounts(totals.collectionRows, questions),
+        questions,
+    };
+
+    console.log(changed.join('\n'));
+    console.log(`\nchanged: ${changed.length}  dropped (hidden): ${dropped.length ? dropped.join(', ') : 'none'}  published: ${existing.questions.length} -> ${questions.length}`);
+    console.log(`bankTotal: ${existing.bankTotal} -> ${totals.bankTotal}`);
+
+    if (!APPLY) {
+        console.log(`\nDRY RUN — nothing written. Re-run with --apply to write:\n  ${OUT_PATH}`);
+        return;
+    }
+    fs.writeFileSync(OUT_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+    console.log(`\nWrote ${OUT_PATH}`);
+}
+
 async function main() {
     console.log(`Database host: ${process.env.DBHOST || '(not set)'}`);
     const onSupabase = /\.supabase\.(com|co)$/.test(process.env.DBHOST || '');
@@ -179,6 +291,8 @@ async function main() {
             + 'set the production DB* variables in the shell for this command (or pass --allow-any-host).'
         );
     }
+    if (REFRESH && TOTALS_ONLY) throw new Error('Use --refresh or --totals-only, not both (--refresh updates the totals too).');
+    if (REFRESH) return refreshPublished();
     if (TOTALS_ONLY) return refreshTotalsOnly();
 
     const picked = [];
@@ -208,14 +322,11 @@ async function main() {
         );
 
         for (const row of rows) {
-            const options = [row.option1, row.option2, row.option3, row.option4];
-            const correctIndex = options.findIndex(
-                (o) => String(o).trim() === String(row.correct_option).trim()
-            );
+            const content = publicContent(row);
             // A question whose stored answer does not match any of its four
             // options would publish a page that teaches the wrong thing. Skip
             // it and say so, rather than guessing which option was meant.
-            if (correctIndex === -1) {
+            if (!content) {
                 report.push(`  ! skipped q${row.id}: correct_option matches none of the four options`);
                 continue;
             }
@@ -228,10 +339,7 @@ async function main() {
                 specialtyLabelEn: specialty.labelEn,
                 specialtyLabelAr: specialty.labelAr,
                 headline: headline(row.question_text),
-                stem: row.question_text.trim(),
-                options: options.map((o) => String(o).trim()),
-                correctIndex,
-                explanation: row.explanation.trim(),
+                ...content,
                 source: row.source || null,
             });
         }
@@ -250,16 +358,7 @@ async function main() {
     // the only place they can come from without giving the web build a
     // database connection.
     const { collectionRows, bankTotal } = await loadTotals();
-    const publishedPerSource = picked.reduce((acc, q) => {
-        acc[q.source] = (acc[q.source] || 0) + 1;
-        return acc;
-    }, {});
-    const collections = collectionRows.map((row) => ({
-        source: row.source,
-        track: row.track,
-        total: row.total,
-        published: publishedPerSource[row.source] || 0,
-    }));
+    const collections = withPublishedCounts(collectionRows, picked);
 
     const payload = {
         generatedAt: new Date().toISOString().slice(0, 10),

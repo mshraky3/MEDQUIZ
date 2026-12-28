@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-28",
   "perSpecialty": 24,
   "minExplanation": 500,
   "count": 240,
-  "bankTotal": 18632,
+  "bankTotal": 18627,
   "collections": [
     {
       "source": "DentalExplained",
@@ -32,13 +32,13 @@
     {
       "source": "MedicalSeptemberRecall",
       "track": "medical",
-      "total": 3462,
+      "total": 3461,
       "published": 0
     },
     {
       "source": "MedicalDecemberRecall",
       "track": "medical",
-      "total": 2680,
+      "total": 2679,
       "published": 0
     },
     {
@@ -68,7 +68,7 @@
     {
       "source": "MedicalConfirmed",
       "track": "medical",
-      "total": 1100,
+      "total": 1098,
       "published": 34
     },
     {
@@ -80,13 +80,13 @@
     {
       "source": "NursingConfirmed",
       "track": "nursing",
-      "total": 1513,
+      "total": 1512,
       "published": 118
     },
     {
       "source": "NursingRecall",
       "track": "nursing",
-      "total": 737,
+      "total": 736,
       "published": 0
     },
     {
@@ -209,8 +209,8 @@
       "specialty": "medicine",
       "specialtyLabelEn": "Medicine",
       "specialtyLabelAr": "الباطنة",
-      "headline": "Epileptic mother on lamotrigine , she didn't have a seizure attack since 6 months, didn't have baby with NTD…",
-      "stem": "Epileptic mother on lamotrigine , she didn't have a seizure attack since 6 months, didn't have baby with NTD , but her cousin had baby with spina bifida",
+      "headline": "Epileptic mother on lamotrigine, she didn't have a seizure attack since 6 months, didn't have baby with NTD…",
+      "stem": "Epileptic mother on lamotrigine, she didn't have a seizure attack since 6 months, didn't have baby with NTD, but her cousin had baby with spina bifida",
       "options": [
         "5mg folic acid during pregnancy",
         "5 mg folic 3-6 months before pregnancy",
@@ -267,7 +267,7 @@
       "specialtyLabelEn": "Medicine",
       "specialtyLabelAr": "الباطنة",
       "headline": "A 45-year-old woman presented with 9-months history of worsening dysphagia for both solid and liquid.",
-      "stem": "A 45-year-old woman presented with 9-months history of worsening dysphagia for both solid and liquid. Recently she had episodes of ill defined central chest discomfort and nocturnal cough. Clinical examination was unremarkable (see lab results). Test Result Normal Values RBC 5 4.7-6.1 x 1012/L (Male) 4.2-5.4 x 1012/L (Female) Hb 11.8 130-170 g/L. (Male) 120-160 g/L (Female) Platelets count 300 150-400 x 109/L WBC 7 4.5-10.5 x 109/L ESR 13 2-10 mm/h (Male) 3-15 mm/h (Female) Which of the following is the most likely diagnosis?",
+      "stem": "A 45-year-old woman presented with 9-months history of worsening dysphagia for both solid and liquid. Recently she had episodes of ill defined central chest discomfort and nocturnal cough. Clinical examination was unremarkable (see lab results). Test Result Normal Values RBC 5 4.7-6.1 x 10^12/L (Male) 4.2-5.4 x 10^12/L (Female) Hb 11.8 130-170 g/L. (Male) 120-160 g/L (Female) Platelets count 300 150-400 x 10^9/L WBC 7 4.5-10.5 x 10^9/L ESR 13 2-10 mm/h (Male) 3-15 mm/h (Female) Which of the following is the most likely diagnosis?",
       "options": [
         "Achalasia",
         "Esophageal web",
@@ -286,15 +286,15 @@
       "specialtyLabelEn": "Medicine",
       "specialtyLabelAr": "الباطنة",
       "headline": "A 31-year-old woman is evaluated because of daily wheezing and breathlessness that limit her activities…",
-      "stem": "A 31-year-old woman is evaluated because of daily wheezing and breathlessness that limit her activities several times a week. Medical history is otherwise unremarkable. She has never smoked. She is diagnosed with moderate persistent asthma. In addition to a short-acting 32-agonist, which of the following is the most appropriate treatment?",
+      "stem": "A 31-year-old woman is evaluated because of daily wheezing and breathlessness that limit her activities several times a week. Medical history is otherwise unremarkable. She has never smoked. She is diagnosed with moderate persistent asthma. In addition to a short-acting B2-agonist, which of the following is the most appropriate treatment?",
       "options": [
         "Add a low-dose inhaled corticosteroid and long-acting B2-agonist",
         "Add a low-dose inhaled corticosteroid",
         "Add a leukotriene antagonist",
-        "Add thiophylline"
+        "Add theophylline"
       ],
       "correctIndex": 0,
-      "explanation": "Core Concept: Moderate persistent asthma requires combination controller therapy to reduce underlying airway inflammation and provide long-lasting bronchodilation, preventing exacerbations and daily symptoms.\nClinical Presentation:\n- Daily symptoms, nighttime awakenings >1x/week, and limitation of normal activities.\nDiagnosis:\n- First-line tool: Spirometry showing reversible airflow obstruction.\n- Gold standard: Clinical classification based on symptom frequency and lung function impairment.\nManagement:\n- Acute: SABA for quick relief of bronchospasm.\n- Long-term/Definitive: The combination of an inhaled corticosteroid (ICS) and a long-acting beta-2 agonist (LABA) is the gold standard step-up therapy for moderate persistent asthma to achieve optimal symptom control.",
+      "explanation": "Daily symptoms that limit activity mean moderate persistent asthma (step 3), treated with a **low-dose inhaled corticosteroid plus a long-acting beta-2 agonist**. An inhaled steroid alone is step 2 therapy, and leukotriene antagonists or theophylline are weaker add-ons.",
       "source": "MedicalMidgard"
     },
     {
@@ -323,8 +323,8 @@
       "specialty": "medicine",
       "specialtyLabelEn": "Medicine",
       "specialtyLabelAr": "الباطنة",
-      "headline": "Calculate the odds ratio (OR) for the association between cesarean section (CS) and type 1 diabetes mellitus…",
-      "stem": "Calculate the odds ratio (OR) for the association between cesarean section (CS) and type 1 diabetes mellitus (DM). Case: vaginal delivery 120 ,CS 80 Control: vaginal delivery 40, CS 160",
+      "headline": "Calculate the odds ratio (OR) for the association between vaginal delivery and type 1 diabetes mellitus (DM).",
+      "stem": "Calculate the odds ratio (OR) for the association between vaginal delivery and type 1 diabetes mellitus (DM). Case: vaginal delivery 120, CS 80. Control: vaginal delivery 40, CS 160.",
       "options": [
         "2.5",
         "4",
@@ -332,7 +332,7 @@
         "6"
       ],
       "correctIndex": 3,
-      "explanation": "**Core Concept:** The Odds Ratio (OR) is an epidemiological measure of association between an exposure and an outcome, commonly used in case-control studies to estimate the strength of a relationship.\n**Clinical Presentation:** (Contextual) Analyzing data to determine if a specific delivery method (Cesarean section) is associated with a childhood outcome (Type 1 Diabetes).\n**Diagnosis:** The formula for OR is (Odds of exposure in cases) / (Odds of exposure in controls) = (a/c) / (b/d) = (a*d) / (b*c). Based on the provided data cross-tabulation (120*160 / 80*40), calculating the ratio yields an OR of 6.\n**Management:** Acute data analysis requires correctly setting up the 2x2 table to avoid inversion errors. Long-term application involves using the OR to interpret the strength of association in medical literature; an OR > 1 indicates increased odds of the outcome with the exposure.",
+      "explanation": "Here the exposure is **vaginal delivery**.\n\nOdds of exposure in cases = 120 / 80 = 1.5. Odds of exposure in controls = 40 / 160 = 0.25.\n\n**OR = 1.5 / 0.25 = 6.**\n\nIf the exposure were caesarean section, the same table gives the inverse, 1/6 (about 0.17).\n\nTakeaway: decide which group is the exposed one before you cross-multiply.",
       "source": "MedicalConfirmed"
     },
     {
@@ -423,8 +423,8 @@
       "options": [
         "HPV testing",
         "Colposcopy",
-        "didn't recall",
-        "didn't recall"
+        "Hysterectomy",
+        "Cervical conization"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** ASC-US is the most common abnormal Pap smear result, indicating mild cellular changes that are not clearly precancerous but are not entirely normal. It is often caused by transient HPV infection, inflammation, or atrophy.\n**Clinical Presentation:**\n- Asymptomatic; found on routine cervical cancer screening.\n**Diagnosis:**\n- First-line & Gold Standard: According to ASCCP guidelines, the preferred next step for ASC-US is **reflex HPV DNA testing** to triage the patient.\n**Management:**\n- Acute: If the HPV test is positive (especially for high-risk strains like 16/18), the patient is referred for colposcopy. If the HPV test is negative, the risk of high-grade dysplasia is extremely low, and the patient can return to routine screening intervals.\n- Long-term: Routine adherence to age-based cervical cancer screening guidelines.",
@@ -443,7 +443,7 @@
         "Abdominal ultrasound",
         "Refer him to emergency department for further evaluation",
         "Do blood work to rule out hemorrhage",
-        "didn't recall"
+        "Reassure and discharge home"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** Evaluation of blunt abdominal trauma in a hemodynamically stable patient.\n\n**Clinical Presentation:**\n- Mild right upper quadrant abdominal pain following a recent accident, with completely normal and stable vital signs.\n\n**Diagnosis:**\n- First-line: Focused Assessment with Sonography for Trauma (FAST) or comprehensive Abdominal Ultrasound to evaluate for solid organ injury (e.g., liver laceration, subcapsular hematoma) or free fluid.\n\n**Management:**\n- Acute management: Since the patient is vitally stable and has localized RUQ pain (suggesting possible liver or biliary injury), an abdominal ultrasound is the most appropriate, non-invasive next step to rule out occult intra-abdominal bleeding or organ damage before considering discharge or further imaging like a CT scan.",
@@ -465,7 +465,7 @@
         "Isoniazid, rifampin, and ethambutol for 6 months"
       ],
       "correctIndex": 2,
-      "explanation": "**Core Concept:** Latent Tuberculosis Infection (LTBI) occurs when a person is infected with Mycobacterium tuberculosis but does not have active TB disease. Healthcare workers are at higher risk of occupational exposure.\n**Clinical Presentation:** Patients with LTBI are completely asymptomatic and are not contagious. Complications, if reactivation occurs later in life, include active pulmonary or extrapulmonary TB.\n**Diagnosis:** First-line screening tools include the Tuberculin Skin Test (TST/PPD) or Interferon-Gamma Release Assays (IGRAs). A PPD induration ≥ 10 mm is considered positive for healthcare workers. The gold standard to rule out active disease before starting LTBI treatment is a chest radiograph and clinical symptom review.\n**Management:** Acute management involves confirming the absence of active TB (normal CXR, no symptoms). Long-term definitive management of LTBI aims to prevent reactivation. Standard regimens include Isoniazid for 6 or 9 months, Rifampin for 4 months, or weekly Isoniazid + Rifapentine for 3 months.",
+      "explanation": "A healthy health care worker with a PPD of **12 mm** and no symptoms or signs has **latent tuberculosis**, so preventive treatment is offered: the recorded regimen is **isoniazid 300 mg daily for 6 months**. Active disease must be excluded first (usually with a chest X-ray). Three drugs are for active disease, and shorter rifamycin-based regimens are also used today.",
       "source": "MedicalGameBoy"
     },
     {
@@ -556,8 +556,8 @@
       "options": [
         "You prepare a comfortable and good environment.",
         "avoid eye contact.",
-        "You immediately tell him the diagnosis and complications smth like that",
-        "didn't recall"
+        "You immediately tell him the diagnosis and complications",
+        "You tell only the family and not the patient"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** Breaking bad news in clinical practice (e.g., the SPIKES protocol).\n\n**Clinical Presentation:**\n- A patient requiring disclosure of a terminal or severe diagnosis (Stage 4 cancer).\n\n**Diagnosis:**\n- N/A (Communication skills scenario).\n\n**Management:**\n- Definitive management: The first step in breaking bad news (the 'S' in SPIKES - Setting) is to prepare a private, comfortable, and quiet environment, ensure adequate time, and include supportive family members if the patient desires. This sets the stage for empathetic, clear, and patient-paced communication, avoiding abrupt or insensitive delivery.",
@@ -614,7 +614,7 @@
         "Reassurance",
         "Urgent surgery",
         "Follow up with ultrasound",
-        "Aneuyrsm endarectomy"
+        "Aneurysm endarterectomy"
       ],
       "correctIndex": 2,
       "explanation": "Core Concept: Abdominal aortic aneurysms (AAAs) < 5.0 - 5.5 cm in asymptomatic patients have a low risk of rupture and are best managed with surveillance and cardiovascular risk factor modification.\nClinical Presentation:\n- Usually asymptomatic, found incidentally on imaging or as a pulsatile abdominal mass.\nDiagnosis:\n- First-line tool: Abdominal ultrasound for screening and surveillance.\n- Gold standard: CT angiography for precise anatomical measurement and pre-operative planning.\nManagement:\n- Acute: Smoking cessation, blood pressure control, and statin therapy.\n- Long-term/Definitive: Surveillance ultrasound every 6-12 months for aneurysms between 4.0 and 5.4 cm. Elective surgical or endovascular repair is indicated when the diameter reaches ≥ 5.5 cm or expands rapidly.",
@@ -633,7 +633,7 @@
         "Osteoporosis",
         "Colon cancer",
         "AAA",
-        "didn't recall"
+        "Pancreatic cancer"
       ],
       "correctIndex": 2,
       "explanation": "Core Concept: Screening for Abdominal Aortic Aneurysm (AAA) in high-risk populations based on age and smoking history.\nClinical Presentation:\n- Typically asymptomatic until expansion or rupture (sudden severe abdominal/back pain, pulsatile mass, hypotension).\n- Complications: Rupture leading to massive hemorrhage, shock, and death.\nDiagnosis:\n- First-line & Gold standard: One-time screening with abdominal ultrasound, which is highly sensitive and specific.\nManagement:\n- Acute: Emergent surgical or endovascular repair (EVAR) if ruptured or symptomatic.\n- Long-term: Surveillance with serial ultrasounds for small aneurysms; elective repair is indicated if the diameter exceeds 5.5 cm or expands rapidly (>0.5 cm in 6 months). The USPSTF recommends one-time ultrasound screening for AAA in men aged 65-75 who have ever smoked.",
@@ -671,7 +671,7 @@
         "Excision biopsy",
         "Needle core biopsy",
         "Fine needle aspiration",
-        "didn't recall"
+        "Mastectomy"
       ],
       "correctIndex": 1,
       "explanation": "**1. Core Concept:** A BI-RADS IV categorization denotes a suspicious abnormality that requires a definitive tissue diagnosis to rule out breast malignancy.\n\n**2. Clinical Presentation:**\n- Firm breast mass with skin tethering and axillary lymphadenopathy.\n- Complications: Progression and metastasis of breast carcinoma.\n\n**3. Diagnosis:**\n- First-line: Triple assessment (clinical examination, mammogram/ultrasound, and histology).\n- Gold standard: Image-guided core needle biopsy to obtain tissue architecture and receptor status.\n\n**4. Management:**\n- Acute: Diagnostic needle core biopsy to confirm malignancy and grade.\n- Long-term/Definitive: Guided by the biopsy results, typically involving surgical resection (lumpectomy or mastectomy) with sentinel lymph node biopsy, and adjuvant therapies.",
@@ -690,7 +690,7 @@
         "US abdomen",
         "MRCP",
         "CT abdomen",
-        "didn't recall"
+        "Abdominal X-ray"
       ],
       "correctIndex": 1,
       "explanation": "Core Concept: Recurrent RUQ pain with nausea/vomiting, jaundice, abnormal liver enzymes, and elevated bilirubin suggests biliary obstruction, most commonly from choledocholithiasis (common bile duct stones). MRCP (Magnetic Resonance Cholangiopancreatography) is the most appropriate imaging modality as it provides excellent visualization of the biliary and pancreatic ductal systems without radiation or contrast, and can identify the level and cause of obstruction.\nClinical Presentation:\n- Recurrent RUQ pain (biliary colic), nausea, vomiting.\n- Obstructive jaundice: Yellow skin/sclera, dark urine, pale stools, pruritus.\n- RUQ tenderness on examination.\n- Complications: Acute cholangitis (Charcot's triad), pancreatitis, liver abscess.\nDiagnosis:\n- First-line tool: Abdominal ultrasound (initial screening for gallstones and CBD dilation) + Liver function tests.\n- Gold standard: MRCP for non-invasive detailed biliary imaging. ERCP if therapeutic intervention is needed (stone extraction, stenting).\nManagement:\n- Acute: If cholangitis suspected: IV antibiotics, fluid resuscitation, urgent ERCP for drainage.\n- Long-term/Definitive: ERCP with sphincterotomy and stone extraction for CBD stones. Elective cholecystectomy to prevent recurrence. Follow-up LFTs.",
@@ -747,7 +747,7 @@
         "Check wound for SSI",
         "Blood culture",
         "Chest x ray",
-        "didn't recall"
+        "Start antifungal therapy"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** Postoperative fever evaluation. The etiology of post-op fever is classically taught using the '5 Ws': Wind (atelectasis/pneumonia, POD 1-2), Water (UTI, POD 3-5), Walking (DVT/PE, POD 4-6), Wound (Surgical Site Infection, POD 5-7), and Wonder drugs (Drug fever, >7 days). By POD 4, wound infections and intra-abdominal abscesses become prominent differentials.\n**Clinical Presentation:**\n- New-onset fever, tachycardia, and potentially localized pain or erythema.\n**Diagnosis:**\n- First-line: A thorough bedside physical examination, specifically inspecting and palpating the surgical wound and abdomen.\n- Gold Standard: Targeted imaging (e.g., CT abdomen/pelvis) or cultures based on physical exam findings.\n**Management:**\n- Acute: Perform a comprehensive physical exam to check the wound for Surgical Site Infection (SSI) and the abdomen for signs of an anastomotic leak or abscess.\n- Definitive: Open and drain the wound if an SSI is present, or perform percutaneous/surgical drainage for deep space infections, accompanied by targeted antibiotics.",
@@ -861,7 +861,7 @@
         "Open Appendectomy",
         "CT abdomen",
         "Discharge",
-        "didn't recall"
+        "Oral antibiotics and follow-up"
       ],
       "correctIndex": 1,
       "explanation": "Core Concept: In a young woman presenting with RLQ pain, anorexia, tenderness, rebound, and leukocytosis, the differential diagnosis is broad (appendicitis, ovarian pathology, ectopic pregnancy, PID, mesenteric adenitis). While the clinical picture suggests appendicitis, in a female of reproductive age, imaging is crucial to confirm diagnosis and exclude gynecological pathology before committing to surgery.\nClinical Presentation:\n- RLQ pain (migrating from periumbilical), anorexia, nausea.\n- RLQ tenderness, rebound tenderness (peritoneal irritation).\n- Low-grade fever, leukocytosis.\n- Differential: Ovarian cyst rupture/torsion, ectopic pregnancy, PID, mesenteric adenitis.\n- Complications: Perforation, abscess, peritonitis.\nDiagnosis:\n- First-line tool: Urine pregnancy test (mandatory in females) + FBC + CRP. Ultrasound pelvis to exclude gynecological pathology.\n- Gold standard: CT abdomen/pelvis with IV contrast (sensitivity >95% for appendicitis). Shows appendix diameter >6mm, wall thickening, periappendiceal fat stranding.\nManagement:\n- Acute: CT abdomen to confirm diagnosis and exclude alternatives. NPO, IV fluids, analgesia, IV antibiotics.\n- Long-term/Definitive: If appendicitis confirmed: Laparoscopic appendectomy (gold standard). If abscess: Percutaneous drainage + interval appendectomy at 6-8 weeks. If gynecological pathology: Gynecology referral.",
@@ -917,8 +917,8 @@
       "options": [
         "Immediate surgery",
         "Follow-up with ultrasound",
-        "didn't recall",
-        "didn't recall"
+        "Endovascular repair now",
+        "No further follow-up"
       ],
       "correctIndex": 1,
       "explanation": "Core Concept: Abdominal aortic aneurysm (AAA) management is based on size and growth rate. For AAA 4.0-5.4 cm, the risk of rupture is low (<1%/year), and surveillance is preferred over surgery. Surgical repair (open or EVAR) is indicated when AAA reaches ≥5.5 cm in men (≥5.0 cm in women), grows >0.5 cm in 6 months, or becomes symptomatic.\nClinical Presentation:\n- Usually asymptomatic (incidental finding).\n- May present with deep, boring abdominal/back pain if expanding.\n- Pulsatile abdominal mass on examination.\n- Complications: Rupture (catastrophic hemorrhage, 80-90% mortality), distal embolization, aortoenteric fistula.\nDiagnosis:\n- First-line tool: Abdominal ultrasound (screening and surveillance).\n- Gold standard: CT angiography for pre-operative planning, measuring maximum diameter, and assessing morphology for EVAR suitability.\nManagement:\n- Acute: For 4.5 cm AAA: No immediate intervention. Cardiovascular risk modification (smoking cessation, statin, antiplatelet, BP control).\n- Long-term/Definitive: Surveillance ultrasound every 12 months for AAA 4.0-5.4 cm (some guidelines: every 6-12 months). Surgical repair (EVAR or open repair) when threshold reached (≥5.5 cm) or rapid expansion (>0.5 cm/6 months).",
@@ -969,13 +969,13 @@
       "specialty": "surgery",
       "specialtyLabelEn": "Surgery",
       "specialtyLabelAr": "الجراحة",
-      "headline": "Elderly Man has hypertension already on ACEI &CCB BUT STILL NOT Controlled Bp 158/90WHAT TO ADD?",
-      "stem": "Elderly Man has hypertension already on ACEI &CCB BUT STILL NOT Controlled Bp 158/90WHAT TO ADD?",
+      "headline": "Elderly Man has hypertension already on ACEI &CCB BUT STILL NOT Controlled Bp 158/90 WHAT TO ADD?",
+      "stem": "Elderly Man has hypertension already on ACEI &CCB BUT STILL NOT Controlled Bp 158/90 WHAT TO ADD?",
       "options": [
         "Beta blockers",
         "Diuretics",
-        "didn't recall",
-        "didn't recall"
+        "Angiotensin receptor blockers",
+        "Alpha blockers"
       ],
       "correctIndex": 1,
       "explanation": "Core Concept: Management of resistant or uncontrolled hypertension using combination therapy.\nClinical Presentation:\n- Persistently elevated blood pressure (158/90 mmHg) despite dual therapy with an ACE inhibitor and a Calcium Channel Blocker.\n- Complications: Stroke, myocardial infarction, heart failure, chronic kidney disease.\nDiagnosis:\n- First-line: Accurate BP measurement, basic metabolic panel (to check potassium and creatinine before adding a diuretic).\nManagement:\n- Acute/Long-term: Guidelines (e.g., ACC/AHA, ESC) recommend a 3-drug regimen for uncontrolled BP on two agents. The optimal combination includes an ACEi/ARB, a CCB, and a Thiazide-like diuretic (e.g., chlorthalidone or indapamide). Beta-blockers are not first-line add-on agents unless there is a specific compelling indication (e.g., heart failure, post-MI, angina).",
@@ -988,8 +988,8 @@
       "specialty": "surgery",
       "specialtyLabelEn": "Surgery",
       "specialtyLabelAr": "الجراحة",
-      "headline": "A 70-year-old women p7+1 with chronic constipation presented to Emergency Room with abdominal distension and…",
-      "stem": "A 70-year-old women p7+1 with chronic constipation presented to Emergency Room with abdominal distension and vomiting. Examination revealed abdomen is distended, tympanic, with round tender non-reducible swelling in the right groin bellow and lateral to pubic tubercle. X-ray abdomen: Distended small bowel with multiple fluid levels. Which of the following is the most likely diagnosis?",
+      "headline": "A 70-year-old woman p7+1 with chronic constipation presented to Emergency Room with abdominal distension and…",
+      "stem": "A 70-year-old woman p7+1 with chronic constipation presented to Emergency Room with abdominal distension and vomiting. Examination revealed abdomen is distended, tympanic, with round tender non-reducible swelling in the right groin bellow and lateral to pubic tubercle. X-ray abdomen: Distended small bowel with multiple fluid levels. Which of the following is the most likely diagnosis?",
       "options": [
         "Femoral hernia",
         "Direct inguinal hernia",
@@ -1050,8 +1050,8 @@
       "options": [
         "Oral antibiotics",
         "Percutaneous drainage",
-        "didn't recall",
-        "didn't recall"
+        "Antifungal therapy",
+        "Hepatic lobectomy"
       ],
       "correctIndex": 1,
       "explanation": "Core Concept: Pyogenic liver abscesses can develop from hematogenous spread (e.g., following dental procedures or endocarditis), biliary tract disease, or direct extension from intra-abdominal infections.\n\nClinical Presentation:\n- Fever, chills, right upper quadrant pain, jaundice, weight loss, and hepatomegaly\n\nDiagnosis:\n- First-line diagnostic plan: Abdominal ultrasound or CT scan with contrast showing a hypoechoic or hypodense fluid-filled lesion\n- Gold standard: Image-guided aspiration yielding purulent material with positive bacterial cultures\n\nManagement:\n- Acute management: Broad-spectrum intravenous antibiotics and prompt source control\n- Gold standard long-term management: Percutaneous catheter drainage under ultrasound or CT guidance is the standard of care for abscesses > 3-5 cm. Surgical drainage is reserved for ruptured abscesses, multiloculated cysts failing percutaneous drainage, or concurrent surgical pathology.",
@@ -1065,11 +1065,11 @@
       "specialtyLabelEn": "Pediatrics",
       "specialtyLabelAr": "الأطفال",
       "headline": "A 4-year-old child presents with shortness of breath and cough following flu-like illness for 2 days.",
-      "stem": "A 4-year-old child presents with shortness of breath and cough following flu-like illness for 2 days. Examination reveals child in severe distress with increased effort of respiration with bilateral wheeze and prolonged expiatory phase. He had slimier attacks before that required hospitalization. Blood pressure 100/65 mmHg, Heart rate 124 /min, Respiratory rate 33 /min, Temperature 36.6 °C, Oxygen saturation 82 %. Which of the following is the most appropriate management?",
+      "stem": "A 4-year-old child presents with shortness of breath and cough following flu-like illness for 2 days. Examination reveals child in severe distress with increased effort of respiration with bilateral wheeze and prolonged expiratory phase. He had similar attacks before that required hospitalization. Blood pressure 100/65 mmHg, Heart rate 124 /min, Respiratory rate 33 /min, Temperature 36.6 °C, Oxygen saturation 82 %. Which of the following is the most appropriate management?",
       "options": [
         "Antibiotic and systematic steroid",
         "Ventolin nebulization and antibiotics",
-        "Intravenous fluid and ventalin nebulization",
+        "Intravenous fluid and ventolin nebulization",
         "Ventolin nebulization and systematic steroid"
       ],
       "correctIndex": 3,
@@ -1084,10 +1084,10 @@
       "specialtyLabelEn": "Pediatrics",
       "specialtyLabelAr": "الأطفال",
       "headline": "A 3-year-old girt is brought to the Emergency Department with fever and dark urine.",
-      "stem": "A 3-year-old girt is brought to the Emergency Department with fever and dark urine. Her parents state that she had been cons7pated. On examina7on, she looks unwell and irritable with abdominal tendemess, but no palpable liver or spieen (see lab results). Blood pressure 125/86 mmg Heart rate 125 min Respiratory rate 29 /min Temperature 39.9° C Test Result Normal Values WBC 16.5 4.5-10.5 x 109/L Hb 81 112-160 g/L Platelets count 325 150-400 x 109/L Urinalysis Test Result Normal Values Leukocytes 16 0-3 per high power field Erythrocytes 18 0-2 per high power field Protein ++ Absent Which of the foilowing is the most appropriate management?",
+      "stem": "A 3-year-old girt is brought to the Emergency Department with fever and dark urine. Her parents state that she had been constipated. On examination, she looks unwell and irritable with abdominal tenderness, but no palpable liver or spleen (see lab results). Blood pressure 125/86 mmg Heart rate 125 min Respiratory rate 29 /min Temperature 39.9° C Test Result Normal Values WBC 16.5 4.5-10.5 x 109/L Hb 81 112-160 g/L Platelets count 325 150-400 x 109/L Urinalysis Test Result Normal Values Leukocytes 16 0-3 per high power field Erythrocytes 18 0-2 per high power field Protein ++ Absent Which of the following is the most appropriate management?",
       "options": [
         "Frusemide",
-        "Ce\\rixone",
+        "Ceftriaxone",
         "Prednisone",
         "Salt free diet."
       ],
@@ -1111,7 +1111,7 @@
         "Acute non-lymphoblastic"
       ],
       "correctIndex": 2,
-      "explanation": "Core Concept: Acute Lymphoblastic Leukemia (ALL) is a malignant proliferation of immature lymphoid blasts in the bone marrow and is the most common childhood cancer, accounting for about 75-80% of all pediatric leukemias. Peak incidence is between 2 and 5 years of age.\n\nClinical Presentation: Symptoms of bone marrow failure (pallor/anemia, fever/infections, bleeding/petechiae/thrombocytopenia), bone pain, lymphadenopathy, and hepatosplenomegaly.\n\nDiagnosis: First-line is a complete blood count (CBC) showing abnormal WBC counts, anemia, and thrombocytopenia, with circulating blasts. Gold standard for definitive diagnosis and classification is a bone marrow aspiration and biopsy showing >20% lymphoblasts, followed by flow cytometry (immunophenotyping), cytogenetics, and molecular testing.\n\nManagement: Acute management involves stabilization, tumor lysis syndrome prophylaxis (hydration, allopurinol/rasburicase), and transfusions. Long-term definitive management consists of multi-agent systemic chemotherapy divided into induction, consolidation, and maintenance phases over 2-3 years. CNS prophylaxis (intrathecal chemotherapy) is mandatory. High-risk or relapsed cases may require hematopoietic stem cell transplantation.",
+      "explanation": "**Acute lymphoblastic leukemia (ALL)** is the most common childhood leukemia and the most common childhood cancer, making up about 75 to 80% of pediatric leukemias, with a peak at 2 to 5 years. Acute myeloid leukemia is much less common in children (acute non-lymphoblastic leukemia is the older name for AML), and chronic myeloid leukemia is rare in childhood. Takeaway: childhood leukemia = ALL; in adults acute leukemia is more often myeloid.",
       "source": "MedicalMidgard"
     },
     {
@@ -1184,7 +1184,7 @@
         "Echocardiography",
         "Electrocardiography",
         "Viral serology",
-        "didn't recall"
+        "Exercise stress test"
       ],
       "correctIndex": 0,
       "explanation": "Core Concept: Acute viral myocarditis leading to dilated cardiomyopathy and heart failure in a pediatric patient.\nClinical Presentation:\n- Recent viral prodrome followed by signs of heart failure: tachycardia out of proportion to fever, tachypnea, exertional dyspnea, gallop rhythm (S3), hepatomegaly, poor feeding.\n- Complications: Cardiogenic shock, fatal arrhythmias, need for heart transplantation.\nDiagnosis:\n- First-line & Gold standard: Echocardiography to assess ventricular function (depressed ejection fraction), chamber dilation, and rule out structural congenital heart disease.\n- Adjuncts: ECG (sinus tachycardia, ST-T wave changes), chest X-ray (cardiomegaly), troponin/BNP, and cardiac MRI. Endomyocardial biopsy is the definitive gold standard but rarely performed in children unless specific indications exist.\nManagement:\n- Acute: Hemodynamic support, diuretics, inotropes, and sometimes mechanical circulatory support (ECMO).\n- Long-term: Guideline-directed heart failure medications (ACE inhibitors, beta-blockers); heart transplant if refractory.",
@@ -1216,13 +1216,13 @@
       "specialty": "pediatric",
       "specialtyLabelEn": "Pediatrics",
       "specialtyLabelAr": "الأطفال",
-      "headline": "A 5-year-old child presents with features of glomerulonephri7s.",
-      "stem": "A 5-year-old child presents with features of glomerulonephri7s. A week later, she developed haemoptysis. Which of the following is the most likely diagnosis?",
+      "headline": "A 5-year-old child presents with features of glomerulonephritis.",
+      "stem": "A 5-year-old child presents with features of glomerulonephritis. A week later, she developed haemoptysis. Which of the following is the most likely diagnosis?",
       "options": [
-        "Rapidly progressive glomeruionephri7s",
+        "Rapidly progressive glomerulonephritis",
         "Henoch Schönlein purpura",
         "Goodpastures syndrome",
-        "Lupus nephri7s"
+        "Lupus nephritis"
       ],
       "correctIndex": 2,
       "explanation": "**Core Concept:** Goodpasture's syndrome (Anti-GBM disease) is a rare autoimmune disease caused by anti-glomerular basement membrane (anti-GBM) antibodies attacking the alveolar and glomerular capillaries, leading to a pulmonary-renal syndrome.\n**Clinical Presentation:**\n- Classic symptoms: Hemoptysis (pulmonary hemorrhage) and rapidly progressive glomerulonephritis (hematuria, acute renal failure).\n- Complications: End-stage renal disease (ESRD) and life-threatening respiratory failure.\n**Diagnosis:**\n- Diagnostic algorithm: Clinical presentation of pulmonary-renal syndrome, followed by serology and biopsy.\n- First-line diagnostic plan: Serology showing anti-GBM antibodies, ANCA (to rule out vasculitis), and ANA.\n- Gold standard: Renal or lung biopsy showing linear IgG deposition along the basement membrane on immunofluorescence.\n**Management:**\n- Acute management: Plasmapheresis to rapidly remove circulating antibodies, combined with high-dose corticosteroids and cyclophosphamide.\n- Long-term/Definitive management: Immunosuppression maintenance; dialysis or kidney transplant if ESRD develops (transplant is delayed until anti-GBM antibodies are undetectable).",
@@ -1293,12 +1293,12 @@
       "specialtyLabelEn": "Pediatrics",
       "specialtyLabelAr": "الأطفال",
       "headline": "A 2-year-old child presents with painful swelling on the dorsal surfaces of the hands, feet, fingers, and…",
-      "stem": "A 2-year-old child presents with painful swelling on the dorsal surfaces of the hands, feet, fingers, and toes (see lab results and report). Blood pressure 110/70 mmHg Heart rate 100 /min Respiratory rate 22 /min Temperature 38.9° C Test Result Normal Values Hb 77 112-165 g/L Re7culocyte 3.9 0.2-1.2 % Blood smear: Several elongated and crescent shaped red blood cells. Which of the following is the most appropriate on-going care?",
+      "stem": "A 2-year-old child presents with painful swelling on the dorsal surfaces of the hands, feet, fingers, and toes (see lab results and report). Blood pressure 110/70 mmHg Heart rate 100 /min Respiratory rate 22 /min Temperature 38.9° C Test Result Normal Values Hb 77 112-165 g/L Reticulocyte 3.9 0.2-1.2 % Blood smear: Several elongated and crescent shaped red blood cells. Which of the following is the most appropriate on-going care?",
       "options": [
         "Vitamin B12",
-        "Cor7costeroids",
+        "Corticosteroids",
         "Iron supplement",
-        "Penicillin and immuniza7on"
+        "Penicillin and immunization"
       ],
       "correctIndex": 3,
       "explanation": "**Core Concept:** Sickle Cell Disease (SCD) is an autosomal recessive hemoglobinopathy (HbS) causing red blood cell sickling under hypoxic/stress conditions, leading to vaso-occlusion and hemolysis. Dactylitis (hand-foot syndrome) is often the first clinical presentation in infants and toddlers.\n**Clinical Presentation:**\n- Classic symptoms: Vaso-occlusive crises (painful swelling of hands/feet, bone pain), acute chest syndrome, and chronic hemolytic anemia.\n- Complications: Splenic sequestration, aplastic crises (Parvovirus B19), ischemic stroke, and functional asplenia leading to severe infections.\n**Diagnosis:**\n- Diagnostic algorithm: CBC, reticulocyte count (elevated), and peripheral smear (sickle cells, Howell-Jolly bodies indicating hyposplenism).\n- First-line diagnostic plan: Newborn hemoglobinopathy screening.\n- Gold standard: Hemoglobin electrophoresis or High-Performance Liquid Chromatography (HPLC) confirming the presence of HbS and absence of HbA.\n**Management:**\n- Acute management: Hydration, analgesia, and oxygen for vaso-occlusive crises.\n- Long-term/Definitive management: Due to functional asplenia, children are at high risk for sepsis from encapsulated organisms (e.g., *S. pneumoniae*). Prophylactic **oral penicillin V** is mandated from birth until at least age 5, alongside strict adherence to **immunizations** (including pneumococcal, meningococcal, and Hib vaccines). Hydroxyurea is also used to increase HbF levels.",
@@ -1316,8 +1316,8 @@
       "options": [
         "High fiber diet",
         "Toilet sitting after meals with good or high fluid intake",
-        "didn't recall",
-        "didn't recall"
+        "Daily rectal enemas",
+        "Toilet sitting only when he feels the urge"
       ],
       "correctIndex": 1,
       "explanation": "**Core Concept:** Functional constipation in children often involves a cycle of painful defecation and voluntary stool withholding. Behavioral modifications are critical to prevent recurrence after successful disimpaction.\n**Clinical Presentation:** Infrequent, hard, or painful stools, withholding behaviors (e.g., crossing legs, hiding), and encopresis.\n**Diagnosis:** Clinical diagnosis based on the Rome IV criteria, after ruling out organic causes (e.g., Hirschsprung disease, hypothyroidism).\n**Management:** Acute management involves fecal disimpaction using oral or rectal laxatives. Long-term definitive management and prevention rely on behavioral interventions, specifically routine toilet sitting for 5-10 minutes after meals (to leverage the physiological gastrocolic reflex), ensuring adequate fluid and fiber intake, and using positive reinforcement. Maintenance osmotic laxatives (e.g., PEG 3350) may also be continued for months.",
@@ -1368,8 +1368,8 @@
       "specialty": "pediatric",
       "specialtyLabelEn": "Pediatrics",
       "specialtyLabelAr": "الأطفال",
-      "headline": "A 5-year-old child is about to receive a flu vaccina7on, and the doctor asked the mother about any food…",
-      "stem": "A 5-year-old child is about to receive a flu vaccina7on, and the doctor asked the mother about any food allergies the child might have. Which of the following is the most important to note?",
+      "headline": "A 5-year-old child is about to receive a flu vaccination, and the doctor asked the mother about any food…",
+      "stem": "A 5-year-old child is about to receive a flu vaccination, and the doctor asked the mother about any food allergies the child might have. Which of the following is the most important to note?",
       "options": [
         "Chickens",
         "Shellfish",
@@ -1392,8 +1392,8 @@
       "options": [
         "Low flow oxygen with feeding support and nasal suctioning if needed",
         "High flow nasal cannula with IV fluid",
-        "didn't recall",
-        "didn't recall"
+        "Nebulized salbutamol and discharge home",
+        "Intubation with mechanical ventilation"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** Acute bronchiolitis is a viral lower respiratory tract infection (most commonly RSV) causing inflammation and mucus plugging in the small airways of infants.\n**Clinical Presentation:**\n- Rhinorrhea, cough, tachypnea, wheezing, retractions, and poor feeding due to respiratory distress.\n**Diagnosis:**\n- First-line: Clinical diagnosis.\n- Gold Standard: Clinical assessment of work of breathing and hydration status; viral testing is optional.\n**Management:**\n- Acute: Supportive care is the mainstay. For an infant with hypoxia (SpO2 89%) and poor feeding, the appropriate management is **low flow oxygen** to maintain SpO2 > 90%, **feeding support** (via NGT or IV fluids if oral feeding is unsafe), and **nasal suctioning** to clear upper airway secretions.\n- Long-term: Bronchodilators and corticosteroids are not routinely recommended.",
@@ -1406,10 +1406,10 @@
       "specialty": "pediatric",
       "specialtyLabelEn": "Pediatrics",
       "specialtyLabelAr": "الأطفال",
-      "headline": "A 3-year-old child presents for a rou7ne physical examina7on.",
-      "stem": "A 3-year-old child presents for a rou7ne physical examina7on. The parent is concerned that the child appears pale. The child's diet includes a lot of milk but very li]le red meat. Haemoglobin is 80 g/L with hypochromic and microcy7c indices. Which of the following is the most appropriate management?",
+      "headline": "A 3-year-old child presents for a routine physical examination.",
+      "stem": "A 3-year-old child presents for a routine physical examination. The parent is concerned that the child appears pale. The child's diet includes a lot of milk but very little red meat. Haemoglobin is 80 g/L with hypochromic and microcytic indices. Which of the following is the most appropriate management?",
       "options": [
-        "Daily mul7vitamin with iron",
+        "Daily multivitamin with iron",
         "Trial of iron and follow-up",
         "Bone marrow biopsy",
         "Blood transfusion"
@@ -1464,9 +1464,9 @@
       "specialtyLabelEn": "Pediatrics",
       "specialtyLabelAr": "الأطفال",
       "headline": "A 2-year-old boy presents with poor growth, abdominal distension and diarrhoea.",
-      "stem": "A 2-year-old boy presents with poor growth, abdominal distension and diarrhoea. On examina7on, he is at the 5th percen7le on the growth chart. He looks pale, has abdominal distension, and was7ng of the bu]ocks. Which of the following is the most appropriate inves7ga7on?",
+      "stem": "A 2-year-old boy presents with poor growth, abdominal distension and diarrhoea. On examination, he is at the 5th percentile on the growth chart. He looks pale, has abdominal distension, and wasting of the buttocks. Which of the following is the most appropriate investigation?",
       "options": [
-        "An7-endomysial an7bodies",
+        "Anti-endomysial antibodies",
         "Complete blood count",
         "Duodenal biopsy",
         "Colonoscopy"
@@ -1509,8 +1509,8 @@
         "Pertussis",
         "Thrush"
       ],
-      "correctIndex": 0,
-      "explanation": "**Core Concept:** Streptococcal pharyngitis (\"strep throat\") is a bacterial infection of the throat caused by Group A Streptococcus (GAS). Severe cases can present with marked inflammation, pharyngeal erythema, exudates, and significant cervical lymphadenopathy.\n**Clinical Presentation:**\n- Classic symptoms: Sudden onset of sore throat, fever, tonsillar erythema and exudates, palatal petechiae, and tender anterior cervical lymphadenopathy. Exudates may occasionally bleed when aggressively swabbed.\n- Complications: Suppurative (peritonsillar abscess, cervical lymphadenitis) and non-suppurative (acute rheumatic fever, post-streptococcal glomerulonephritis).\n**Diagnosis:**\n- First-line diagnostic plan/tool: Rapid antigen detection test (RADT).\n- Most accurate (gold standard) diagnostic test: Throat culture on sheep blood agar.\n**Management:**\n- Acute management: Oral penicillin V or amoxicillin for 10 days to eradicate the bacteria and relieve symptoms. Analgesics and antipyretics for comfort.\n- Gold standard long-term/definitive management: Completing the full 10-day course of antibiotics is essential to prevent non-suppurative complications like acute rheumatic fever.",
+      "correctIndex": 1,
+      "explanation": "This is **diphtheria**. An unimmunised child with sore throat, fever, a very swollen neck (\"bull neck\"), a pharynx that bleeds when swabbed and **inspiratory stridor** fits respiratory diphtheria: the membrane sticks firmly, bleeds when disturbed and can block the airway.\n\nStreptococcal pharyngitis does not usually cause stridor or a bull neck, pertussis gives a paroxysmal cough, and thrush gives white patches without a bull neck.\n\nManagement: protect the airway, give diphtheria antitoxin and an antibiotic (erythromycin or penicillin) without waiting for culture, and isolate.\n\nTakeaway: unimmunised + bull neck + bleeding membrane = diphtheria.",
       "source": "MedicalMidgard"
     },
     {
@@ -1643,7 +1643,7 @@
         "Morbidly adherent placenta"
       ],
       "correctIndex": 0,
-      "explanation": "**Core Concept:** Post-term pregnancy (gestation >42 weeks) is associated with placental senescence, macrosomia, and oligohydramnios, significantly increasing risks for both the fetus and the mother.\n**Clinical Presentation:**\n- Fetal macrosomia, meconium-stained amniotic fluid, and decreased amniotic fluid volume.\n- Maternal risks: Prolonged labor, operative vaginal delivery, severe perineal lacerations, and Cesarean delivery.\n**Diagnosis:**\n- First-line: Accurate dating via first-trimester ultrasound and reliable last menstrual period (LMP).\n- Gold Standard: Serial ultrasounds and antenatal fetal surveillance (NST/BPP) if pregnancy extends beyond 41 weeks.\n**Management:**\n- Acute: Induction of labor is typically offered between 41 and 42 weeks to prevent post-term complications.\n- Long-term/Definitive: **Cesarean Section (C/S)** is the most common maternal operative risk encountered due to labor dystocia, cephalopelvic disproportion from macrosomia, or non-reassuring fetal status.",
+      "explanation": "Pregnancy beyond term is linked to a bigger baby, more induction and failed induction, and therefore a higher chance of **caesarean section**, which is the recorded maternal risk. Morbidly adherent placenta is related to previous uterine surgery, not to post-term dates.",
       "source": "MedicalConfirmed"
     },
     {
@@ -1675,7 +1675,7 @@
       "headline": "A 22-year-old pregnant woman complains of heartburn, which is mainly at night after the dinner when she is…",
       "stem": "A 22-year-old pregnant woman complains of heartburn, which is mainly at night after the dinner when she is lying on the bed. She was started on antacid syrup with somewhat response to that. She denies history of abdominal pain or nausea. Which of the following is the best next step in the management?",
       "options": [
-        "Start panotprazole",
+        "Start pantoprazole",
         "Ambulatory pH testing",
         "Lifestyle modifications",
         "Perform upper endoscopy"
@@ -1715,8 +1715,8 @@
       "options": [
         "Start SSRI",
         "Follow up and advice Family support",
-        "didn't recall",
-        "didn't recall"
+        "Start antipsychotics",
+        "Electroconvulsive therapy"
       ],
       "correctIndex": 1,
       "explanation": "Core Concept: Postpartum blues is a mild, transient mood disturbance occurring in up to 80% of women in the first 1-2 weeks after delivery. It is characterized by tearfulness, mood lability, and anxiety, and resolves spontaneously.\nClinical Presentation:\n- Tearfulness, irritability, anxiety, fatigue, and mood swings peaking around days 4-5 and resolving by 2 weeks.\nDiagnosis:\n- First-line tool: Clinical history and observation.\n- Gold standard: Differentiation from postpartum depression (which is more severe, persistent, and impairs function) using screening tools like the Edinburgh Postnatal Depression Scale (EPDS).\nManagement:\n- Acute: Reassurance, education, and emotional support.\n- Long-term/Definitive: Encourage family support, adequate rest, and follow-up to ensure symptoms do not progress to postpartum depression. Pharmacotherapy (SSRIs) is not indicated for blues.",
@@ -1811,7 +1811,7 @@
         "Antibiotics",
         "Repeat urine analysis",
         "Treat once become symptomatics",
-        "didn't recall"
+        "Reassure and discharge"
       ],
       "correctIndex": 0,
       "explanation": "Core Concept: Asymptomatic bacteriuria in pregnancy. Physiological changes in pregnancy (ureteral dilation, urinary stasis) significantly increase the risk of asymptomatic bacteriuria progressing to acute pyelonephritis.\nClinical Presentation:\n- No symptoms of UTI (no dysuria, frequency, or fever), but a positive urine culture (≥ 10^5 CFU/mL of a single uropathogen, commonly E. coli).\n- Note: A negative nitrite test does not rule out infection, as it depends on sufficient bladder incubation time and the presence of nitrate-reducing bacteria.\n- Complications: Pyelonephritis, preterm birth, low birth weight.\nDiagnosis:\n- Gold standard: Midstream clean-catch urine culture.\nManagement:\n- Acute/Definitive: Unlike in non-pregnant adults, asymptomatic bacteriuria in pregnancy MUST be treated with a course of safe pregnancy-compatible antibiotics (e.g., cephalexin, amoxicillin-clavulanate, or fosfomycin) to eradicate the bacteria and prevent pyelonephritis. A test-of-cure culture is usually performed afterward.",
@@ -1887,7 +1887,7 @@
         "Restrict salt intake and rest",
         "Prescribe antihypertensive medication if high blood pressure remains",
         "Check blood pressure at the annual follow-up",
-        "didn't recall"
+        "Start intravenous labetalol immediately"
       ],
       "correctIndex": 1,
       "explanation": "Core Concept: Postpartum follow-up of hypertensive disorders of pregnancy. Gestational hypertension typically resolves within a few weeks postpartum, but women are at increased risk for developing chronic hypertension later in life.\nClinical Presentation:\n- 4 weeks postpartum, BP 133/88 mmHg (elevated/normal high range, but below the strict threshold for immediate pharmacological treatment, which is usually ≥ 140/90 or ≥ 150/100 depending on guidelines).\nDiagnosis:\n- First-line: Accurate blood pressure measurement and monitoring.\nManagement:\n- Acute/Definitive: A BP of 133/88 does not mandate immediate antihypertensive medication. The appropriate management is close surveillance. If the high blood pressure persists or crosses the hypertensive threshold (≥ 140/90 mmHg) on subsequent checks, prescribing antihypertensive medication is indicated. Strict salt restriction is not routinely recommended, and waiting a full year for an annual check is unsafe; earlier follow-up (e.g., at 7-10 days and then periodically) is required.",
@@ -1996,7 +1996,7 @@
       "specialtyLabelEn": "Fundamentals of Nursing",
       "specialtyLabelAr": "أساسيات التمريض",
       "headline": "Which of the following is the best nursing action to ensure safe medication administration the nurse feels…",
-      "stem": "Which of the following is the best nursing action to ensure safe medication administration the nurse feels the dosage is unsafe for the patient ?",
+      "stem": "Which of the following is the best nursing action to ensure safe medication administration the nurse feels the dosage is unsafe for the patient?",
       "options": [
         "Call pharmacy",
         "Call the head nurse",
@@ -2052,12 +2052,12 @@
       "specialty": "nursing fundamentals",
       "specialtyLabelEn": "Fundamentals of Nursing",
       "specialtyLabelAr": "أساسيات التمريض",
-      "headline": "Which food consider low potassium diet ?",
-      "stem": "Which food consider low potassium diet ?",
+      "headline": "Which food consider low potassium diet?",
+      "stem": "Which food consider low potassium diet?",
       "options": [
         "Bananas",
         "Avocado",
-        "Berriers",
+        "Barriers",
         "Strawberry"
       ],
       "correctIndex": 2,
@@ -2072,7 +2072,7 @@
       "specialtyLabelEn": "Fundamentals of Nursing",
       "specialtyLabelAr": "أساسيات التمريض",
       "headline": "A 28years old patient in the medical ward was admitted to rule out her recurrent headache for the last year.",
-      "stem": "A 28years old patient in the medical ward was admitted to rule out her recurrent headache for the last year. On the second day of her admission she complain of sever generalized headache . after identify the intensity duration and severity the nurse informed physician and administered paracetamol and recorded the details in the nursing notes after half hour when the nurse asked the patient replied that the pain was relieved and she felt better what the nursing process step?",
+      "stem": "A 28years old patient in the medical ward was admitted to rule out her recurrent headache for the last year. On the second day of her admission she complain of severe generalized headache. after identify the intensity duration and severity the nurse informed physician and administered paracetamol and recorded the details in the nursing notes after half hour when the nurse asked the patient replied that the pain was relieved and she felt better what the nursing process step?",
       "options": [
         "Nursing problem",
         "Implementation",
@@ -2147,13 +2147,13 @@
       "specialty": "nursing fundamentals",
       "specialtyLabelEn": "Fundamentals of Nursing",
       "specialtyLabelAr": "أساسيات التمريض",
-      "headline": "Suspect patient with H1N1 what is the highest priority nursing action ?",
-      "stem": "Suspect patient with H1N1 what is the highest priority nursing action ?",
+      "headline": "Suspect patient with H1N1 what is the highest priority nursing action?",
+      "stem": "Suspect patient with H1N1 what is the highest priority nursing action?",
       "options": [
         "Isolate the patient in private negative pressure room",
         "Take nasopharyngeal swab",
-        "didn't recall",
-        "didn't recall"
+        "Start reverse isolation",
+        "Give the influenza vaccine"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** H1N1 influenza (swine flu) is transmitted via respiratory droplets and aerosols. When a patient is suspected of having H1N1 or any airborne respiratory infection, the highest priority is immediate isolation to prevent transmission to other patients, healthcare workers, and the community. Negative pressure rooms prevent contaminated air from escaping into hallways.\n\n**Clinical Presentation:**\n- Fever (>38°C), cough, sore throat, and rhinorrhea\n- Myalgia, headache, fatigue, and malaise\n- Severe cases: dyspnea, hypoxemia, viral pneumonia, ARDS\n- Complications: secondary bacterial pneumonia, respiratory failure, multi-organ dysfunction\n\n**Diagnosis:**\n- First-line diagnostic plan: Clinical suspicion based on symptoms and epidemiological exposure. Immediate implementation of droplet and contact precautions.\n- Most accurate (gold standard) test: RT-PCR (reverse transcriptase polymerase chain reaction) of a nasopharyngeal or oropharyngeal swab for definitive identification of H1N1 influenza A virus.\n\n**Management:**\n- Acute management: Immediately isolate the patient in a negative pressure room (airborne infection isolation room). Healthcare workers must don N95 respirators, gloves, gowns, and eye protection. Initiate empiric antiviral therapy (oseltamivir) within 48 hours of symptom onset.\n- Gold standard long-term management: Confirm diagnosis with RT-PCR. Continue antivirals for 5-7 days. Provide supportive care (antipyretics, hydration, oxygen therapy). Report to public health authorities. Implement vaccination programs and community education on respiratory hygiene and cough etiquette.",
@@ -2167,7 +2167,7 @@
       "specialtyLabelEn": "Fundamentals of Nursing",
       "specialtyLabelAr": "أساسيات التمريض",
       "headline": "A patient height is 183 cm and weight is 63.5 kg BMI 19.",
-      "stem": "A patient height is 183 cm and weight is 63.5 kg BMI 19. What is the patient weight classified is ?",
+      "stem": "A patient height is 183 cm and weight is 63.5 kg BMI 19. What is the patient weight classified is?",
       "options": [
         "Underweight",
         "Normal",
@@ -2210,7 +2210,7 @@
         "Patient's complaints and time taken to resolve them",
         "Patient's satisfaction level at the time of discharge",
         "Details of nursing notes for patient's progress",
-        "didn't recall"
+        "Number of nursing staff on each shift"
       ],
       "correctIndex": 2,
       "explanation": "**Core Concept:** In nursing quality assurance and chart audits, the medical record (specifically nursing notes) is the primary legal and clinical document that reflects the actual care provided. Detailed nursing notes provide objective evidence of patient assessments, interventions, responses to treatment, and continuity of care.\n\n**Clinical Presentation:**\n- Need to correlate nursing care quality with clinical outcomes such as length of stay, readmission rates, and hospital-acquired infections.\n\n**Diagnosis:**\n- First-line diagnostic plan: Retrospective or concurrent chart audits focusing on the completeness, accuracy, and timeliness of nursing documentation.\n- Most accurate assessment: Analyzing the narrative details of nursing notes to track the patient's clinical trajectory, response to interventions, and early detection of complications.\n\n**Management:**\n- Acute management: Utilize electronic health record (EHR) dashboards to monitor real-time documentation compliance and identify gaps in care.\n- Gold standard long-term management: Conduct regular, standardized chart audits. Use the data from nursing notes to provide targeted staff education, improve clinical pathways, and ultimately reduce the patient's length of stay through proactive, high-quality nursing care.",
@@ -2224,7 +2224,7 @@
       "specialtyLabelEn": "Fundamentals of Nursing",
       "specialtyLabelAr": "أساسيات التمريض",
       "headline": "A patient is being followed in the clinic for hypertension, adult onset diabetes and obesity.",
-      "stem": "A patient is being followed in the clinic for hypertension, adult onset diabetes and obesity. The patient is apathetic about the learning about nutrition guidelines to reach the goals of weight loss and consumption of a healthy diet . the patient admitted to eating \" whatever is put in front of me\". which of the following actions would the nurse take?",
+      "stem": "A patient is being followed in the clinic for hypertension, adult onset diabetes and obesity. The patient is apathetic about the learning about nutrition guidelines to reach the goals of weight loss and consumption of a healthy diet. the patient admitted to eating \" whatever is put in front of me\". which of the following actions would the nurse take?",
       "options": [
         "Collaborate with the patient to set goals",
         "Add a nursing diagnosis of non- compliance",
@@ -2288,8 +2288,8 @@
         "12",
         "13"
       ],
-      "correctIndex": 1,
-      "explanation": "**Core Concept:** The Glasgow Coma Scale (GCS) is a neurological scale used to reliably measure a person's level of consciousness after a traumatic brain injury, based on eye, verbal, and motor responses.\n**Clinical Presentation:**\n- Altered mental status, trauma.\n**Diagnosis:**\n- *First-line:* Clinical assessment using the GCS.\n- *Gold Standard:* Non-contrast CT head for structural injury.\n**Management:**\n- *Acute:* Calculate GCS: Eye-opening to voice = 4. Verbal response (inappropriate words, e.g., \"blue\") = 3. Motor response (withdraws to pain) = 4. Total GCS = 4 + 3 + 4 = *11*.\n- *Definitive:* A GCS of 9-12 indicates moderate brain injury. Monitor closely for deterioration, maintain airway if GCS drops ≤ 8, and obtain neuroimaging.",
+      "correctIndex": 0,
+      "explanation": "**GCS = 10.**\n\nEyes: looks at you when spoken to = **3** (opens to sound). Verbal: says \"blue\" when asked the date = **3** (inappropriate words). Motor: withdraws from pain = **4**.\n\nTotal 3 + 3 + 4 = **10** (the moderate range is 9 to 12).\n\nTakeaway: eyes open on their own = 4; only when spoken to = 3.",
       "source": "NursingMostRepeated"
     },
     {
@@ -2399,7 +2399,8 @@
       "options": [
         "actions that promote the well-being of others; taking positive actions to help clients",
         "avoiding harm to others; refraining from actions that may injure clients",
-        "respecting the right of others to decide; letting clients make their own choices"
+        "respecting the right of others to decide; letting clients make their own choices",
+        "treating others fairly; distributing resources equally among clients"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** Beneficence is a fundamental ethical principle in healthcare that mandates providers to take positive actions to promote the well-being, health, and safety of their patients. It goes beyond merely avoiding harm (non-maleficence) to actively doing good and acting in the best interest of the client.\n**Clinical Presentation:**\n- N/A (Ethical concept).\n- Complications of violating beneficence: Neglect, failure to rescue, and substandard care.\n**Diagnosis:**\n- First-line/Gold Standard: Ethical decision-making frameworks and institutional ethics committee consultations when facing moral dilemmas.\n**Management:**\n- Acute: Advocate for the patient's needs, provide compassionate care, and ensure all interventions are evidence-based and aimed at improving patient outcomes.\n- Definitive: Continuous ethics education, fostering a culture of patient-centered care, and balancing beneficence with patient autonomy.",
@@ -2549,7 +2550,7 @@
       "stem": "The patient arrived at the emergency department, and vital signs were taken. The physician examined and assessed the patient and made a diagnosis of neurogenic shock. What are the signs of neurogenic shock",
       "options": [
         "Bradycardia and hypertension",
-        "didn't recall",
+        "Tachycardia and Hypotension",
         "Tachycardia and hypertension",
         "Bradycardia and Hypotension"
       ],
@@ -2569,7 +2570,7 @@
       "options": [
         "I need to gradually increase my actives",
         "I need to have another chest X-ray in 4-6 weeks",
-        "I will not need the infuenza or pneumonia vaccine",
+        "I will not need the influenza or pneumonia vaccine",
         "I may experience fatigue and weakness for a prolonged time"
       ],
       "correctIndex": 2,
@@ -2602,8 +2603,8 @@
       "specialty": "medical surgical nursing",
       "specialtyLabelEn": "Medical-Surgical Nursing",
       "specialtyLabelAr": "التمريض الباطني والجراحي",
-      "headline": "A 40-year-old women patient with Parkinsonism Medical Ward.",
-      "stem": "A 40-year-old women patient with Parkinsonism Medical Ward. The patient stated that she has the past two weeks. The nurse was planning to Which type of diet is most suitable for parkin?",
+      "headline": "A 40-year-old woman patient with Parkinsonism Medical Ward.",
+      "stem": "A 40-year-old woman patient with Parkinsonism Medical Ward. The patient stated that she has the past two weeks. The nurse was planning to Which type of diet is most suitable for parkin?",
       "options": [
         "Solid",
         "Liquid",
@@ -2621,13 +2622,13 @@
       "specialty": "medical surgical nursing",
       "specialtyLabelEn": "Medical-Surgical Nursing",
       "specialtyLabelAr": "التمريض الباطني والجراحي",
-      "headline": "disequilibrium syndrome post dialysis?",
-      "stem": "disequilibrium syndrome post dialysis?",
+      "headline": "Disequilibrium syndrome post dialysis?",
+      "stem": "Disequilibrium syndrome post dialysis?",
       "options": [
         "increase urea and increase sodium",
         "decrease urea and decrease sodium",
-        "didn't recall",
-        "didn't recall"
+        "increase urea and decrease sodium",
+        "decrease urea and increase sodium"
       ],
       "correctIndex": 1,
       "explanation": "**Core Concept:** Dialysis Disequilibrium Syndrome (DDS) is a neurological complication caused by the rapid removal of urea and other osmotically active solutes from the blood during hemodialysis. This rapid decrease in BUN and serum sodium creates an osmotic gradient that draws water into the brain cells, leading to cerebral edema.\n\n**Clinical Presentation:**\n- Headache, nausea, vomiting, confusion, and restlessness.\n- Severe cases present with seizures, coma, and increased intracranial pressure.\n\n**Diagnosis:**\n- First-line tool: Clinical assessment of neurological status during or immediately after dialysis.\n- Gold standard: Diagnosis of exclusion after ruling out other causes of altered mental status (e.g., hypoglycemia, stroke, severe electrolyte imbalances) via CT head and lab work.\n\n**Management:**\n- Acute management: Slow or stop the dialysis treatment immediately. Administer hypertonic saline or mannitol to reduce cerebral edema and manage seizures.\n- Definitive management: Prevent recurrence by prescribing shorter, more frequent dialysis sessions with lower blood flow rates and a smaller dialyzer surface area for high-risk patients.",
@@ -2741,10 +2742,10 @@
         "Pulmonary embolism",
         "Myocardial infarction (MI)",
         "Acute coronary syndrome",
-        "Esophageal rupture"
+        "Costochondritis"
       ],
       "correctIndex": 3,
-      "explanation": "**Core Concept:** Chest pain requires rapid differentiation between life-threatening cardiovascular/pulmonary emergencies and gastrointestinal/musculoskeletal causes. While true esophageal rupture (Boerhaave syndrome) is a severe surgical emergency, in the context of this specific exam question's differential for 'chest pain,' it is selected as the non-cardiac/non-vascular etiology compared to the massive, immediate cardiovascular collapse caused by MI, ACS, or PE. *(Note: Exam keys often use this option to represent benign esophageal spasm or GERD).*\n\n**Clinical Presentation:**\n- Sudden, severe, tearing chest or epigastric pain, often following severe retching or vomiting (Mackler's triad: vomiting, chest pain, subcutaneous emphysema).\n- Complications: Acute mediastinitis, sepsis, and shock.\n\n**Diagnosis:**\n- First-line tool: Chest X-ray (may show pneumomediastinum or pleural effusion).\n- Gold standard: Water-soluble contrast esophagogram (Gastrografin) or CT chest with oral contrast to identify the exact site of the transmural tear.\n\n**Management:**\n- Acute management: NPO, aggressive IV fluid resuscitation, broad-spectrum IV antibiotics, and IV PPIs.\n- Definitive management: Emergent surgical consultation for primary repair, drainage, or esophageal stenting.",
+      "explanation": "**Costochondritis** is inflammation of the rib cartilage. It causes chest wall pain that is worse on pressing over it and usually settles on its own.\n\nPulmonary embolism, myocardial infarction and acute coronary syndrome can all kill quickly and must be excluded first. Oesophageal rupture is also a life-threatening cause of chest pain.\n\nTakeaway: chest wall tenderness suggests a benign cause, after the dangerous causes are excluded.",
       "source": "NursingMostRepeated"
     },
     {
@@ -2811,8 +2812,8 @@
       "specialty": "medical surgical nursing",
       "specialtyLabelEn": "Medical-Surgical Nursing",
       "specialtyLabelAr": "التمريض الباطني والجراحي",
-      "headline": "50 year-old male was diagnosed with subdural underwent burr hole craniotomy for subdural hernatoma days ago.",
-      "stem": "50 year-old male was diagnosed with subdural underwent burr hole craniotomy for subdural hernatoma days ago. In order to detect the sign of meningitis as one of which of the following indicates the patient has meningitis ?",
+      "headline": "50 year-old male was diagnosed with subdural underwent burr hole craniotomy for subdural hematoma days ago.",
+      "stem": "50 year-old male was diagnosed with subdural underwent burr hole craniotomy for subdural hematoma days ago. In order to detect the sign of meningitis as one of which of the following indicates the patient has meningitis?",
       "options": [
         "Negative Kernig's signs",
         "Positive Brudzinski's sign",
@@ -2893,7 +2894,7 @@
         "Methergine.",
         "Oxytocin",
         "Tramadol IV",
-        "didn't recall"
+        "Magnesium sulfate"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** Subinvolution is the failure of the uterus to return to its normal non-pregnant size and state, often caused by retained placental fragments or pelvic infection. Methylergonovine (Methergine) is an ergot alkaloid that stimulates sustained uterine contractions to control bleeding and promote involution.\n**Clinical Presentation:**\n- Prolonged or excessive lochia, a boggy or enlarged uterus, pelvic pain, and abnormal uterine bleeding.\n**Diagnosis:**\n- **First-line plan:** Bimanual pelvic examination to assess uterine size and tone.\n- **Gold standard:** Transvaginal or pelvic ultrasound to identify retained products of conception (RPOC).\n**Management:**\n- **Acute:** Administer uterotonic agents (Methergine or oxytocin) to contract the uterus. Contraindicated in patients with hypertension.\n- **Long-term/Definitive:** Dilation and curettage (D&C) if retained tissue is confirmed, antibiotics if endometritis is present, and close postpartum follow-up.",
@@ -2912,7 +2913,7 @@
         "Hegar's sign",
         "Braxton Hicks",
         "True labor",
-        "didn't recall"
+        "Goodell's sign"
       ],
       "correctIndex": 1,
       "explanation": "**Core Concept:** Braxton Hicks contractions are irregular, infrequent, and usually painless uterine contractions that occur throughout pregnancy. They are considered \"practice\" contractions and do not cause cervical dilation or effacement.\n**Clinical Presentation:**\n- Irregular uterine tightening that is felt in the front of the abdomen, does not increase in intensity, and often resolves with hydration, rest, or a change in position.\n**Diagnosis:**\n- **First-line plan:** Clinical assessment and tocodynamometry to monitor contraction frequency and intensity.\n- **Gold standard:** Digital cervical examination or transvaginal ultrasound for cervical length to definitively rule out true preterm labor.\n**Management:**\n- **Acute:** Reassurance, oral or IV hydration, and maternal rest in a left lateral position.\n- **Long-term/Definitive:** Education on distinguishing Braxton Hicks from true labor signs (regularity, increasing intensity, cervical change) and when to report to the hospital.",
@@ -2926,7 +2927,7 @@
       "specialtyLabelEn": "Maternal & Newborn Nursing",
       "specialtyLabelAr": "تمريض الأمومة والمواليد",
       "headline": "A 38 years old gravida 5 para 3 post natal mother delivered via caesarean section.",
-      "stem": "A 38 years old gravida 5 para 3 post natal mother delivered via caesarean section. On the fourth post operative day the mid wife noted human's sign was positive . human's sign is result by pain which of the following leg site?",
+      "stem": "A 38 years old gravida 5 para 3 post natal mother delivered via caesarean section. On the fourth post operative day the mid wife noted human's sign was positive. human's sign is result by pain which of the following leg site?",
       "options": [
         "Calf",
         "Foot",
@@ -2944,8 +2945,8 @@
       "specialty": "maternal and newborn nursing",
       "specialtyLabelEn": "Maternal & Newborn Nursing",
       "specialtyLabelAr": "تمريض الأمومة والمواليد",
-      "headline": "A 65-year-old women visited the gynecological outpatient history reveals that she had 3 pregnancies, one…",
-      "stem": "A 65-year-old women visited the gynecological outpatient history reveals that she had 3 pregnancies, one abortion gestational age, had 2 normal deliveries. She smokes 20 Her complaint is that she wets herself when she cough embarrassing for her. Which of the following can be considered as risk factors pelvic floor muscles?",
+      "headline": "A 65-year-old woman visited the gynecological outpatient history reveals that she had 3 pregnancies, one…",
+      "stem": "A 65-year-old woman visited the gynecological outpatient history reveals that she had 3 pregnancies, one abortion gestational age, had 2 normal deliveries. She smokes 20 Her complaint is that she wets herself when she cough embarrassing for her. Which of the following can be considered as risk factors pelvic floor muscles?",
       "options": [
         "Chronic coughing",
         "Diabetes mellitus",
@@ -3001,8 +3002,8 @@
       "specialty": "maternal and newborn nursing",
       "specialtyLabelEn": "Maternal & Newborn Nursing",
       "specialtyLabelAr": "تمريض الأمومة والمواليد",
-      "headline": "What the purpose of a late vaginal_rectal culture during ante natal screening ?",
-      "stem": "What the purpose of a late vaginal_rectal culture during ante natal screening ?",
+      "headline": "What the purpose of a late vaginal_rectal culture during ante natal screening?",
+      "stem": "What the purpose of a late vaginal_rectal culture during ante natal screening?",
       "options": [
         "To screen for group B streptococci",
         "To detect a Chlamydia infection",
@@ -3026,7 +3027,7 @@
         "Back and shoulders",
         "Holder",
         "Forehead",
-        "didn't recall"
+        "Soles of the feet"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** Lanugo is the fine, soft, unpigmented downy hair that covers the fetus and newborn. It is most prominent on the back, shoulders, and sometimes the forehead and ears. It typically sheds in utero or within the first few weeks of life and is replaced by vellus hair.\n\n**Clinical Presentation:**\n- Fine, downy hair visible on the newborn's back, shoulders, and face.\n- More prominent and persistent in premature infants.\n\n**Diagnosis:**\n- First-line diagnostic plan: Visual inspection during the initial newborn physical assessment.\n- Most accurate assessment: Clinical observation; no specific diagnostic test is needed as it is a normal physiological finding.\n\n**Management:**\n- Acute management: Reassure parents that lanugo is completely normal and will naturally shed over the coming weeks. No removal or treatment is necessary.\n- Gold standard long-term management: Routine newborn skin care and monitoring of normal developmental milestones.",
@@ -3096,8 +3097,8 @@
       "specialty": "maternal and newborn nursing",
       "specialtyLabelEn": "Maternal & Newborn Nursing",
       "specialtyLabelAr": "تمريض الأمومة والمواليد",
-      "headline": "Uterus size after delivery is ?",
-      "stem": "Uterus size after delivery is ?",
+      "headline": "Uterus size after delivery is?",
+      "stem": "Uterus size after delivery is?",
       "options": [
         "900 grams",
         "1000 grams",
@@ -3134,8 +3135,8 @@
       "specialty": "maternal and newborn nursing",
       "specialtyLabelEn": "Maternal & Newborn Nursing",
       "specialtyLabelAr": "تمريض الأمومة والمواليد",
-      "headline": "Every how many minutes to check fetal pulse with second stage of labor Every ?",
-      "stem": "Every how many minutes to check fetal pulse with second stage of labor Every ?",
+      "headline": "Every how many minutes to check fetal pulse with second stage of labor Every?",
+      "stem": "Every how many minutes to check fetal pulse with second stage of labor Every?",
       "options": [
         "5min",
         "10min",
@@ -3287,7 +3288,7 @@
       "specialtyLabelEn": "Maternal & Newborn Nursing",
       "specialtyLabelAr": "تمريض الأمومة والمواليد",
       "headline": "A nurse who is caring for a woman in labor, prepares to auscultate fetal heart rate by using Doppler…",
-      "stem": "A nurse who is caring for a woman in labor, prepares to auscultate fetal heart rate by using Doppler ultrasound device. How does the nurse determine that the fatel heart sounds are correctly?",
+      "stem": "A nurse who is caring for a woman in labor, prepares to auscultate fetal heart rate by using Doppler ultrasound device. How does the nurse determine that the fetal heart sounds are correctly?",
       "options": [
         "Notify if the heart rate is greater than 140 BPM",
         "Placing the diaphragm of the Doppler on the woman abdomen",
@@ -3305,13 +3306,13 @@
       "specialty": "maternal and newborn nursing",
       "specialtyLabelEn": "Maternal & Newborn Nursing",
       "specialtyLabelAr": "تمريض الأمومة والمواليد",
-      "headline": "34 weeks gestational with irregular painless contraction this signs called ?",
-      "stem": "34 weeks gestational with irregular painless contraction this signs called ?",
+      "headline": "34 weeks gestational with irregular painless contraction this signs called?",
+      "stem": "34 weeks gestational with irregular painless contraction this signs called?",
       "options": [
         "Hegar's sign",
         "Braxton Hicks",
         "True lobor",
-        "didn't recall"
+        "Goodell's sign"
       ],
       "correctIndex": 1,
       "explanation": "Core Concept: Braxton Hicks contractions are irregular, painless (or mildly uncomfortable), and infrequent 'practice' uterine contractions that occur throughout pregnancy but are often noticed in the second and third trimesters. They do not cause cervical dilation or effacement, distinguishing them from true labor.\nClinical Presentation: • Irregular tightening of the abdomen that resolves with hydration, rest, or a change in position. • No progressive cervical change. • Complications: None; this is a normal physiological process.\nDiagnosis: 1) First-line: Clinical assessment of contraction pattern (irregular, non-progressive) and maternal symptoms. 2) Gold standard: Tocodynamometry and digital cervical examination to confirm the absence of cervical dilation/effacement.\nManagement: Acute: Reassurance, maternal hydration (oral or IV), and rest (often in the left lateral position). Definitive: Routine prenatal care and patient education on the differences between Braxton Hicks and true labor.",
@@ -3324,8 +3325,8 @@
       "specialty": "maternal and newborn nursing",
       "specialtyLabelEn": "Maternal & Newborn Nursing",
       "specialtyLabelAr": "تمريض الأمومة والمواليد",
-      "headline": "642.",
-      "stem": "642. Puerperal sepsis symptoms include:",
+      "headline": "Puerperal sepsis symptoms include:",
+      "stem": "Puerperal sepsis symptoms include:",
       "options": [
         "Temperature below 36C 2 – 10 days postpartum",
         "Bradycardia and scanty lochia in the first week",
@@ -3400,8 +3401,8 @@
       "specialty": "pediatric nursing",
       "specialtyLabelEn": "Pediatric Nursing",
       "specialtyLabelAr": "تمريض الأطفال",
-      "headline": "which of the following is the leading cause of injury for children who are more than five years old?",
-      "stem": "which of the following is the leading cause of injury for children who are more than five years old?",
+      "headline": "Which of the following is the leading cause of injury for children who are more than five years old?",
+      "stem": "Which of the following is the leading cause of injury for children who are more than five years old?",
       "options": [
         "Accidental suffocation",
         "Motor vehicle",
@@ -3419,8 +3420,8 @@
       "specialty": "pediatric nursing",
       "specialtyLabelEn": "Pediatric Nursing",
       "specialtyLabelAr": "تمريض الأطفال",
-      "headline": "793.",
-      "stem": "793. Normal systolic BP for a new born is:",
+      "headline": "Normal systolic BP for a new born is:",
+      "stem": "Normal systolic BP for a new born is:",
       "options": [
         "40-60",
         "60-80",
@@ -3496,7 +3497,7 @@
       "specialtyLabelEn": "Pediatric Nursing",
       "specialtyLabelAr": "تمريض الأطفال",
       "headline": "A physician has ordered gavage feeding every 4 hours for A 12-week-old infant with failure to thrive.",
-      "stem": "A physician has ordered gavage feeding every 4 hours for A 12-week-old infant with failure to thrive. in order to know how far toinsert the feeding tube.The nurse should measure the distancefrom which of the following?",
+      "stem": "A physician has ordered gavage feeding every 4 hours for A 12-week-old infant with failure to thrive. in order to know how far to insert the feeding tube. The nurse should measure the distance from which of the following?",
       "options": [
         "The corner of the infant's mouth to the earlobe only",
         "The tip of the infant's nose to the ear and then to the xiphoid process of the sternum",
@@ -3514,8 +3515,8 @@
       "specialty": "pediatric nursing",
       "specialtyLabelEn": "Pediatric Nursing",
       "specialtyLabelAr": "تمريض الأطفال",
-      "headline": "11 month baby weight 8 kg has vomiting 7 times how many ml orally he can received ?",
-      "stem": "11 month baby weight 8 kg has vomiting 7 times how many ml orally he can received ?",
+      "headline": "11 month baby weight 8 kg has vomiting 7 times how many ml orally he can received?",
+      "stem": "11 month baby weight 8 kg has vomiting 7 times how many ml orally he can received?",
       "options": [
         "200",
         "600",
@@ -3557,8 +3558,8 @@
       "options": [
         "if there is any member family has Congenital heart disease",
         "If he recently had tonsillitis",
-        "didn't recall",
-        "didn't recall"
+        "if he has had a recent head injury",
+        "if any family member has diabetes"
       ],
       "correctIndex": 1,
       "explanation": "**Core Concept:** Acute Rheumatic Fever (ARF) is an autoimmune sequela of untreated or inadequately treated Group A Beta-Hemolytic Streptococcus (GAS) pharyngitis/tonsillitis. The immune response cross-reacts with cardiac tissue, joints, and the central nervous system, typically occurring 2-4 weeks after the initial streptococcal infection.\n\n**Clinical Presentation:**\n- Preceded by sore throat/tonsillitis 2-4 weeks prior\n- Jones Criteria: Migratory polyarthritis, carditis, subcutaneous nodules, erythema marginatum, Sydenham chorea\n- Fever, elevated ESR/CRP, prolonged PR interval on ECG\n- Complications: Chronic rheumatic heart disease, mitral valve stenosis/regurgitation, heart failure\n\n**Diagnosis:**\n- First-line diagnostic plan: Thorough history focusing on recent pharyngitis/tonsillitis, followed by physical examination using the Revised Jones Criteria (requires 2 major or 1 major + 2 minor criteria plus evidence of preceding GAS infection).\n- Most accurate (gold standard) test: Throat culture for Group A Streptococcus, elevated anti-streptolysin O (ASO) titer, or anti-DNase B antibody levels to confirm recent streptococcal infection.\n\n**Management:**\n- Acute management: Bed rest during the active inflammatory phase. Administer aspirin or NSAIDs for arthritis, corticosteroids for severe carditis, and a full course of penicillin (or erythromycin if penicillin-allergic) to eradicate residual GAS.\n- Gold standard long-term management: Secondary prophylaxis with intramuscular benzathine penicillin G every 3-4 weeks (or daily oral penicillin) to prevent recurrent streptococcal infections and worsening of rheumatic heart disease. Duration depends on cardiac involvement (minimum 5 years or until age 21, lifelong if severe carditis).",
@@ -3572,12 +3573,12 @@
       "specialtyLabelEn": "Pediatric Nursing",
       "specialtyLabelAr": "تمريض الأطفال",
       "headline": "Mother came and ask about her child will have intellectually impaired.",
-      "stem": "Mother came and ask about her child will have intellectually impaired. What is the expected answer by the nurse ?",
+      "stem": "Mother came and ask about her child will have intellectually impaired. What is the expected answer by the nurse?",
       "options": [
         "Approximately 30 – 50 percent of individuals with CP will be intellectually impaired",
         "all Cerebral palsy with have70% IQ",
-        "didn't recall",
-        "didn't recall"
+        "all children with Cerebral palsy will be intellectually impaired",
+        "children with Cerebral palsy never have intellectual impairment"
       ],
       "correctIndex": 0,
       "explanation": "Core Concept: Cerebral Palsy (CP) is a group of non-progressive motor impairment syndromes caused by brain injury early in development. While it primarily affects motor function, comorbidities are common. Approximately 30% to 50% of individuals with CP have some degree of intellectual disability (cognitive impairment), though many have normal or above-average intelligence.\nClinical Presentation: • Motor delays, spasticity, dyskinesia, ataxia, abnormal posture and gait. • Associated conditions: seizures, vision/hearing impairments, speech difficulties. • Complications: Contractures, scoliosis, malnutrition.\nDiagnosis: 1) First-line: Clinical observation of motor milestones, neurological exam, and MRI of the brain. 2) Gold standard: Standardized developmental and cognitive testing (e.g., Bayley Scales, IQ tests) to accurately assess intellectual functioning.\nManagement: Acute: Multidisciplinary early intervention (physical, occupational, and speech therapy). Definitive: Lifelong supportive care, orthopedic surgeries for contractures, antispasmodics (baclofen), and individualized education programs (IEPs).",
@@ -3653,7 +3654,7 @@
         "Infancy",
         "Preschool age",
         "School age",
-        "Adolescenc"
+        "Adolescence"
       ],
       "correctIndex": 1,
       "explanation": "**Core Concept:** Pediatric cognitive development (Piaget’s Preoperational Stage), where preschool-aged children engage in \"magical thinking\" and egocentrism, believing their thoughts or bad behavior caused the illness.\n\n**Clinical Presentation:**\n- Expressions of guilt, fear of mutilation\n- Regressive behaviors (bedwetting, thumb-sucking)\n- Separation anxiety\n\n**Diagnosis:**\n- **First-line:** Developmental assessment and observation of the child's play and verbalizations.\n- **Gold Standard:** Comprehensive evaluation by a pediatric psychologist or child life specialist.\n\n**Management:**\n- **Acute:** Use simple, concrete explanations; reassure the child repeatedly that the illness is NOT a punishment and they did nothing wrong.\n- **Long-term/Definitive:** Encourage therapeutic medical play, maintain consistent routines, and actively involve parents in comforting and caregiving activities.",
@@ -3685,13 +3686,13 @@
       "specialty": "pediatric nursing",
       "specialtyLabelEn": "Pediatric Nursing",
       "specialtyLabelAr": "تمريض الأطفال",
-      "headline": "A child with Jaundice and treat with photography , how can you protect the child skin?",
-      "stem": "A child with Jaundice and treat with photography , how can you protect the child skin?",
+      "headline": "A child with Jaundice and treat with photography, how can you protect the child skin?",
+      "stem": "A child with Jaundice and treat with photography, how can you protect the child skin?",
       "options": [
         "Avoid oily substance",
         "Using Vaseline after skin cleaning",
         "applying cream",
-        "didn't recall"
+        "Cover the whole body with a blanket"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** Neonatal phototherapy uses high-intensity light to break down unconjugated bilirubin in the skin. Skin integrity must be maintained, and certain substances can cause thermal injury or block the therapeutic light.\n\n**Clinical Presentation:** Neonatal jaundice (yellowing of sclera and skin), lethargy, poor feeding in severe cases.\n\n**Diagnosis:** Total serum bilirubin (TSB) levels plotted on an age-specific nomogram (e.g., Bhutani).\n\n**Management:** Acute: Maximize skin exposure to light. **Avoid oily substances**, lotions, or ointments (like Vaseline) on the skin, as they can absorb heat from the phototherapy lights and cause severe thermal burns, or act as a physical barrier blocking the light. Long-term: Monitor hydration, ensure frequent enteral feeding to promote bilirubin excretion via stool, and monitor for rebound hyperbilirubinemia after stopping therapy.",
@@ -3729,7 +3730,7 @@
         "The range of normal intelligence",
         "Mild cognitive impairment",
         "Moderate cognitive impairment",
-        "Sever cognitive impairment"
+        "Severe cognitive impairment"
       ],
       "correctIndex": 2,
       "explanation": "**Core Concept:** Classification of intellectual disability based on Intelligence Quotient (IQ) scores to guide educational and developmental interventions (IQ 35-49 is Moderate; 50-69 is Mild; 20-34 is Severe).\n\n**Clinical Presentation:**\n- Delays in reaching developmental milestones (speech, motor skills)\n- Difficulties with adaptive functioning and social skills\n- Need for specialized educational support\n\n**Diagnosis:**\n- **First-line:** Standardized cognitive testing and adaptive behavior assessments.\n- **Gold Standard:** Comprehensive multidisciplinary evaluation including genetic testing to identify underlying etiologies.\n\n**Management:**\n- **Acute:** Accurately document the cognitive level to establish a baseline for the care team and educational specialists.\n- **Long-term/Definitive:** Implement an Individualized Education Program (IEP), speech/occupational therapy, and family support services to maximize the child's functional independence.",
@@ -3747,8 +3748,8 @@
       "options": [
         "Head circumference",
         "Abdomen circumference",
-        "didn't recall",
-        "didn't recall"
+        "Chest circumference",
+        "Arm circumference"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** Because infants with spina bifida (myelomeningocele) are at extremely high risk for developing hydrocephalus (often requiring a VP shunt), the nurse must rigorously monitor the infant's head circumference. A rapidly increasing head circumference is the earliest and most critical sign of increasing intracranial pressure (ICP) and shunt malfunction or need for placement.\n**Clinical Presentation:**\n- Symptoms: Rapid head growth, bulging fontanelles, separated sutures, irritability, high-pitched cry, and vomiting.\n- Complications: Brain damage, blindness, and death if ICP is not relieved.\n**Diagnosis:**\n- First-line: Daily measurement of head circumference using a flexible tape measure.\n- Gold Standard: Cranial ultrasound or CT/MRI to assess ventricular dilation.\n**Management:**\n- Acute: Measure head circumference daily, plot on a growth chart, and assess for other signs of increased ICP.\n- Definitive: Neurosurgical intervention (VP shunt placement or revision) if hydrocephalus progresses.",
@@ -3786,7 +3787,7 @@
         "Maintain patent airway",
         "Administer s/c Epinephrine",
         "Prepare for intubation",
-        "didn't recall"
+        "Apply hot compresses"
       ],
       "correctIndex": 0,
       "explanation": "Core Concept: The symptoms (swelling, pain, itching after playing outside) strongly suggest a severe allergic reaction (anaphylaxis) to an insect sting (e.g., bee or wasp). In any anaphylactic reaction, the absolute first priority in the ABCs (Airway, Breathing, Circulation) is to assess and maintain a patent airway, as laryngeal edema can rapidly cause fatal asphyxiation.\n\nClinical Presentation:\n- Localized swelling, pain, pruritus (itching), hives.\n- Severe signs: Stridor, wheezing, dyspnea, hypotension, angioedema of lips/tongue, sense of impending doom.\n\nDiagnosis:\n- First-line diagnostic plan: Clinical recognition of anaphylaxis based on acute onset of skin/mucosal symptoms combined with respiratory compromise or hypotension.\n- Gold standard test: Serum tryptase levels (elevated in anaphylaxis, but results are delayed and do not guide acute management).\n\nManagement:\n- Acute management: Maintain airway, administer IM epinephrine immediately, provide supplemental oxygen, and give IV fluids/antihistamines/corticosteroids as adjuncts.\n- Gold standard long-term/definitive management: Prescribe an epinephrine auto-injector (EpiPen), refer to an allergist for venom immunotherapy, and educate the family on trigger avoidance.",
@@ -3876,7 +3877,7 @@
       "specialtyLabelEn": "Mental Health Nursing",
       "specialtyLabelAr": "الصحة النفسية",
       "headline": "A co-worker informs that the nurse about experiencing increased level of stress associated with daily…",
-      "stem": "A co-worker informs that the nurse about experiencing increased level of stress associated with daily responsibilities to help cope with professional stress, the nurse should encourage the co-worker to;",
+      "stem": "A co-worker informs that the nurse about experiencing increased level of stress associated with daily responsibilities to help cope with professional stress, the nurse should encourage the co-worker to",
       "options": [
         "Make a list of unfinished tasks",
         "Complete complex mental task before physical tasks",
@@ -3913,8 +3914,8 @@
       "specialty": "mental health nursing",
       "specialtyLabelEn": "Mental Health Nursing",
       "specialtyLabelAr": "الصحة النفسية",
-      "headline": "During hospital admission of a homeless patient with mental illness , the nurse tells him that he needs an…",
-      "stem": "During hospital admission of a homeless patient with mental illness , the nurse tells him that he needs an immediate shower because he is smelly and looks horrible which o the following explains the nurse action?",
+      "headline": "During hospital admission of a homeless patient with mental illness, the nurse tells him that he needs an…",
+      "stem": "During hospital admission of a homeless patient with mental illness, the nurse tells him that he needs an immediate shower because he is smelly and looks horrible which o the following explains the nurse action?",
       "options": [
         "Judgmental",
         "Responsible",
@@ -3990,7 +3991,7 @@
       "specialtyLabelEn": "Mental Health Nursing",
       "specialtyLabelAr": "الصحة النفسية",
       "headline": "A nurse was assigned to facilitate a group therapy for a group of patients with cluster a personality…",
-      "stem": "A nurse was assigned to facilitate a group therapy for a group of patients with cluster a personality disorders ( odd eccentric group) which of the following should the first nursing intervention ?",
+      "stem": "A nurse was assigned to facilitate a group therapy for a group of patients with cluster a personality disorders ( odd eccentric group) which of the following should the first nursing intervention?",
       "options": [
         "Avoid self-mutilation",
         "Provide adequate nutrition",
@@ -4046,8 +4047,8 @@
       "specialty": "mental health nursing",
       "specialtyLabelEn": "Mental Health Nursing",
       "specialtyLabelAr": "الصحة النفسية",
-      "headline": "patient with a spinal cord injury states, \"I have no constitution; I can’t do anything for myself.\" Which of…",
-      "stem": "patient with a spinal cord injury states, \"I have no constitution; I can’t do anything for myself.\" Which of the following best describes this patient condition?",
+      "headline": "Patient with a spinal cord injury states, \"I have no constitution; I can’t do anything for myself.\" Which of…",
+      "stem": "Patient with a spinal cord injury states, \"I have no constitution; I can’t do anything for myself.\" Which of the following best describes this patient condition?",
       "options": [
         "Powerlessness",
         "Delusions",
@@ -4065,8 +4066,8 @@
       "specialty": "mental health nursing",
       "specialtyLabelEn": "Mental Health Nursing",
       "specialtyLabelAr": "الصحة النفسية",
-      "headline": "high school girl, who has fears of being obese, visited the primary healthcare centre with her mother.",
-      "stem": "high school girl, who has fears of being obese, visited the primary healthcare centre with her mother. The mother reports that her daughter refuses to eat with the family, and often pretends being asleep. Which of the following disorders best describe the girl?",
+      "headline": "High school girl, who has fears of being obese, visited the primary healthcare centre with her mother.",
+      "stem": "High school girl, who has fears of being obese, visited the primary healthcare centre with her mother. The mother reports that her daughter refuses to eat with the family, and often pretends being asleep. Which of the following disorders best describe the girl?",
       "options": [
         "Bulimia",
         "Obesity",
@@ -4103,8 +4104,8 @@
       "specialty": "mental health nursing",
       "specialtyLabelEn": "Mental Health Nursing",
       "specialtyLabelAr": "الصحة النفسية",
-      "headline": "A 21-year-old in oversized clothing presents to the hospital with of felling dizzy and faint.",
-      "stem": "A 21-year-old in oversized clothing presents to the hospital with of felling dizzy and faint. The hair and nail appear thin and dry. The skin appears pale and she has sunken eye sockets and tenting skin. Her body mass index is 16. She often induces vomiting after eating blood is collected for analysis (see lab results). BP 90/52 mmHg HR 118 /min RR 26/min T 37.2 ͦ C Oxygen saturation 97% Test Result Normal value ABG¹ HCO₃ ̵ 31 22 – 88mmol/L ABG PCO₂ 10.3 4.7-6.0 kPa PH 7.50 7.36-7.45 Which nursing problems stem is the most appropriate?",
+      "headline": "A 21-year-old in oversized clothing presents to the hospital with of feeling dizzy and faint.",
+      "stem": "A 21-year-old in oversized clothing presents to the hospital with of feeling dizzy and faint. The hair and nail appear thin and dry. The skin appears pale and she has sunken eye sockets and tenting skin. Her body mass index is 16. She often induces vomiting after eating blood is collected for analysis (see lab results). BP 90/52 mmHg HR 118 /min RR 26/min T 37.2 ͦ C Oxygen saturation 97% Test Result Normal value ABG¹ HCO₃ ̵ 31 22 – 88mmol/L ABG PCO₂ 10.3 4.7-6.0 kPa PH 7.50 7.36-7.45 Which nursing problems stem is the most appropriate?",
       "options": [
         "Impaired nutrition",
         "Decreased cardiac output",
@@ -4160,16 +4161,16 @@
       "specialty": "mental health nursing",
       "specialtyLabelEn": "Mental Health Nursing",
       "specialtyLabelAr": "الصحة النفسية",
-      "headline": "According to the recalled notes, Alzheimer's disease is associated with a deficiency in which…",
-      "stem": "According to the recalled notes, Alzheimer's disease is associated with a deficiency in which neurotransmitter?",
+      "headline": "Alzheimer's disease is associated with a deficiency in which neurotransmitter?",
+      "stem": "Alzheimer's disease is associated with a deficiency in which neurotransmitter?",
       "options": [
         "Serotonin",
-        "Histamine",
+        "Acetylcholine",
         "GABA",
         "Dopamine"
       ],
-      "correctIndex": 0,
-      "explanation": "**Core Concept:** Alzheimer's disease is a neurodegenerative disorder characterized by cognitive decline. While acetylcholine deficiency is the primary hallmark, deficits in other neurotransmitters like *serotonin* and norepinephrine also occur, contributing significantly to the neuropsychiatric symptoms (depression, agitation).\n**Clinical Presentation:**\n- Memory loss, confusion, mood swings, depression, and behavioral changes.\n**Diagnosis:**\n- *First-line:* Cognitive assessments (MMSE, MoCA).\n- *Gold Standard:* Clinical diagnosis supported by PET scans (amyloid/tau) and ruling out reversible causes.\n**Management:**\n- *Acute:* Manage behavioral and mood symptoms; SSRIs may be used to address depression associated with serotonin deficits.\n- *Definitive:* Cholinesterase inhibitors (donepezil) and NMDA receptor antagonists (memantine) for cognitive symptoms.",
+      "correctIndex": 1,
+      "explanation": "Alzheimer disease is mainly associated with a deficiency of **acetylcholine**, from loss of cholinergic neurons in the basal forebrain.\n\nThat is why cholinesterase inhibitors such as donepezil are used.\n\nTakeaway: Alzheimer = low acetylcholine.",
       "source": "NursingConfirmed"
     },
     {
@@ -4204,7 +4205,7 @@
         "Illusion",
         "Delusion",
         "Hallucination",
-        "didn't recall"
+        "Obsession"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** An illusion is a misperception or misinterpretation of a real, external sensory stimulus (e.g., mistaking an IV tube for a snake in a dimly lit room). This differs from a hallucination (a false perception with no external stimulus) and a delusion (a fixed, false belief).\n\n**Clinical Presentation:**\n- Fear, anxiety, or agitation in response to a misinterpreted object.\n- Illusions are common in patients with delirium, poor vision, or in low-light environments.\n\n**Diagnosis:**\n- First-line tool: Comprehensive mental status examination and assessment of the environment.\n- Gold standard: Psychiatric evaluation and identifying underlying causes of delirium (e.g., infection, medication toxicity, metabolic derangement).\n\n**Management:**\n- Acute management: Turn on the lights, show the patient the actual object (IV tubing), and provide calm reassurance to reorient them to reality.\n- Definitive management: Treat the underlying cause of delirium or sensory impairment (e.g., provide glasses/hearing aids, correct metabolic imbalances, optimize sleep-wake cycles).",
@@ -4236,10 +4237,10 @@
       "specialty": "mental health nursing",
       "specialtyLabelEn": "Mental Health Nursing",
       "specialtyLabelAr": "الصحة النفسية",
-      "headline": "The nurse is teaching a client with insomnia to improve sleeping habits .",
-      "stem": "The nurse is teaching a client with insomnia to improve sleeping habits . which statement by the client require further teaching",
+      "headline": "The nurse is teaching a client with insomnia to improve sleeping habits.",
+      "stem": "The nurse is teaching a client with insomnia to improve sleeping habits. which statement by the client require further teaching",
       "options": [
-        "I will avoid Naps later in the day .",
+        "I will avoid Naps later in the day.",
         "I will keep the room temperature call",
         "I will read in a book before try to go to sleep",
         "I will avoid caffeine after dinner"
@@ -4293,13 +4294,13 @@
       "specialty": "nursing pharmacology",
       "specialtyLabelEn": "Pharmacology & Dosage Calculation",
       "specialtyLabelAr": "الأدوية وحسابات الجرعات",
-      "headline": "patient with ongoing magnesium sulfate the nurse should be alert to ?",
-      "stem": "patient with ongoing magnesium sulfate the nurse should be alert to ?",
+      "headline": "Patient with ongoing magnesium sulfate the nurse should be alert to?",
+      "stem": "Patient with ongoing magnesium sulfate the nurse should be alert to?",
       "options": [
         "temperature",
         "respiratory rate",
         "heart rate",
-        "didn't recall"
+        "appetite"
       ],
       "correctIndex": 1,
       "explanation": "**Core Concept:** Magnesium sulfate is a CNS depressant and smooth muscle relaxant commonly used in obstetrics for seizure prophylaxis in preeclampsia/eclampsia. Because magnesium is excreted entirely by the kidneys, toxicity can occur rapidly. The earliest and most critical signs of magnesium toxicity involve the loss of deep tendon reflexes followed by severe respiratory depression and cardiac arrest.\n\n**Clinical Presentation:**\n- Magnesium toxicity presents with diminished or absent deep tendon reflexes (hyporeflexia), muscle weakness, flushing, hypotension, and lethargy.\n- As levels rise, it causes severe respiratory depression (bradypnea) and eventually cardiac arrest.\n- Complications include maternal respiratory failure and fetal distress.\n\n**Diagnosis:**\n* **First-line diagnostic tool:** Nursing assessments including monitoring respiratory rate (must be > 12-16 breaths/min), urine output (must be > 30 mL/hr), and deep tendon reflexes (DTRs).\n* **Gold standard diagnostic test:** Serum magnesium level (therapeutic range for preeclampsia is typically 4-7 mEq/L; toxicity signs appear > 8-10 mEq/L).\n\n**Management:**\n* **Acute management:** Immediately stopping the magnesium sulfate infusion and providing respiratory support if needed.\n* **Gold standard long-term/definitive management (antidote):** The slow intravenous administration of Calcium Gluconate or Calcium Chloride to antagonize the cardiac and respiratory effects of severe magnesium toxicity.",
@@ -4313,7 +4314,7 @@
       "specialtyLabelEn": "Pharmacology & Dosage Calculation",
       "specialtyLabelAr": "الأدوية وحسابات الجرعات",
       "headline": "A 44 year-old woman presented to the Emergency Department with eye pain and redness.",
-      "stem": "A 44 year-old woman presented to the Emergency Department with eye pain and redness. She was diagnosed with uveitis related to a viral infection. The doctor prescribe dexamethasone eye drops.Where is the correct place to instill eye drops?",
+      "stem": "A 44 year-old woman presented to the Emergency Department with eye pain and redness. She was diagnosed with uveitis related to a viral infection. The doctor prescribe dexamethasone eye drops. Where is the correct place to instill eye drops?",
       "options": [
         "Above the eyelid",
         "Directly into the cornea",
@@ -4407,8 +4408,8 @@
       "specialty": "nursing pharmacology",
       "specialtyLabelEn": "Pharmacology & Dosage Calculation",
       "specialtyLabelAr": "الأدوية وحسابات الجرعات",
-      "headline": "patient who is admitted denies any medication allergies medical records state, \"No known drug allergies.\" A…",
-      "stem": "patient who is admitted denies any medication allergies medical records state, \"No known drug allergies.\" A medication been sent to the pharmacy for gentamicin. The pharmacist record in the pharmacy of an allergy to the medication. Which of the following is the best way for the nurse to proceed?",
+      "headline": "Patient who is admitted denies any medication allergies medical records state, \"No known drug allergies.\" A…",
+      "stem": "Patient who is admitted denies any medication allergies medical records state, \"No known drug allergies.\" A medication been sent to the pharmacy for gentamicin. The pharmacist record in the pharmacy of an allergy to the medication. Which of the following is the best way for the nurse to proceed?",
       "options": [
         "Administer the medication with Benadryl (Diphenhydramine)",
         "Notify the doctor of the allergy and request new orders",
@@ -4445,8 +4446,8 @@
       "specialty": "nursing pharmacology",
       "specialtyLabelEn": "Pharmacology & Dosage Calculation",
       "specialtyLabelAr": "الأدوية وحسابات الجرعات",
-      "headline": "A 3-year-old child with an elevated body temperature is administered oral aspirin.",
-      "stem": "A 3-year-old child with an elevated body temperature is administered oral aspirin. The nurse records the body temperature of the child two hours later and finds that it is still elevated. What is the most likely underlying physiology for the delayed response in action of the aspirin?",
+      "headline": "A 3-year-old child with an elevated body temperature is given oral ibuprofen.",
+      "stem": "A 3-year-old child with an elevated body temperature is given oral ibuprofen. The nurse records the child's temperature two hours later and finds that it is still elevated. What is the most likely underlying physiology for the delayed action of the drug?",
       "options": [
         "High gastric pH",
         "Thin epidermis",
@@ -4454,7 +4455,7 @@
         "Short intestines"
       ],
       "correctIndex": 0,
-      "explanation": "**Core Concept:** Pediatric pharmacokinetics differ from adults. Young children have a higher (less acidic/more alkaline) gastric pH and slower gastric emptying times, which can delay the dissolution and gastrointestinal absorption of weak acid medications like aspirin. *(Note: Aspirin is strictly contraindicated in children and adolescents due to the risk of Reye's syndrome; this question tests pharmacokinetic principles).*\n\n**Clinical Presentation:**\n- Fever, irritability, and potential for dehydration.\n- Risk of febrile seizures in young children.\n\n**Diagnosis:**\n- First-line tool: Clinical thermometer (tympanic, temporal, or axillary).\n- Gold standard: Rectal temperature measurement for core body temperature accuracy in infants and young children.\n\n**Management:**\n- Acute management: Administer safe, weight-based antipyretics such as acetaminophen or ibuprofen. Ensure adequate oral or IV hydration.\n- Definitive management: Identify and treat the underlying infectious or inflammatory cause of the fever.",
+      "explanation": "Among these choices, **gastric pH** is what changes the absorption of an oral drug. Young children have a less acidic stomach than adults (most marked in infancy), so a weak acid such as ibuprofen is more ionised there and is absorbed more slowly.\n\nThin skin and low muscle tone matter for topical and intramuscular drugs, not for a swallowed one.\n\nNote: aspirin is avoided in children because of Reye syndrome.\n\nTakeaway: a high gastric pH slows the absorption of weakly acidic drugs.",
       "source": "NursingConfirmed"
     },
     {
@@ -4464,8 +4465,8 @@
       "specialty": "nursing pharmacology",
       "specialtyLabelEn": "Pharmacology & Dosage Calculation",
       "specialtyLabelAr": "الأدوية وحسابات الجرعات",
-      "headline": "369.",
-      "stem": "369. Nitroglycerin administration route:",
+      "headline": "Nitroglycerin administration route:",
+      "stem": "Nitroglycerin administration route:",
       "options": [
         "Intramuscular",
         "Sublingual",
@@ -4489,7 +4490,7 @@
         "Intravenous",
         "Subcutaneous",
         "Intramuscular",
-        "Endtracheal"
+        "Endotracheal"
       ],
       "correctIndex": 3,
       "explanation": "Core Concept: Neonatal Respiratory Distress Syndrome (RDS) is caused by a deficiency of pulmonary surfactant, leading to high alveolar surface tension and widespread atelectasis. Exogenous surfactant must be administered directly into the trachea (endotracheal route) via an endotracheal tube so it can spread through the bronchial tree and coat the alveoli to stabilize them.\n\nClinical Presentation:\n- Tachypnea, expiratory grunting, nasal flaring, severe retractions, cyanosis shortly after birth.\n\nDiagnosis:\n- First-line diagnostic plan: Clinical signs of respiratory distress and pulse oximetry.\n- Gold standard test: Chest X-ray showing a diffuse reticulogranular ('ground-glass') appearance with air bronchograms; ABG showing hypoxemia and hypercapnia.\n\nManagement:\n- Acute management: Endotracheal surfactant replacement therapy, respiratory support with CPAP or mechanical ventilation, and strict thermoregulation.\n- Gold standard long-term/definitive management: Prevention via antenatal corticosteroid administration to mothers at risk of preterm delivery (between 24 and 34 weeks gestation) to accelerate fetal lung maturity.",
@@ -4597,16 +4598,16 @@
       "specialty": "nursing pharmacology",
       "specialtyLabelEn": "Pharmacology & Dosage Calculation",
       "specialtyLabelAr": "الأدوية وحسابات الجرعات",
-      "headline": "A 25 year old woman present to the emergency room with decrease reflexes, hypoventilation, hypotension, and…",
-      "stem": "A 25 year old woman present to the emergency room with decrease reflexes, hypoventilation, hypotension, and fuced pupils, a family member who is accompanying the patient has bottle of diazepam which the label states was recently the family member also indicates that the patient has a depression. What intervention should the nurse expect to administer?",
+      "headline": "A 25-year-old woman presents to the emergency room with decreased reflexes, hypoventilation, hypotension, and…",
+      "stem": "A 25-year-old woman presents to the emergency room with decreased reflexes, hypoventilation, hypotension, and fixed pupils. A family member who is accompanying the patient has a bottle of diazepam which the label states was recently emptied. The family member also indicates that the patient has depression. What intervention should the nurse expect to administer?",
       "options": [
         "Naloxone",
-        "Active charcoal",
-        "Tap water enema",
-        "Magnesium sulfate to reduce the risk seizure"
+        "Activated charcoal",
+        "Flumazenil",
+        "Magnesium sulfate to reduce the risk of seizure"
       ],
-      "correctIndex": 0,
-      "explanation": "**Core Concept:** Reversal of opioid toxicity. The clinical picture of hypoventilation, hypotension, and pinpoint (or fixed/fuced) pupils is the classic opioid toxidrome, for which Naloxone is the specific antidote. (Note: While diazepam is mentioned, benzodiazepine overdose typically presents with normal pupils; the presence of pinpoint pupils and severe respiratory depression strongly indicates an opioid co-ingestion requiring Naloxone).\n**Clinical Presentation:** Opioid overdose presents with CNS depression, severe respiratory depression (hypoventilation), miosis (pinpoint pupils), hypotension, and decreased bowel sounds.\n**Diagnosis:** Clinical diagnosis based on the classic toxidrome and history. First-line diagnostic steps include immediate ABC assessment, pulse oximetry, arterial blood gas (ABG), and a urine drug screen.\n**Management:** Acute management prioritizes airway and breathing support. Administer IV Naloxone immediately to reverse respiratory depression. Long-term definitive management involves addiction medicine referral, counseling, and medication-assisted treatment (e.g., buprenorphine).",
+      "correctIndex": 2,
+      "explanation": "This is a **diazepam (benzodiazepine) overdose**: depressed consciousness, reduced reflexes, hypoventilation and hypotension.\n\nSupport the airway and breathing first. Among these choices the specific antidote is **flumazenil**, a benzodiazepine receptor antagonist.\n\nUse it with care: it can cause seizures in long-term benzodiazepine users, in people with a seizure disorder, or when a tricyclic antidepressant was also taken (consider this in a patient with depression).\n\nNaloxone reverses opioids, not benzodiazepines. Activated charcoal is avoided in a drowsy patient with an unprotected airway because of aspiration.\n\nTakeaway: benzodiazepine antidote = flumazenil, after airway and breathing.",
       "source": "NursingConfirmed"
     },
     {
@@ -4698,7 +4699,7 @@
         "Protamine sulfate",
         "Vitamin k",
         "Aspirin",
-        "didn't recall"
+        "Naloxone"
       ],
       "correctIndex": 0,
       "explanation": "**Core Concept:** Heparin is an anticoagulant that accelerates the action of antithrombin III, inhibiting thrombin and factor Xa. In cases of severe bleeding or overdose, a specific reversal agent is required.\n**Clinical Presentation:**\n- Bleeding, bruising, hematuria, or prolonged aPTT.\n**Diagnosis:**\n- *First-line:* Coagulation profile (prolonged aPTT).\n- *Gold Standard:* Clinical correlation with active bleeding.\n**Management:**\n- *Acute:* Administer *Protamine sulfate*, which is a positively charged molecule that binds to the negatively charged heparin to form a stable, inactive complex, rapidly reversing its anticoagulant effect.\n- *Definitive:* Monitor aPTT and clinical signs of bleeding; adjust or discontinue heparin therapy.",
