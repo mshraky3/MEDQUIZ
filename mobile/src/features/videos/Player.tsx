@@ -23,6 +23,8 @@ export const Player = forwardRef<PlayerCommands, { html: string; height: number;
           style={{ backgroundColor: '#000' }}
           allowsFullscreenVideo
           allowsInlineMediaPlayback
+          // A chapter tap is a tap in the app, not in the page: let it start the video.
+          mediaPlaybackRequiresUserAction={false}
           javaScriptEnabled
           scrollEnabled={false}
           overScrollMode="never"
