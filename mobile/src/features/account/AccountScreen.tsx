@@ -9,6 +9,7 @@ import { specialtiesOf, userTrack } from '@/lib/tracks';
 import { useColors, radius } from '@/theme';
 import { Button, Card, Icon, Notice, ProgressBar, Row, Screen, ScreenHeader, Spinner, T } from '@/ui';
 import { ExamDateCard, GoalCard, StreakCard } from './StudyPlan';
+import { AchievementBadges } from '@/features/hub/AchievementBadges';
 import { PLAY_BUILD } from '@/config';
 
 /**
@@ -198,6 +199,8 @@ export default function AccountScreen() {
             <StreakCard streak={streak} onStartToday={() => router.replace('/(tabs)')} />
             <GoalCard specialties={specialties} sources={content?.selectableSources || []} />
           </View>
+
+          {user?.id ? <AchievementBadges userId={user.id} /> : null}
 
           <View style={{ gap: 10 }}>
             {!isLegacy && !PLAY_BUILD ? <Button label={isPaid ? t.renewCta : t.subscribeCta} size="lg" onPress={() => router.push('/subscribe')} /> : null}

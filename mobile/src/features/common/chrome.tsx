@@ -6,6 +6,7 @@ import { isFreeTier, useAuth } from '@/lib/auth';
 import { useApp, useCommon, useLang } from '@/i18n';
 import { useColors } from '@/theme';
 import { Icon, Row, T } from '@/ui';
+import { Wordmark } from '@/ui/Brand';
 import { LanguageToggle } from './LanguageToggle';
 import { PLAY_BUILD } from '@/config';
 
@@ -105,9 +106,13 @@ export function AppBar({ title }: { title?: string }) {
         backgroundColor: colors.surface,
       }}
     >
-      <T weight="extrabold" size={title ? 18 : 22} color={colors.primaryInk} ltr={!title} numberOfLines={1} style={{ flexShrink: 1 }}>
-        {title || 'SQB'}
-      </T>
+      {title ? (
+        <T weight="extrabold" size={18} color={colors.primaryInk} numberOfLines={1} style={{ flexShrink: 1 }}>
+          {title}
+        </T>
+      ) : (
+        <Wordmark height={22} />
+      )}
       <Row gap={8}>
         <NotificationBell />
         <LanguageToggle compact />

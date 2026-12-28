@@ -5,38 +5,38 @@ import { formatNumber, useCopy, useLang } from '@/i18n';
 import analysisCopy from '@/i18n/copy/analysis.js';
 import { api, errorMessage, isAborted } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { getSourceLabel, getTypeLabel } from '@/lib/labels';
+import { getSourceLabel } from '@/lib/labels';
 import { readQuizMode } from '@/lib/quizMode';
 import { accuracyTone, calculateBestWorstTopics } from '@/lib/stats';
 import { pick, specialtiesOf, userTrack } from '@/lib/tracks';
 import { useColors, useTones, radius } from '@/theme';
-import { Button, Card, Dialog, Icon, Input, ProgressBar, Row, Screen, Spinner, T } from '@/ui';
+import { Button, Card, Dialog, Icon, Input, Row, Screen, Spinner, T } from '@/ui';
 import { AppBar } from '@/features/common/chrome';
 import { AttemptsList, FinalExams, LastQuizSummary, QuizHistory } from './sections';
 import { BreakdownRow, BreakdownTable } from './parts';
+import { WhatNext, WrongRow } from './WhatNext';
+import reportCopy from '@/i18n/copy/reportCopy.js';
 
 // The sentinel every quiz-start call site uses for "the unified bank": it is
 // what makes the "practise this" link land on a real, answerable quiz.
 const QUIZ_SOURCE_SENTINEL = 'MidgardGameBoy';
+const WRONG_SAMPLE = 100;
 
-const SECTION_IDS = ['an-specialties', 'an-sources', 'an-activity', 'an-mocks', 'an-last'] as const;
-type SectionId = (typeof SECTION_IDS)[number];
-
-function Section({ id, title, hint, onLayout, children }: { id: string; title: string; hint?: string; onLayout: (id: string, y: number) => void; children: React.ReactNode }) {
+/** A section that is folded away until asked for, as on the website. Its
+ * content is only built (and fetched) once it has been opened. */
+function Fold({ title, open, onToggle, onLayout, children }: { title: string; open: boolean; onToggle: () => void; onLayout?: (e: LayoutChangeEvent) => void; children: React.ReactNode }) {
   const colors = useColors();
   return (
-    <View style={{ gap: 10 }} onLayout={(e: LayoutChangeEvent) => onLayout(id, e.nativeEvent.layout.y)}>
-      <View style={{ gap: 2 }}>
-        <T weight="extrabold" size={18}>
-          {title}
-        </T>
-        {hint ? (
-          <T size={12} color={colors.textLight}>
-            {hint}
+    <View onLayout={onLayout} style={{ borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: radius.lg }}>
+      <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={onToggle}>
+        <Row justify="space-between" gap={10} style={{ padding: 14 }}>
+          <T weight="extrabold" size={16} style={{ flex: 1 }}>
+            {title}
           </T>
-        ) : null}
-      </View>
-      {children}
+          <Icon name={open ? 'chevron-up' : 'chevron-down'} size={20} color={colors.textMedium} />
+        </Row>
+      </TouchableOpacity>
+      {open ? <View style={{ paddingHorizontal: 10, paddingBottom: 12, gap: 10 }}>{children}</View> : null}
     </View>
   );
 }
@@ -50,6 +50,7 @@ export default function AnalysisScreen() {
   const tones = useTones();
   const { user } = useAuth();
   const t = useCopy(analysisCopy);
+  const tr = useCopy(reportCopy);
   const { lang } = useLang();
   const params = useLocalSearchParams<{ focus?: string }>();
   const id = user?.id;
@@ -62,7 +63,8 @@ export default function AnalysisScreen() {
   const [topicAnalysis, setTopicAnalysis] = useState<any[]>([]);
   const [progress, setProgress] = useState<any>(null);
   const [lastAttempts, setLastAttempts] = useState<any[]>([]);
-  const [wrongCount, setWrongCount] = useState<number | null>(null);
+  const [wrong, setWrong] = useState<{ rows: WrongRow[]; total: number }>({ rows: [], total: 0 });
+  const [folds, setFolds] = useState<Record<string, boolean>>({});
   const [examInfo, setExamInfo] = useState<any>(null);
   const [summaryCoverage, setSummaryCoverage] = useState<{ topicsRead: number; topicsTotal: number } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -76,21 +78,20 @@ export default function AnalysisScreen() {
   const [resetError, setResetError] = useState('');
 
   const scrollRef = useRef<ScrollView>(null);
-  const offsets = useRef<Record<string, number>>({});
-  const onSectionLayout = useCallback((sid: string, y: number) => {
-    offsets.current[sid] = y;
-  }, []);
+  // Where the folded sections start, and the mock exams within them.
+  const foldsY = useRef(0);
+  const mocksY = useRef(0);
 
   const fetchAll = useCallback(
     async (signal?: AbortSignal) => {
       if (!id) return;
       try {
-        const [ua, streak, topics, wrong, exam, sum, prog] = await Promise.all([
+        const [ua, streak, topics, wrongRes, exam, sum, prog] = await Promise.all([
           api.get(`/user-analysis/${id}`, { signal }),
           api.get(`/user-streaks/${id}`, { signal }),
           api.get(`/topic-analysis/user/${id}`, { signal }),
-          // limit=1: the count (`total`) is what this needs, not the rows.
-          api.get(`/wrong-questions/user/${id}`, { params: { limit: 1 }, signal }),
+          // The latest mistakes say which topic to suggest next.
+          api.get(`/wrong-questions/user/${id}`, { params: { limit: WRONG_SAMPLE }, signal }),
           api.get('/api/exam-date', { signal }),
           // These two are not worth failing the page over.
           api.get('/api/summaries', { signal }).catch(() => null),
@@ -99,7 +100,7 @@ export default function AnalysisScreen() {
         setUserAnalysis(ua);
         setStreakData(streak);
         setTopicAnalysis(topics || []);
-        setWrongCount(wrong?.total ?? 0);
+        setWrong({ rows: wrongRes?.wrongQuestions || [], total: wrongRes?.total ?? 0 });
         setExamInfo(exam?.exam || null);
         setProgress(prog || null);
 
@@ -143,10 +144,11 @@ export default function AnalysisScreen() {
     setBump((n) => n + 1);
   }, [fetchAll]);
 
-  // Arriving from a finished mock exam: bring that section into view.
+  // Arriving from a finished mock exam: open that section and bring it into view.
   useEffect(() => {
     if (loading || params.focus !== 'mocks') return;
-    const handle = setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, (offsets.current['an-mocks'] || 0) - 8), animated: true }), 350);
+    setFolds((f) => ({ ...f, mocks: true }));
+    const handle = setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, foldsY.current + mocksY.current - 8), animated: true }), 350);
     return () => clearTimeout(handle);
   }, [loading, params.focus]);
 
@@ -218,7 +220,7 @@ export default function AnalysisScreen() {
     }
   };
 
-  const header = <AppBar title={t.title} />;
+  const header = <AppBar />;
 
   if (loading) {
     return (
@@ -242,25 +244,28 @@ export default function AnalysisScreen() {
 
   const sc = t.scorecard;
   const hasAnswers = (userAnalysis?.total_questions_answered || 0) > 0;
-  const worstLabel = worst ? getTypeLabel(worst.question_type, lang) : null;
   const coveragePct = progress?.totalQuestions > 0 ? (progress.answeredQuestions / progress.totalQuestions) * 100 : null;
   const examDays = examInfo && !examInfo.passed ? examInfo.daysRemaining : null;
   const examValue =
     examInfo == null ? sc.examNone : examInfo.passed ? sc.examPassed : examDays === 0 ? sc.examToday : `${fmt(examDays)} ${sc.day}`;
   const minutes = (seconds: number) => (seconds ? (seconds / 60).toFixed(1) : '0');
-  const sectionLabels: Record<SectionId, string> = {
-    'an-specialties': t.sections.specialties,
-    'an-sources': t.sections.sources,
-    'an-activity': t.sections.activity,
-    'an-mocks': t.sections.mockExams,
-    'an-last': t.sections.lastQuiz,
-  };
+  const fold = (key: string) => ({ open: !!folds[key], onToggle: () => setFolds((f) => ({ ...f, [key]: !f[key] })) });
+  const figure = (key: string, value: string, label: string, color?: string) => (
+    <Card key={key} flat pad={10} style={{ minWidth: '44%', flexGrow: 1, alignItems: 'center' }}>
+      <T weight="extrabold" size={key === 'accuracy' ? 30 : 20} ltr color={color} align="center">
+        {value}
+      </T>
+      <T size={12} color={colors.textLight} align="center">
+        {label}
+      </T>
+    </Card>
+  );
 
   return (
     <Screen
       header={header}
       scrollRef={scrollRef}
-      contentStyle={{ gap: 22 }}
+      contentStyle={{ gap: 18 }}
     >
       <Row justify="space-between">
         <T weight="extrabold" size={22}>
@@ -277,144 +282,93 @@ export default function AnalysisScreen() {
         />
       </Row>
 
-      {/* Jump chips: the section list the website shows as a side rail. */}
-      <Row wrap gap={8} accessibilityLabel={t.sections.jump}>
-        {SECTION_IDS.filter((sid) => sid !== 'an-sources' || sourceRows.length > 0).map((sid) => (
-          <TouchableOpacity
-            key={sid}
-            accessibilityRole="button"
-            onPress={() => scrollRef.current?.scrollTo({ y: Math.max(0, (offsets.current[sid] || 0) - 8), animated: true })}
-            style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.surface }}
-          >
-            <T size={12} weight="semibold" color={colors.textMedium}>
-              {sectionLabels[sid]}
-            </T>
-          </TouchableOpacity>
-        ))}
-      </Row>
+      {!hasAnswers ? (
+        <Card pad={18} style={{ gap: 8, alignItems: 'center' }}>
+          <T weight="extrabold" size={18} align="center">
+            {sc.emptyTitle}
+          </T>
+          <T color={colors.textMedium} align="center">
+            {sc.emptyBody}
+          </T>
+          <Button label={sc.emptyCta} onPress={() => void practise('mix')} />
+        </Card>
+      ) : (
+        <>
+          <WhatNext track={track} wrong={wrong.rows} wrongCount={wrong.total} worst={worst} isSubscriber={isSubscriber} onPractise={(type) => void practise(type)} />
 
-      {/* Scorecard */}
-      <Card pad={18} style={{ gap: 14 }}>
-        {!hasAnswers ? (
-          <View style={{ gap: 8, alignItems: 'center' }}>
-            <T weight="extrabold" size={18} align="center">
-              {sc.emptyTitle}
-            </T>
-            <T color={colors.textMedium} align="center">
-              {sc.emptyBody}
-            </T>
-            <Button label={sc.emptyCta} onPress={() => router.replace('/(tabs)')} />
-          </View>
-        ) : (
-          <>
-            <Row justify="space-between" align="flex-start" gap={12}>
-              <View style={{ alignItems: 'center', flex: 1 }}>
-                <T weight="extrabold" size={44} ltr color={tones.color[accuracyTone(overallAccuracy)]} style={{ lineHeight: 54 }}>
-                  {overallAccuracy == null ? '—' : `${overallAccuracy.toFixed(0)}%`}
-                </T>
-                <T size={12} color={colors.textLight}>
-                  {sc.accuracy}
-                </T>
-              </View>
-              <View style={{ gap: 10, flex: 1 }}>
-                <View>
-                  <T weight="extrabold" size={17} ltr>
-                    {examValue}
-                  </T>
-                  <T size={12} color={colors.textLight}>
-                    {sc.exam}
-                  </T>
-                </View>
-                <View>
-                  <T weight="extrabold" size={17} ltr>
-                    {fmt(streakData?.current_streak ?? 0)}
-                  </T>
-                  <T size={12} color={colors.textLight}>
-                    {sc.streak}
-                  </T>
-                </View>
-              </View>
+          <View accessibilityLabel={tr.numbers} style={{ gap: 8 }}>
+            <Row wrap gap={8} align="stretch">
+              {figure('accuracy', overallAccuracy == null ? '—' : `${overallAccuracy.toFixed(0)}%`, sc.accuracy, tones.color[accuracyTone(overallAccuracy)])}
+              {coveragePct != null ? figure('coverage', `${coveragePct > 0 && coveragePct < 1 ? '<1' : coveragePct.toFixed(0)}%`, sc.coverage) : null}
+              {figure('streak', fmt(streakData?.current_streak ?? 0) as string, sc.streak)}
+              {figure('exam', examValue as string, sc.exam)}
             </Row>
-
-            {coveragePct != null ? (
-              <View style={{ gap: 4 }}>
-                <ProgressBar pct={coveragePct} />
-                <T size={12} color={colors.textLight}>
-                  {t.report.covered(fmt(progress.answeredQuestions), fmt(progress.totalQuestions))} · {coveragePct.toFixed(0)}% {sc.coverage}
-                </T>
-              </View>
-            ) : null}
-
-            {worst ? (
-              <View style={{ gap: 8, backgroundColor: colors.surface2, borderRadius: radius.md, padding: 12 }}>
-                <T size={13}>
-                  {t.nextStep.weakestLabel}: <T weight="bold" size={13}>{worstLabel}</T>{' '}
-                  <T weight="bold" size={13} ltr color={tones.color[accuracyTone(worst.accuracy)]}>
-                    {Number(worst.accuracy).toFixed(0)}%
-                  </T>
-                </T>
-                <Button label={t.nextStep.cta(worstLabel)} size="sm" onPress={() => void practise(worst.question_type)} />
-              </View>
-            ) : null}
-            {wrongCount && wrongCount > 0 ? (
-              <View style={{ gap: 8, backgroundColor: colors.surface2, borderRadius: radius.md, padding: 12 }}>
-                <T size={13}>{t.nextStep.wrongCount(wrongCount)}</T>
-                <Button label={t.actions.reviewWrong} variant="secondary" size="sm" onPress={() => router.push('/(tabs)/review')} />
-              </View>
-            ) : null}
             {summaryCoverage != null && summaryCoverage.topicsRead > 0 ? (
-              <T size={13} color={colors.textMedium}>
-                {summaryCoverage.topicsTotal >= summaryCoverage.topicsRead && summaryCoverage.topicsTotal > 0
-                  ? t.nextStep.summaryCoverage(summaryCoverage.topicsRead, summaryCoverage.topicsTotal)
-                  : t.nextStep.summaryRead(summaryCoverage.topicsRead)}
-              </T>
+              <Row gap={8}>
+                <Icon name="book-open" size={17} color={colors.textMedium} />
+                <T size={13} color={colors.textMedium} style={{ flex: 1 }}>
+                  {summaryCoverage.topicsTotal >= summaryCoverage.topicsRead
+                    ? t.nextStep.summaryCoverage(summaryCoverage.topicsRead, summaryCoverage.topicsTotal)
+                    : t.nextStep.summaryRead(summaryCoverage.topicsRead)}
+                </T>
+              </Row>
             ) : null}
-          </>
-        )}
-      </Card>
+          </View>
+        </>
+      )}
 
-      <Section id="an-specialties" title={t.sections.specialties} hint={t.sections.specialtiesHint} onLayout={onSectionLayout}>
+      <View style={{ gap: 8 }}>
+        <View style={{ gap: 2 }}>
+          <T weight="extrabold" size={18}>
+            {t.sections.specialties}
+          </T>
+          <T size={12} color={colors.textLight}>
+            {t.sections.specialtiesHint}
+          </T>
+        </View>
         <BreakdownTable rows={specialtyRows} onPractise={(row) => void practise(row.key)} />
-      </Section>
+      </View>
 
-      {sourceRows.length > 0 ? (
-        <Section id="an-sources" title={t.sections.sources} onLayout={onSectionLayout}>
-          <BreakdownTable rows={sourceRows} />
-        </Section>
-      ) : null}
-
-      <Section id="an-activity" title={t.sections.activity} onLayout={onSectionLayout}>
-        {hasAnswers ? (
-          <Row wrap gap={10}>
-            {[
-              { k: 'sessions', value: fmt(userAnalysis.total_quizzes ?? 0), label: t.activity.sessions },
-              { k: 'answered', value: fmt(userAnalysis.total_questions_answered ?? 0), label: t.activity.answered },
-              { k: 'time', value: `${minutes(userAnalysis.total_duration)} ${t.activity.minutes}`, label: t.activity.totalTime },
-              { k: 'avg', value: `${minutes(userAnalysis.avg_duration)} ${t.activity.minutes}`, label: t.activity.avgSession },
-              { k: 'longest', value: `${fmt(streakData?.longest_streak ?? 0)} ${t.activity.days}`, label: t.activity.longestStreak },
-            ].map((f) => (
-              <Card key={f.k} flat pad={10} style={{ minWidth: '30%', flexGrow: 1, alignItems: 'center' }}>
-                <T weight="extrabold" size={15} ltr align="center">
-                  {f.value}
-                </T>
-                <T size={11} color={colors.textLight} align="center">
-                  {f.label}
-                </T>
-              </Card>
-            ))}
-          </Row>
+      <View style={{ gap: 8 }} onLayout={(e) => (foldsY.current = e.nativeEvent.layout.y)}>
+        {sourceRows.length > 0 ? (
+          <Fold title={t.sections.sources} {...fold('sources')}>
+            <BreakdownTable rows={sourceRows} />
+          </Fold>
         ) : null}
-        {id ? <QuizHistory key={`h${bump}`} userId={id} /> : null}
-      </Section>
 
-      <Section id="an-mocks" title={t.sections.mockExams} onLayout={onSectionLayout}>
-        {id ? <FinalExams key={`f${bump}`} userId={id} /> : null}
-      </Section>
+        <Fold title={t.sections.activity} {...fold('activity')}>
+          {hasAnswers ? (
+            <Row wrap gap={10}>
+              {[
+                { k: 'sessions', value: fmt(userAnalysis.total_quizzes ?? 0), label: t.activity.sessions },
+                { k: 'answered', value: fmt(userAnalysis.total_questions_answered ?? 0), label: t.activity.answered },
+                { k: 'time', value: `${minutes(userAnalysis.total_duration)} ${t.activity.minutes}`, label: t.activity.totalTime },
+                { k: 'avg', value: `${minutes(userAnalysis.avg_duration)} ${t.activity.minutes}`, label: t.activity.avgSession },
+                { k: 'longest', value: `${fmt(streakData?.longest_streak ?? 0)} ${t.activity.days}`, label: t.activity.longestStreak },
+              ].map((f) => (
+                <Card key={f.k} flat pad={10} style={{ minWidth: '30%', flexGrow: 1, alignItems: 'center' }}>
+                  <T weight="extrabold" size={15} ltr align="center">
+                    {f.value}
+                  </T>
+                  <T size={11} color={colors.textLight} align="center">
+                    {f.label}
+                  </T>
+                </Card>
+              ))}
+            </Row>
+          ) : null}
+          {id ? <QuizHistory key={`h${bump}`} userId={id} /> : null}
+        </Fold>
 
-      <Section id="an-last" title={t.sections.lastQuiz} onLayout={onSectionLayout}>
-        <LastQuizSummary latest={userAnalysis?.latest_quiz} onRefresh={() => void handleRefresh()} />
-        {userAnalysis?.latest_quiz?.id ? <AttemptsList attempts={lastAttempts} /> : null}
-      </Section>
+        <Fold title={t.sections.mockExams} {...fold('mocks')} onLayout={(e) => (mocksY.current = e.nativeEvent.layout.y)}>
+          {id ? <FinalExams key={`f${bump}`} userId={id} /> : null}
+        </Fold>
+
+        <Fold title={t.sections.lastQuiz} {...fold('last')}>
+          <LastQuizSummary latest={userAnalysis?.latest_quiz} onRefresh={() => void handleRefresh()} />
+          {userAnalysis?.latest_quiz?.id ? <AttemptsList attempts={lastAttempts} /> : null}
+        </Fold>
+      </View>
 
       {loadError ? (
         <Row gap={8} justify="space-between" style={{ backgroundColor: colors.errorBg, borderRadius: radius.md, padding: 12 }}>

@@ -6,7 +6,7 @@
  */
 const appCopy = {
   ar: {
-    tabs: { home: 'الرئيسية', summaries: 'الملخصات', analysis: 'التحليل', review: 'الأخطاء', more: 'المزيد' },
+    tabs: { home: 'الرئيسية', analysis: 'التحليل', review: 'الأخطاء', more: 'المزيد' },
     more: {
       title: 'المزيد',
       study: 'الدراسة',
@@ -100,7 +100,7 @@ const appCopy = {
     },
   },
   en: {
-    tabs: { home: 'Home', summaries: 'Summaries', analysis: 'Analysis', review: 'Mistakes', more: 'More' },
+    tabs: { home: 'Home', analysis: 'Analysis', review: 'Mistakes', more: 'More' },
     more: {
       title: 'More',
       study: 'Study',

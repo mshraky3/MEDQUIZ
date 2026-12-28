@@ -7,6 +7,7 @@ import { useLayout } from '@/lib/layout';
 import { TRACK_KEYS, TRACKS, TrackKey, pick } from '@/lib/tracks';
 import { useColors, radius } from '@/theme';
 import { LanguageToggle } from '@/features/common/LanguageToggle';
+import { Wordmark } from '@/ui/Brand';
 import { Button, Card, Checkbox, Dialog, Icon, Row, Screen, T, goBack } from '@/ui';
 
 /**
@@ -43,9 +44,7 @@ export function AuthShell({ children, canGoBack = true }: { children: React.Reac
           ) : (
             <View style={{ width: 38 }} />
           )}
-          <T weight="extrabold" size={20} color={colors.primaryInk} ltr>
-            SQB
-          </T>
+          <Wordmark height={22} />
           <LanguageToggle compact />
         </Row>
       }

@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
-import { formatDate, formatNumber, useCopy, useLang } from '@/i18n';
+import { formatNumber, useCopy, useLang } from '@/i18n';
 import landingCopy from '@/i18n/copy/landing.js';
 import { api } from '@/lib/api';
-import { MEDICAL, NURSING, TRACKS, TrackKey, pick } from '@/lib/tracks';
+import { DENTAL, MEDICAL, NURSING, PUBLIC_HEALTH, RADIOLOGY, TRACKS, TrackKey, pick } from '@/lib/tracks';
 import { useColors, radius } from '@/theme';
 import { useLayout } from '@/lib/layout';
 import { Button, Card, Columns, Icon, Row, Screen, T } from '@/ui';
 import { LanguageToggle } from '@/features/common/LanguageToggle';
 import { SiteFooter } from '@/features/common/SiteFooter';
 import { PLAY_BUILD } from '@/config';
+import { BrandBook, BrandSurface, Wordmark } from '@/ui/Brand';
+import { VIDEO_COUNTS } from './videoCounts';
 
 /**
  * The worked example inside the explanations section: a shortened but faithful
@@ -42,7 +44,9 @@ const EXPLANATION_SAMPLE = {
   ],
 };
 
-type LiveStats = { questionsTotal: number; summaryDecks?: number; contentUpdatedAt?: string };
+type LiveStats = { questionsTotal: number; summaryDecks?: number };
+
+const EXAMS: TrackKey[] = [MEDICAL, NURSING, DENTAL, PUBLIC_HEALTH, RADIOLOGY];
 
 function SectionHead({ pill, title, body }: { pill?: string; title: string; body?: string }) {
   const colors = useColors();
@@ -76,7 +80,7 @@ export default function WelcomeScreen() {
   const compareCols = columns(300, 3);
   // Three short points do not fit two columns without an orphan: stack them instead.
   const pointCols = split ? 1 : columns(330, 2) === 2 && t.explain.points.length % 2 === 1 ? 1 : columns(330, 2);
-  const stepCols = columns(230, 4);
+  const stepCols = columns(230, 3);
   const [stats, setStats] = useState<LiveStats | null>(null);
 
   // Bank size and deck count, counted from the database on request. Failure is
@@ -95,14 +99,24 @@ export default function WelcomeScreen() {
 
   const goSignup = (track?: string) => router.push(track ? { pathname: '/signup', params: { track } } : '/signup');
 
-  const studyTracks = ([MEDICAL, NURSING] as TrackKey[]).map((key) => ({
+  const videoCounts = VIDEO_COUNTS as Record<string, number>;
+  const videoTotal = EXAMS.reduce((sum, key) => sum + (videoCounts[key] || 0), 0);
+  const descriptions: Partial<Record<TrackKey, string>> = {
+    [MEDICAL]: t.tracks.medicalDesc,
+    [NURSING]: t.tracks.nursingDesc,
+    [DENTAL]: t.tracks.dentalDesc,
+  };
+  const exams = EXAMS.map((key) => ({
     key,
     icon: TRACKS[key].icon,
     title: pick(TRACKS[key].label, lang),
     exam: pick(TRACKS[key].exam, lang),
-    desc: key === MEDICAL ? t.tracks.medicalDesc : t.tracks.nursingDesc,
+    desc: descriptions[key] || pick(TRACKS[key].blurb, lang),
+    videos: videoCounts[key] || 0,
     specialties: TRACKS[key].specialties.map((sp) => pick(sp.label, lang)),
   }));
+  // Row 0 is the cost row in both languages; the videos come right after it.
+  const compareRows: Record<string, string>[] = [t.compare.rows[0], t.compare.videoRow, ...t.compare.rows.slice(1)];
 
   const compareColumns = [
     { key: 'sqb', label: t.compare.colSqb, icon: 'sparkles', badge: t.compare.badge },
@@ -169,85 +183,58 @@ export default function WelcomeScreen() {
         </Card>
   );
 
-  const heroText = (
-    <>
-      <TouchableOpacity activeOpacity={0.8} onPress={() => goSignup()}>
-        <Row
-          gap={8}
-          style={{
-            alignSelf: 'flex-start',
-            backgroundColor: colors.surface,
-            borderWidth: 1.5,
-            borderColor: colors.border,
-            borderRadius: 999,
-            paddingHorizontal: 10,
-            paddingVertical: 6,
-          }}
-        >
-          <View style={{ backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1 }}>
-            <T weight="bold" size={11} color={colors.white}>
-              {t.hero.newTag}
+  // The figures under the hero. The bank and deck counts are live: without them
+  // those two tiles are simply not drawn, never a typed number.
+  const scores = [
+    stats ? { key: 'bank', icon: 'clipboard', value: formatNumber(stats.questionsTotal, lang), ...t.score.bank } : null,
+    { key: 'videos', icon: 'monitor', value: formatNumber(videoTotal, lang), ...t.score.videos },
+    stats?.summaryDecks ? { key: 'decks', icon: 'book-open', value: formatNumber(stats.summaryDecks, lang), ...t.score.decks } : null,
+    { key: 'free', icon: 'zap', value: formatNumber(10, lang), ...t.score.free },
+  ].filter(Boolean) as { key: string; icon: string; value: string; label: string; sub: string }[];
+
+  const heroButton = (label: string, onPress: () => void, filled: boolean) => (
+    <TouchableOpacity
+      accessibilityRole="button"
+      activeOpacity={0.85}
+      onPress={onPress}
+      style={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: 52,
+        borderRadius: radius.lg,
+        paddingHorizontal: 22,
+        backgroundColor: filled ? '#ffffff' : 'rgba(255,255,255,0.13)',
+      }}
+    >
+      <T weight="extrabold" size={16} color={filled ? '#1b3cc9' : '#ffffff'} align="center">
+        {label}
+      </T>
+    </TouchableOpacity>
+  );
+
+  const hero = (
+    <BrandSurface pad={isTablet ? 32 : 20}>
+      <View style={{ gap: 14, alignItems: 'flex-start' }}>
+        <BrandBook width={isTablet ? 120 : 92} />
+        <View>
+          {t.hero.nameTitle.map((line: string) => (
+            <T key={line} weight="extrabold" size={isTablet ? 40 : 30} color={colors.white} style={{ lineHeight: isTablet ? 60 : 46 }}>
+              {line}
             </T>
-          </View>
-          <T weight="semibold" size={12} style={{ flexShrink: 1 }}>
-            {t.hero.newSet}
-          </T>
-        </Row>
-      </TouchableOpacity>
-      <View style={{ alignSelf: 'flex-start', backgroundColor: colors.infoBg, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 }}>
-        <T weight="bold" size={12} color={colors.primaryInk}>
-          {t.hero.pill}
+          ))}
+        </View>
+        <T size={16} color={colors.brandInk} style={isTablet ? { maxWidth: 640 } : undefined}>
+          {t.hero.videoBody}
+        </T>
+        <View style={isTablet ? { flexDirection: 'row', gap: 12, flexWrap: 'wrap' } : { alignSelf: 'stretch', gap: 10 }}>
+          {heroButton(t.hero.primary, () => goSignup(), true)}
+          {heroButton(t.hero.secondary, () => router.push('/login'), false)}
+        </View>
+        <T size={13} color={colors.brandInk}>
+          {t.hero.note}
         </T>
       </View>
-      <T weight="extrabold" size={isTablet ? 36 : 30} style={{ lineHeight: isTablet ? 54 : 46 }}>
-        {t.hero.title}
-      </T>
-      <T size={16} color={colors.textMedium} style={isTablet ? { maxWidth: 680 } : undefined}>
-        {t.hero.body}
-      </T>
-      {isTablet ? (
-        <Row gap={12} wrap style={{ paddingTop: 4 }}>
-          <Button label={t.hero.primary} onPress={() => goSignup()} size="lg" full={false} />
-          <Button label={t.hero.secondary} variant="secondary" onPress={() => router.push('/login')} size="lg" full={false} />
-        </Row>
-      ) : (
-        <>
-          <Button label={t.hero.primary} onPress={() => goSignup()} size="lg" />
-          <Button label={t.hero.secondary} variant="secondary" onPress={() => router.push('/login')} size="lg" />
-        </>
-      )}
-    </>
-  );
-  const heroFacts = (
-    <>
-      <View style={{ gap: 6 }}>
-        {(PLAY_BUILD ? t.hero.trust.slice(0, 3) : t.hero.trust).map((item: string) => (
-          <Row key={item} gap={8}>
-            <Icon name="check-circle" size={16} color={colors.successInk} />
-            <T size={14} color={colors.textMedium} style={{ flex: 1 }}>
-              {item}
-            </T>
-          </Row>
-        ))}
-      </View>
-      {stats ? (
-        <Row wrap gap={14}>
-          <T size={13} weight="semibold" color={colors.primaryInk}>
-            {t.hero.liveQuestions(formatNumber(stats.questionsTotal, lang))}
-          </T>
-          {stats.summaryDecks ? (
-            <T size={13} weight="semibold" color={colors.primaryInk}>
-              {t.hero.liveDecks(formatNumber(stats.summaryDecks, lang))}
-            </T>
-          ) : null}
-          {stats.contentUpdatedAt ? (
-            <T size={13} weight="semibold" color={colors.primaryInk}>
-              {t.hero.liveUpdated(formatDate(stats.contentUpdatedAt, lang))}
-            </T>
-          ) : null}
-        </Row>
-      ) : null}
-    </>
+    </BrandSurface>
   );
 
   return (
@@ -255,9 +242,7 @@ export default function WelcomeScreen() {
       width="wide"
       header={
         <Row justify="space-between" style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
-          <T weight="extrabold" size={22} color={colors.primaryInk} ltr>
-            SQB
-          </T>
+          <Wordmark height={24} />
           <Row gap={8}>
             <LanguageToggle compact />
             <TouchableOpacity onPress={() => router.push('/login')} hitSlop={8} accessibilityRole="button">
@@ -270,74 +255,141 @@ export default function WelcomeScreen() {
       }
       contentStyle={{ gap: isTablet ? 40 : 28, paddingTop: isTablet ? 12 : 0 }}
     >
-      {/* Hero */}
-      {split ? (
-        <Row gap={32} align="flex-start">
-          <View style={{ flex: 1.25, gap: 14, paddingTop: 6 }}>{heroText}</View>
-          <Card pad={22} style={{ flex: 1, gap: 14 }}>
-            {heroFacts}
-          </Card>
-        </Row>
-      ) : (
-        <View style={{ gap: 14, paddingTop: 6 }}>
-          {heroText}
-          {heroFacts}
-        </View>
-      )}
+      {hero}
 
-      {/* Tracks */}
-      <View style={{ gap: 14 }}>
-        <SectionHead pill={t.tracks.pill} title={t.tracks.title} body={t.tracks.body} />
-        <Columns count={trackCols}>
-        {studyTracks.map((st) => (
-          <Card key={st.key} style={[{ gap: 10 }, trackCols > 1 ? { flex: 1 } : null]}>
-            <Row gap={12}>
-              <View
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: radius.md,
-                  backgroundColor: colors.surfaceTint,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon name={st.icon} size={24} color={colors.primaryInk} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <T weight="extrabold" size={17}>
-                  {st.title}
-                </T>
-                <T size={12} color={colors.textLight}>
-                  {st.exam}
-                </T>
-              </View>
-              <View style={{ backgroundColor: colors.successBg, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 }}>
-                <T weight="bold" size={11} color={colors.successInk}>
-                  {t.tracks.ready}
-                </T>
-              </View>
-            </Row>
-            <T color={colors.textMedium} size={14}>
-              {st.desc}
+      <Row wrap gap={10} align="stretch">
+        {scores.map((item) => (
+          <Card key={item.key} pad={12} style={{ flexGrow: 1, flexBasis: split ? 0 : '44%', gap: 2 }}>
+            <Icon name={item.icon} size={20} color={colors.primaryInk} />
+            <T weight="extrabold" size={24} color={colors.primaryInk}>
+              {item.value}
             </T>
-            <Row wrap gap={6}>
-              {st.specialties.map((sp) => (
-                <View key={sp} style={{ backgroundColor: colors.surface2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-                  <T size={12} color={colors.textMedium}>
-                    {sp}
-                  </T>
-                </View>
-              ))}
-            </Row>
-            {trackCols > 1 ? <View style={{ flex: 1 }} /> : null}
-            <Button label={t.tracks.cardCta(st.title)} onPress={() => goSignup(st.key)} />
+            <T weight="bold" size={13}>
+              {item.label}
+            </T>
+            <T size={12} color={colors.textLight}>
+              {item.sub}
+            </T>
           </Card>
         ))}
+      </Row>
+
+      {/* Exams */}
+      <View style={{ gap: 14 }}>
+        <SectionHead title={t.tracks.title} body={t.tracks.body} />
+        <Columns count={trackCols}>
+          {exams.map((st) => (
+            <Card key={st.key} style={[{ gap: 10 }, trackCols > 1 ? { flex: 1 } : null]}>
+              <Row gap={12}>
+                <View
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: radius.md,
+                    backgroundColor: colors.surfaceTint,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Icon name={st.icon} size={24} color={colors.primaryInk} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <T weight="extrabold" size={17}>
+                    {st.title}
+                  </T>
+                  <T size={12} color={colors.textLight}>
+                    {st.exam}
+                  </T>
+                </View>
+                <View style={{ backgroundColor: st.videos ? colors.mark : colors.surface2, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 }}>
+                  <T weight="bold" size={11} color={st.videos ? colors.markInk : colors.textMedium}>
+                    {st.videos ? t.tracks.videos(formatNumber(st.videos, lang)) : t.tracks.noVideos}
+                  </T>
+                </View>
+              </Row>
+              <T color={colors.textMedium} size={14}>
+                {st.desc}
+              </T>
+              <Row wrap gap={6}>
+                {st.specialties.map((sp) => (
+                  <View key={sp} style={{ backgroundColor: colors.surface2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+                    <T size={12} color={colors.textMedium}>
+                      {sp}
+                    </T>
+                  </View>
+                ))}
+              </Row>
+              {trackCols > 1 ? <View style={{ flex: 1 }} /> : null}
+              <Button label={t.tracks.cardCta(st.title)} onPress={() => goSignup(st.key)} />
+            </Card>
+          ))}
         </Columns>
-        <T size={12} color={colors.textLight} align="center">
-          {t.tracks.ctaNote}
-        </T>
+      </View>
+
+      {/* How it works */}
+      <Card style={{ gap: 12 }}>
+        <SectionHead title={t.how.title} />
+        <Columns count={stepCols} gap={18}>
+          {t.how.steps.map((step: { title: string; desc: string }, index: number) => (
+            <Row key={step.title} gap={12} align="flex-start">
+              <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+                <T weight="extrabold" size={14} color={colors.white} ltr>
+                  {String(index + 1)}
+                </T>
+              </View>
+              <View style={{ flex: 1 }}>
+                <T weight="bold" size={15}>
+                  {step.title}
+                </T>
+                <T size={13} color={colors.textMedium}>
+                  {step.desc}
+                </T>
+              </View>
+            </Row>
+          ))}
+        </Columns>
+      </Card>
+
+      {/* The bank and the rest */}
+      <View style={{ gap: 10 }}>
+        <SectionHead title={t.inside.title} />
+        {[
+          { icon: 'clipboard', title: t.inside.bank, desc: t.inside.bankDesc },
+          { icon: 'sparkles', title: t.inside.recalls, desc: t.inside.recallsDesc },
+          { icon: 'book-open', title: t.inside.decks, desc: t.inside.decksDesc },
+          { icon: 'target', title: t.inside.mocks, desc: t.inside.mocksDesc },
+        ].map((item) => (
+          <Card key={item.title} pad={14}>
+            <Row gap={12} align="flex-start">
+              <Icon name={item.icon} size={22} color={colors.primaryInk} />
+              <View style={{ flex: 1 }}>
+                <T weight="bold" size={15}>
+                  {item.title}
+                </T>
+                <T size={13} color={colors.textMedium}>
+                  {item.desc}
+                </T>
+              </View>
+            </Row>
+          </Card>
+        ))}
+      </View>
+
+      {/* Explanations */}
+      <View style={{ gap: 14 }}>
+        <SectionHead title={t.explain.title} body={t.explain.body} />
+        {split ? (
+          <Row gap={28} align="flex-start">
+            <View style={{ flex: 1 }}>{explainPoints}</View>
+            <View style={{ flex: 1.3 }}>{explainSample}</View>
+          </Row>
+        ) : (
+          <>
+            {explainPoints}
+            {explainSample}
+          </>
+        )}
+        <Button label={t.explain.cta} onPress={() => goSignup()} />
       </View>
 
       {/* Compare (has a cost row: not in the Play build) */}
@@ -363,7 +415,7 @@ export default function WelcomeScreen() {
                 </View>
               ) : null}
             </Row>
-            {t.compare.rows.map((row: Record<string, string>) => (
+            {compareRows.map((row) => (
               <View key={row.label} style={{ gap: 1 }}>
                 <T size={12} color={colors.textLight} weight="semibold">
                   {row.label}
@@ -380,63 +432,6 @@ export default function WelcomeScreen() {
         </T>
       </View>
       )}
-
-      {/* Explanations */}
-      <View style={{ gap: 14 }}>
-        <SectionHead pill={t.explain.pill} title={t.explain.title} body={t.explain.body} />
-        {split ? (
-          <Row gap={28} align="flex-start">
-            <View style={{ flex: 1 }}>{explainPoints}</View>
-            <View style={{ flex: 1.3 }}>{explainSample}</View>
-          </Row>
-        ) : (
-          <>
-            {explainPoints}
-            {explainSample}
-          </>
-        )}
-        <Button label={t.explain.cta} onPress={() => goSignup()} />
-        <T size={12} color={colors.textLight} align="center">
-          {t.explain.ctaNote}
-        </T>
-      </View>
-
-      {/* Flow */}
-      <Card style={{ gap: 12 }}>
-        <SectionHead pill={t.flow.pill} title={t.flow.title} body={t.flow.body} />
-        <Columns count={stepCols} gap={18}>
-        {t.flow.steps.map((step: { label: string; hint: string }, index: number) => (
-          <Row key={step.label} gap={12} align="flex-start">
-            <View
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 19,
-                backgroundColor: colors.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <T weight="extrabold" size={14} color={colors.white} ltr>
-                {`0${index + 1}`}
-              </T>
-            </View>
-            <View style={{ flex: 1 }}>
-              <T weight="bold" size={15}>
-                {step.label}
-              </T>
-              <T size={13} color={colors.textMedium}>
-                {step.hint}
-              </T>
-            </View>
-          </Row>
-        ))}
-        </Columns>
-        <Button label={t.flow.cta} onPress={() => goSignup()} />
-        <T size={12} color={colors.textLight} align="center">
-          {t.flow.ctaNote}
-        </T>
-      </Card>
 
       {/* Value and pricing (not in the Play build) */}
       {PLAY_BUILD ? null : (
@@ -523,14 +518,14 @@ export default function WelcomeScreen() {
       )}
 
       {/* Final call to action */}
-      <View style={{ backgroundColor: colors.navy, borderRadius: radius.xl, padding: 22, gap: 12 }}>
-        <T weight="bold" size={12} color="#93c5fd">
+      <BrandSurface pad={22} style={{ gap: 12 }}>
+        <T weight="bold" size={12} color={colors.brandInk}>
           {t.ctaBand.visitor.pill}
         </T>
         <T weight="extrabold" size={21} color={colors.white} style={{ lineHeight: 32 }}>
           {t.ctaBand.visitor.title}
         </T>
-        <T size={14} color="#cbd5e1">
+        <T size={14} color={colors.brandInk}>
           {t.ctaBand.visitor.body}
         </T>
         {isTablet ? (
@@ -545,11 +540,11 @@ export default function WelcomeScreen() {
           </>
         )}
         {PLAY_BUILD ? null : (
-          <T size={12} color="#94a3b8">
+          <T size={12} color={colors.brandInk}>
             {t.ctaBand.visitor.note}
           </T>
         )}
-      </View>
+      </BrandSurface>
 
       <SiteFooter />
     </Screen>

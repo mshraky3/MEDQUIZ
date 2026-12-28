@@ -1,1 +1,1 @@
-export { default } from '@/features/summaries/SummariesScreen';
+export { default } from '@/features/study/StudyScreen';

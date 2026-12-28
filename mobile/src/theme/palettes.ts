@@ -63,6 +63,15 @@ export type Palette = {
   navy: string;
   /** Placeholder text inside inputs. */
   placeholder: string;
+
+  /** The cobalt "graph paper" of the site's theme/brand.css, and the text on it. */
+  brand: string;
+  brandInk: string;
+  /** The marker yellow: the newest recalls, the unlock line. */
+  mark: string;
+  markInk: string;
+  /** The dark tile a video sits on. */
+  deep: string;
 };
 
 export const lightColors: Palette = {
@@ -113,6 +122,11 @@ export const lightColors: Palette = {
   scrim: 'rgba(15, 30, 61, 0.55)',
   navy: '#0b1021',
   placeholder: '#94a3b8',
+  brand: '#1b3cc9',
+  brandInk: '#e3e9ff',
+  mark: '#ffe14a',
+  markInk: '#231b00',
+  deep: '#14213d',
 };
 
 export const darkColors: Palette = {
@@ -163,4 +177,9 @@ export const darkColors: Palette = {
   scrim: 'rgba(0, 0, 0, 0.66)',
   navy: '#0b1021',
   placeholder: '#7c8aa5',
+  brand: '#1d3aa8',
+  brandInk: '#e3e9ff',
+  mark: '#ffe14a',
+  markInk: '#231b00',
+  deep: '#1c2c4f',
 };
