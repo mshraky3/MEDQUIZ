@@ -433,63 +433,6 @@ export default function WelcomeScreen() {
       </View>
       )}
 
-      {/* Explanations */}
-      <View style={{ gap: 14 }}>
-        <SectionHead pill={t.explain.pill} title={t.explain.title} body={t.explain.body} />
-        {split ? (
-          <Row gap={28} align="flex-start">
-            <View style={{ flex: 1 }}>{explainPoints}</View>
-            <View style={{ flex: 1.3 }}>{explainSample}</View>
-          </Row>
-        ) : (
-          <>
-            {explainPoints}
-            {explainSample}
-          </>
-        )}
-        <Button label={t.explain.cta} onPress={() => goSignup()} />
-        <T size={12} color={colors.textLight} align="center">
-          {t.explain.ctaNote}
-        </T>
-      </View>
-
-      {/* Flow */}
-      <Card style={{ gap: 12 }}>
-        <SectionHead pill={t.flow.pill} title={t.flow.title} body={t.flow.body} />
-        <Columns count={stepCols} gap={18}>
-        {t.flow.steps.map((step: { label: string; hint: string }, index: number) => (
-          <Row key={step.label} gap={12} align="flex-start">
-            <View
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 19,
-                backgroundColor: colors.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <T weight="extrabold" size={14} color={colors.white} ltr>
-                {`0${index + 1}`}
-              </T>
-            </View>
-            <View style={{ flex: 1 }}>
-              <T weight="bold" size={15}>
-                {step.label}
-              </T>
-              <T size={13} color={colors.textMedium}>
-                {step.hint}
-              </T>
-            </View>
-          </Row>
-        ))}
-        </Columns>
-        <Button label={t.flow.cta} onPress={() => goSignup()} />
-        <T size={12} color={colors.textLight} align="center">
-          {t.flow.ctaNote}
-        </T>
-      </Card>
-
       {/* Value and pricing (not in the Play build) */}
       {PLAY_BUILD ? null : (
       <View style={{ gap: 14 }}>

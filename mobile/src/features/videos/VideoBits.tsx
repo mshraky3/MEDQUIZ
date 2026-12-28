@@ -1,7 +1,7 @@
 /** The small pieces the home, study and watch screens share: the specialty tabs,
  * a video in a list and the "watch this next" card. They mirror the website's
  * SpecialtyTabs, VideoLine and VideoStage. */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
@@ -32,6 +32,8 @@ export function SpecialtyTabs({ items, value, onChange }: { items: TabItem[]; va
   const { size } = useLayout();
   const { isRTL } = useLang();
   const swipe = items.length > 6;
+  const strip = useRef<ScrollView>(null);
+  const placed = useRef('');
 
   const tabs = items.map((x) => {
     const on = x.id === value;
@@ -70,7 +72,20 @@ export function SpecialtyTabs({ items, value, onChange }: { items: TabItem[]; va
 
   if (swipe) {
     return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: isRTL ? 'row-reverse' : 'row' }}>
+      <ScrollView
+        key={isRTL ? 'rtl' : 'ltr'}
+        ref={strip}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 8, flexDirection: isRTL ? 'row-reverse' : 'row' }}
+        // A ScrollView starts at its left end; Arabic starts at the right. Only when
+        // the width or direction changes, so a swipe is never undone.
+        onContentSizeChange={(w) => {
+          const at = `${isRTL}:${w}`;
+          if (isRTL && placed.current !== at) strip.current?.scrollToEnd({ animated: false });
+          placed.current = at;
+        }}
+      >
         {tabs}
       </ScrollView>
     );

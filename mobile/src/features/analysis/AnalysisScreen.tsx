@@ -78,6 +78,8 @@ export default function AnalysisScreen() {
   const [resetError, setResetError] = useState('');
 
   const scrollRef = useRef<ScrollView>(null);
+  // Where the folded sections start, and the mock exams within them.
+  const foldsY = useRef(0);
   const mocksY = useRef(0);
 
   const fetchAll = useCallback(
@@ -146,7 +148,7 @@ export default function AnalysisScreen() {
   useEffect(() => {
     if (loading || params.focus !== 'mocks') return;
     setFolds((f) => ({ ...f, mocks: true }));
-    const handle = setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, mocksY.current - 8), animated: true }), 350);
+    const handle = setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, foldsY.current + mocksY.current - 8), animated: true }), 350);
     return () => clearTimeout(handle);
   }, [loading, params.focus]);
 
@@ -327,7 +329,7 @@ export default function AnalysisScreen() {
         <BreakdownTable rows={specialtyRows} onPractise={(row) => void practise(row.key)} />
       </View>
 
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: 8 }} onLayout={(e) => (foldsY.current = e.nativeEvent.layout.y)}>
         {sourceRows.length > 0 ? (
           <Fold title={t.sections.sources} {...fold('sources')}>
             <BreakdownTable rows={sourceRows} />
