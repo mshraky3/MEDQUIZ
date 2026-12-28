@@ -3,7 +3,9 @@ import { TouchableOpacity, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useApp, useLang } from '@/i18n';
+import { useApp, useCopy, useLang } from '@/i18n';
+import studyCopy from '@/i18n/copy/studyCopy.js';
+import { Wordmark } from '@/ui/Brand';
 import { useLayout } from '@/lib/layout';
 import { useColors } from '@/theme';
 import { Icon, Row, T } from '@/ui';
@@ -21,11 +23,12 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const app = useApp();
+  const study = useCopy(studyCopy);
   const { isRTL } = useLang();
   const { targetScale, rail } = useLayout();
   const labels: Record<string, string> = {
     index: app.tabs.home,
-    summaries: app.tabs.summaries,
+    summaries: study.title,
     analysis: app.tabs.analysis,
     review: app.tabs.review,
     more: app.tabs.more,
@@ -52,9 +55,9 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
           gap: 6,
         }}
       >
-        <T weight="extrabold" size={20} color={colors.primaryInk} ltr style={{ marginBottom: 14 }}>
-          SQB
-        </T>
+        <View style={{ marginBottom: 14 }}>
+          <Wordmark height={18} />
+        </View>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const color = focused ? colors.primaryInk : colors.textLight;

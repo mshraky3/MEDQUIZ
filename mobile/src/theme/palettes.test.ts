@@ -98,4 +98,10 @@ describe('palettes', () => {
       }
     }
   });
+
+  it.each([['light', lightColors], ['dark', darkColors]])('text on the cobalt and on the marker is readable (%s)', (_name, c) => {
+    for (const [fg, bg] of [[c.white, c.brand], [c.brandInk, c.brand], [c.markInk, c.mark], [c.white, c.deep]]) {
+      expect(contrast(solid(fg), solid(bg))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });

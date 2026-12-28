@@ -12,6 +12,10 @@ import { LessonCommands, LessonWebView } from './LessonWebView';
 import { QuestionCard } from './QuestionCard';
 import { isStepUnlocked, loadPath } from './pathMeta';
 import { useSummaryProgress } from './summaryStore';
+import studyCopy from '@/i18n/copy/studyCopy.js';
+import { useVideoLibrary, useVideoProgress } from '@/features/videos/data';
+import { PlayMark, openVideo } from '@/features/videos/VideoBits';
+import { videoToOpen } from '@/features/study/TopicRow';
 import { PLAY_BUILD } from '@/config';
 import { AccountStatusButton } from '@/features/subscribe/AccountStatusButton';
 
@@ -44,25 +48,31 @@ export default function LessonScreen() {
 type LessonViewProps = {
   /** Two-pane layout: the lesson picked in the list beside it (no route involved). */
   slug?: string;
+  /** Two-pane layout: which half of the lesson to show first. */
+  initialTab?: 'summary' | 'questions';
   /** Two-pane layout: close clears the selection instead of going back. */
   onClose?: () => void;
 };
 
-export function LessonView({ slug: slugProp, onClose }: LessonViewProps) {
+export function LessonView({ slug: slugProp, initialTab, onClose }: LessonViewProps) {
   const colors = useColors();
-  const params = useLocalSearchParams<{ slug: string }>();
+  const params = useLocalSearchParams<{ slug: string; tab?: string }>();
   const slug = slugProp ?? params.slug;
   const { user } = useAuth();
   const t = useCopy(summariesCopy);
   const { isRTL } = useLang();
   const track = userTrack(user);
   const isSubscriber = user?.accessAllowed !== false;
-  const { done, toggleDone, updatePath } = useSummaryProgress();
+  const { done, toggleDone, updatePath, answer } = useSummaryProgress();
+  const library = useVideoLibrary(track);
+  const { progress } = useVideoProgress();
+  const videos = library.sections.flatMap((x) => x.lessons).find((l) => l.id === String(slug))?.videos.filter((v) => v.ready) ?? [];
+  const tStudy = useCopy(studyCopy);
 
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [step, setStep] = useState<any>(null);
   const [total, setTotal] = useState(0);
-  const [tab, setTab] = useState<'summary' | 'questions'>('summary');
+  const [tab, setTab] = useState<'summary' | 'questions'>(initialTab ?? (params.tab === 'questions' ? 'questions' : 'summary'));
   const [tool, setTool] = useState<(typeof TOOLS)[number]['id']>('move');
   const [color, setColor] = useState(COLORS[0]);
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -271,6 +281,16 @@ export function LessonView({ slug: slugProp, onClose }: LessonViewProps) {
       }
     >
       <View style={{ flex: 1, backgroundColor: colors.surface }}>
+        {videos.length ? (
+          <TouchableOpacity accessibilityRole="button" onPress={() => openVideo(videoToOpen(videos, progress).id)}>
+            <Row gap={8} justify="center" style={{ backgroundColor: colors.deep, paddingVertical: 10 }}>
+              <PlayMark size={16} />
+              <T weight="bold" size={13} color="#fff">
+                {tStudy.openVideo}
+              </T>
+            </Row>
+          </TouchableOpacity>
+        ) : null}
         {tab === 'summary' ? (
           <>
             <LessonWebView ref={lesson} key={step.id} summaryHtml={subtopic.summaryHtml} accent={section.accent} />
@@ -386,7 +406,7 @@ export function LessonView({ slug: slugProp, onClose }: LessonViewProps) {
         ) : (
           <Screen scroll contentStyle={{ gap: 12 }}>
             {questions.map((qq: any, i: number) => (
-              <QuestionCard key={i} question={qq} number={i + 1} />
+              <QuestionCard key={i} question={qq} number={i + 1} onAnswer={(right) => answer(step.id, i, right)} />
             ))}
           </Screen>
         )}

@@ -12,7 +12,7 @@ import { examLabel, featuredIsDecember, featuredSourceFor, specialtyKeys, trackL
 import { useLoad } from '@/lib/useLoad';
 import { useColors, radius } from '@/theme';
 import { Button, Card, Chip, Chevron, Dialog, Icon, Input, ProgressBar, Row, Screen, ScreenHeader, Spinner, T } from '@/ui';
-import { WHOLE_BANK } from './HubScreen';
+import { WHOLE_BANK } from '@/features/common/startQuiz';
 
 const COUNT_PRESETS = [10, 25, 50];
 const MAX_QUESTIONS = 500;

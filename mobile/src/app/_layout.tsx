@@ -73,6 +73,7 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
           <Stack.Screen name="launcher" />
           <Stack.Screen name="quiz" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="summaries/[slug]" />
+          <Stack.Screen name="videos/[id]" />
           <Stack.Screen name="subscribe" />
           <Stack.Screen name="payment/callback" />
           <Stack.Screen name="account" />

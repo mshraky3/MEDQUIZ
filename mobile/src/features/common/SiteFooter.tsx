@@ -6,6 +6,7 @@ import { useCommon } from '@/i18n';
 import { useLayout } from '@/lib/layout';
 import { useColors } from '@/theme';
 import { Columns, Divider, Row, T } from '@/ui';
+import { Wordmark } from '@/ui/Brand';
 
 type FooterLink = { label: string; to?: Href; url?: string };
 
@@ -61,9 +62,7 @@ export function SiteFooter() {
   return (
     <View style={{ gap: 16, paddingVertical: 8 }}>
       <Divider />
-      <T weight="extrabold" size={22} color={colors.primaryInk} ltr>
-        SQB
-      </T>
+      <Wordmark height={24} />
       <T size={13} color={colors.textMedium}>
         {f.tagline}
       </T>

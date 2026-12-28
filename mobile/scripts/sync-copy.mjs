@@ -34,6 +34,16 @@ const files = readdirSync(join(siteI18n, 'copy'))
     ),
   }));
 
+// The study page, the video screens and the next-step report keep their text
+// beside their components on the website.
+for (const from of [
+  'components/study/studyCopy.js',
+  'components/videos/videoCopy.js',
+  'components/analysis/reportCopy.js',
+]) {
+  files.push({ name: from.split('/').pop(), from, src: readFileSync(resolve(siteI18n, '..', from), 'utf8') });
+}
+
 // examGuides.js takes its route constants from the website's seo/ folder; in the
 // app that file sits beside it.
 const examPaths = readFileSync(resolve(siteI18n, '../seo/examPaths.js'), 'utf8');
