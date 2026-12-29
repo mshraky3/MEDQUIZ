@@ -65,7 +65,7 @@ const common = {
         loading: 'جاري التحميل',
         loadingEllipsis: 'جاري التحميل…',
         footer: {
-            tagline: 'منصتك الشاملة للتحضير لاختبار SMLE وSNLE وSDLE (طب الأسنان) والبرومترك',
+            tagline: 'منصتك الشاملة للتحضير لاختبارات SMLE وSNLE وSDLE وSPHLE وSRTLE والبرومترك',
             platform: 'المنصة',
             information: 'معلومات',
             legal: 'الشؤون القانونية',
@@ -181,7 +181,7 @@ const common = {
         loading: 'Loading',
         loadingEllipsis: 'Loading…',
         footer: {
-            tagline: 'Your complete prep platform for the SMLE, SNLE, SDLE (dental) and Prometric exams',
+            tagline: 'Your complete prep platform for the SMLE, SNLE, SDLE, SPHLE, SRTLE and Prometric exams',
             platform: 'Platform',
             information: 'Information',
             legal: 'Legal',
