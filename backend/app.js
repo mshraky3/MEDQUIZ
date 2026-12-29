@@ -1903,6 +1903,27 @@ const ensureSummariesTables = async () => {
                 updated_at = NOW()
         `);
 
+        // Radiology (SRTLE) decks: one per exam section. Without these rows the
+        // student home says the summaries are still being prepared and
+        // POST /api/summaries/:slug/progress answers 404.
+        await db.query(`
+            INSERT INTO summaries (slug, title, title_en, question_type, description, r2_prefix, category, is_overview, sort_order, track)
+            VALUES
+                ('rad-practice', 'الممارسة المهنية', 'Professional Practice', 'radiology professional practice', 'ملخص الممارسة المهنية لأقسام اختبار SRTLE.', 'summaries/rad-practice/', 'الأشعة', FALSE, 37, 'radiology'),
+                ('rad-safety', 'الصحة والسلامة', 'Health & Safety', 'radiation health and safety', 'ملخص الصحة والسلامة لأقسام اختبار SRTLE.', 'summaries/rad-safety/', 'الأشعة', FALSE, 38, 'radiology'),
+                ('rad-equipment', 'تشغيل الأجهزة', 'Operation of Equipment', 'imaging equipment operation', 'ملخص تشغيل الأجهزة لأقسام اختبار SRTLE.', 'summaries/rad-equipment/', 'الأشعة', FALSE, 39, 'radiology'),
+                ('rad-protocols', 'إدارة البروتوكولات', 'Protocol Management', 'imaging protocol management', 'ملخص إدارة البروتوكولات لأقسام اختبار SRTLE.', 'summaries/rad-protocols/', 'الأشعة', FALSE, 40, 'radiology')
+            ON CONFLICT (slug) DO UPDATE SET
+                title = EXCLUDED.title,
+                title_en = EXCLUDED.title_en,
+                question_type = EXCLUDED.question_type,
+                description = EXCLUDED.description,
+                category = EXCLUDED.category,
+                sort_order = EXCLUDED.sort_order,
+                track = EXCLUDED.track,
+                updated_at = NOW()
+        `);
+
         // Sync authored HTML content (repo files are the source of truth).
         for (const [slug, html] of Object.entries(summaryContent)) {
             await db.query(
@@ -2130,7 +2151,8 @@ const ensureOAuthColumns = async () => {
 // 20: check_valid_quiz_source rebuilt to accept RadiologyRecall (radiology track).
 // 21: check_valid_quiz_source rebuilt to accept the PublicHealth* collections (public_health track).
 // 22: summaries rows for the seven public health (SPHLE) decks.
-const SCHEMA_BOOTSTRAP_VERSION = 22;
+// 23: summaries rows for the four radiology (SRTLE) decks.
+const SCHEMA_BOOTSTRAP_VERSION = 23;
 const _versionGuard = newGuardState();
 async function bootstrapAll() {
     // A failed or slow version check must NEVER start the full DDL list (7 Nov 2026: 25 instances x ~100 statements
