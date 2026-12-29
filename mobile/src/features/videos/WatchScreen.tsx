@@ -2,7 +2,7 @@
  * then the other videos of the same lesson. A port of the website's WatchPage. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, ScrollView, TouchableOpacity, View, useWindowDimensions } from 'react-native';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useApp, useCopy, useLang } from '@/i18n';
 import videoCopy from '@/i18n/copy/videoCopy.js';
 import { PLAY_BUILD } from '@/config';
@@ -37,6 +37,7 @@ function Watch({ videoId }: { videoId: string }) {
   const colors = useColors();
   const t = useCopy(videoCopy);
   const app = useApp().videos;
+  const navigation = useNavigation();
   const { lang, isRTL } = useLang();
   const { user } = useAuth();
   const { width, height } = useWindowDimensions();
@@ -164,6 +165,13 @@ function Watch({ videoId }: { videoId: string }) {
     }
   };
 
+  const onFull = (on: boolean) => {
+    setFull(on);
+    // The page cannot turn an Android phone (a WebView has no orientation lock),
+    // the screen that holds it can. 'default' gives the choice back to the phone.
+    navigation.setOptions({ orientation: on ? 'landscape' : 'default' });
+  };
+
   const onMessage = (m: PlayerMessage) => {
     if (m.type === 'progress') {
       setNow(m.t);
@@ -171,7 +179,7 @@ function Watch({ videoId }: { videoId: string }) {
     } else if (m.type === 'prefs') {
       setPrefs(m.prefs);
       void setJson(PREFS_KEY, m.prefs);
-    } else if (m.type === 'full') setFull(m.on);
+    } else if (m.type === 'full') onFull(m.on);
     else if (m.type === 'error') void renewLink(m.asked);
     else if (m.type === 'quiz') openQuiz();
     else if (m.type === 'next' && next) router.replace({ pathname: '/videos/[id]', params: { id: next.id } });
