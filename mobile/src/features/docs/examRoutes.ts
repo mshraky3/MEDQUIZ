@@ -68,7 +68,8 @@ export function resolveExamRoute(path: string, lang: Lang = 'ar'): ResolvedExamR
   const segments = rest.split('/');
   if (segments.length === 1) {
     const [key] = segments;
-    if (SHARED_PAGES.includes(key)) return { kind: 'shared', page: withSource(t.shared[key], lang, 'shared'), cards: rootCards(lang) };
+    // dates and results carry their own source section, as on the website.
+    if (SHARED_PAGES.includes(key)) return { kind: 'shared', page: key === 'dates' || key === 'results' ? t.shared[key] : withSource(t.shared[key], lang, 'shared'), cards: rootCards(lang) };
     if (EXAM_KEYS.includes(key)) return { kind: 'hub', exam: key, page: t.exams[key].hub, cards: hubCards(lang, key) };
     return null;
   }
