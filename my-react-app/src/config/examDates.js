@@ -10,15 +10,16 @@
  * are ignored automatically.
  *
  * Source: https://scfhs.org.sa/en/Mumares/SPLE/DATES, last updated there on
- * 26 Nov 2026, read 27 Nov 2026. It publishes one table for the professional
+ * 29 Dec 2026, read 29 Dec 2026 (the August start is 11 on the English page, 1 on the Arabic). It publishes one table for the professional
  * licensure exams, so the tracks share it. Dates can change: re-check weekly,
  * and update the /exams/dates copy at the same time.
  */
 import { MEDICAL, NURSING, DENTAL, RADIOLOGY, PUBLIC_HEALTH } from '../utils/tracks.js';
 
 const PERIOD_STARTS = [
-    '2026-12-01', '2027-01-03', '2027-02-01', '2027-03-17', '2027-04-18',
+    '2027-01-03', '2027-01-31', '2027-03-17', '2027-04-18',
     '2027-05-24', '2027-06-27', '2027-08-11', '2027-09-05', '2027-10-03',
+    '2027-10-31', '2027-12-01',
 ];
 
 export const EXAM_DATES = {

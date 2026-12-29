@@ -100,21 +100,20 @@ const examGuidesCopy = {
 
         /* ---------------- Shared pages ---------------- */
         shared: {
-            // Dates read from SCFHS_DATES_URL on 27 Nov 2026. Update this page,
+            // Dates read from SCFHS_DATES_URL (Arabic and English) on 29 Dec 2026. Update this page,
             // its English twin and config/examDates.js together.
             'dates': {
                 kicker: 'Exam Dates',
-                title: 'مواعيد اختبارات الهيئة 2026 و2027',
-                intro: 'فترات اختبارات الرخصة المهنية كما تنشرها الهيئة السعودية للتخصصات الصحية. المواعيد قابلة للتغيير.',
+                title: 'مواعيد اختبار الهيئة 2027: كل الفترات',
+                intro: 'جدول فترات اختبارات الرخصة المهنية لعام 2027 كما تنشره الهيئة السعودية للتخصصات الصحية، ومتى تُتوقع النتائج، وأي فترة تناسب وقت مذاكرتك. المواعيد قابلة للتغيير.',
                 sections: [
                     {
-                        heading: 'فترات الاختبار القادمة',
+                        heading: 'فترات الاختبار في 2027',
                         blocks: [
                             {
                                 ul: [
-                                    '**1 – 24 ديسمبر 2026**',
                                     '**3 – 21 يناير 2027**',
-                                    '**1 – 25 فبراير 2027**',
+                                    '**31 يناير – 18 فبراير 2027**',
                                     '**17 مارس – 12 أبريل 2027**',
                                     '**18 أبريل – 6 مايو 2027**',
                                     '**24 مايو – 17 يونيو 2027**',
@@ -122,15 +121,48 @@ const examGuidesCopy = {
                                     '**11 – 26 أغسطس 2027**',
                                     '**5 – 23 سبتمبر 2027**',
                                     '**3 – 21 أكتوبر 2027**',
+                                    '**31 أكتوبر – 25 نوفمبر 2027**',
+                                    '**1 – 23 ديسمبر 2027**',
                                 ],
                             },
-                            { p: 'جدول الهيئة واحد لاختبارات الرخصة المهنية، ولا يخصص صفوفاً لاختبار بعينه. حالة التسجيل لكل فترة تتغير، فراجعها في صفحة الهيئة.' },
+                            { p: 'جدول الهيئة واحد لاختبارات الرخصة المهنية، ولا يخصص صفوفاً لاختبار بعينه. عند قراءتنا للصفحة في 29 ديسمبر 2026 كان التسجيل متاحاً للفترات الثلاث الأولى فقط، وهذه الحالة تتغير.' },
+                            { p: '**انتبه:** النسختان العربية والإنجليزية من صفحة الهيئة تختلفان في ثلاث فترات: نهاية فترة يونيو (22 يوليو بالإنجليزية)، وبداية فترة أغسطس (1 أو 11 أغسطس)، ونهاية فترة ديسمبر. تأكد من الهيئة قبل أن تعتمد على هذه الثلاث.' },
+                        ],
+                    },
+                    {
+                        heading: 'متى تُتوقع النتيجة؟',
+                        blocks: [
+                            { p: 'حسب دليلي SMLE وSNLE تُعلن النتائج **خلال أسبوعين إلى ستة أسابيع من نهاية الفترة**، لا من يوم اختبارك. بهذا الحساب:' },
+                            {
+                                ul: [
+                                    'فترة يناير (تنتهي 21 يناير): من **4 فبراير إلى 4 مارس**',
+                                    'فترة فبراير (تنتهي 18 فبراير): من **4 مارس إلى 1 أبريل**',
+                                    'فترة مارس (تنتهي 12 أبريل): من **26 أبريل إلى 24 مايو**',
+                                    'فترة أبريل (تنتهي 6 مايو): من **20 مايو إلى 17 يونيو**',
+                                    'فترة مايو (تنتهي 17 يونيو): من **1 إلى 29 يوليو**',
+                                ],
+                            },
+                            { p: 'هذه تواريخ حسبناها نحن من المدة المذكورة في الدليل، وليست إعلاناً من الهيئة.' },
+                        ],
+                    },
+                    {
+                        heading: 'أي فترة تناسبك؟',
+                        blocks: [
+                            {
+                                ul: [
+                                    '**باقي لك أقل من 4 أسابيع:** ركّز على أضعف مواضيعك ومراجعة أخطائك، ولا تبدأ مصدراً جديداً.',
+                                    '**من 4 إلى 8 أسابيع:** قسّم الوقت بين تخصصاتك الأضعف ثم جلسات بوقت محدد.',
+                                    '**أكثر من 8 أسابيع:** اتبع خطة كاملة: [[/guides/smle-study-plan|خطة SMLE]] أو [[/guides/snle-study-plan|خطة SNLE]] أو [[/guides/sdle-study-plan|خطة SDLE]].',
+                                ],
+                            },
+                            { p: 'لا تعرف مستواك الآن؟ جرّب اختباراً مجانياً بوقت محدد قبل أن تختار: [[/mock-exam/smle|اختبار SMLE التجريبي]] أو [[/mock-exam/snle|اختبار SNLE التجريبي]].' },
+                            { p: 'ولو كنت تعيد الاختبار فابدأ من صفحة المحاولات: [[/exams/smle/attempts|SMLE]] أو [[/exams/snle/attempts|SNLE]].' },
                         ],
                     },
                     {
                         heading: 'مصدر المواعيد',
                         blocks: [
-                            { p: `[[${SCFHS_DATES_URL}|صفحة مواعيد الاختبارات في موقع الهيئة]]. آخر تحديث ظاهر فيها **26 نوفمبر 2026**، وقرأناها في 27 نوفمبر 2026.` },
+                            { p: `[[${SCFHS_DATES_URL}|صفحة مواعيد الاختبارات في موقع الهيئة]]. آخر تحديث ظاهر فيها **29 ديسمبر 2026**، وقرأناها في اليوم نفسه.` },
                             { p: 'تنبّه الهيئة إلى أن المواعيد قابلة للتحديث. **قبل أن تحجز أو ترتّب إجازتك، تأكد من صفحة الهيئة نفسها.**' },
                         ],
                     },
@@ -739,17 +771,16 @@ const examGuidesCopy = {
         shared: {
             'dates': {
                 kicker: 'Exam Dates',
-                title: 'SCFHS exam dates, 2026 and 2027',
-                intro: 'Testing periods for the professional licensure exams, as published by the Saudi Commission for Health Specialties. Dates can change.',
+                title: 'SCFHS exam dates 2027: every testing window',
+                intro: 'The 2027 testing periods for the professional licensure exams, as published by the Saudi Commission for Health Specialties, when to expect results, and which window fits your study time. Dates can change.',
                 sections: [
                     {
-                        heading: 'Upcoming testing periods',
+                        heading: 'Testing periods in 2027',
                         blocks: [
                             {
                                 ul: [
-                                    '**1 – 24 December 2026**',
                                     '**3 – 21 January 2027**',
-                                    '**1 – 25 February 2027**',
+                                    '**31 January – 18 February 2027**',
                                     '**17 March – 12 April 2027**',
                                     '**18 April – 6 May 2027**',
                                     '**24 May – 17 June 2027**',
@@ -757,15 +788,48 @@ const examGuidesCopy = {
                                     '**11 – 26 August 2027**',
                                     '**5 – 23 September 2027**',
                                     '**3 – 21 October 2027**',
+                                    '**31 October – 25 November 2027**',
+                                    '**1 – 23 December 2027**',
                                 ],
                             },
-                            { p: 'The Commission publishes one table for its professional licensure exams and does not tie a row to a particular exam. Registration status changes, so check it on the Commission’s page.' },
+                            { p: 'The Commission publishes one table for its professional licensure exams and does not tie a row to a particular exam. When we read the page on 29 December 2026, registration was open for the first three periods only. That status changes.' },
+                            { p: '**Note:** the Arabic and English versions of the Commission’s page disagree on three periods: the end of the June period (22 July in English), the start of the August period (1 or 11 August) and the end of the December period. Confirm those three with the Commission before relying on them.' },
+                        ],
+                    },
+                    {
+                        heading: 'When to expect your result',
+                        blocks: [
+                            { p: 'The SMLE and SNLE guides say results are announced **within two to six weeks of the end of the test window**, not of your exam day. Counted that way:' },
+                            {
+                                ul: [
+                                    'January window (ends 21 January): **4 February to 4 March**',
+                                    'February window (ends 18 February): **4 March to 1 April**',
+                                    'March window (ends 12 April): **26 April to 24 May**',
+                                    'April window (ends 6 May): **20 May to 17 June**',
+                                    'May window (ends 17 June): **1 to 29 July**',
+                                ],
+                            },
+                            { p: 'We worked these dates out from the period given in the guides. They are not an announcement by the Commission.' },
+                        ],
+                    },
+                    {
+                        heading: 'Which window fits you?',
+                        blocks: [
+                            {
+                                ul: [
+                                    '**Under 4 weeks left:** work on your weakest topics and your mistakes, and do not open a new source.',
+                                    '**4 to 8 weeks:** split the time between your weakest specialties, then timed sessions.',
+                                    '**More than 8 weeks:** follow a full plan: [[/guides/smle-study-plan|SMLE plan]], [[/guides/snle-study-plan|SNLE plan]] or [[/guides/sdle-study-plan|SDLE plan]].',
+                                ],
+                            },
+                            { p: 'Not sure of your level? Take a free timed exam before you choose: [[/mock-exam/smle|SMLE mock exam]] or [[/mock-exam/snle|SNLE mock exam]].' },
+                            { p: 'If you are retaking the exam, start with the attempts page: [[/exams/smle/attempts|SMLE]] or [[/exams/snle/attempts|SNLE]].' },
                         ],
                     },
                     {
                         heading: 'Where these dates come from',
                         blocks: [
-                            { p: `[[${SCFHS_DATES_URL}|The exam dates page on the Commission’s website]]. It showed **26 November 2026** as its last update when we read it on 27 November 2026.` },
+                            { p: `[[${SCFHS_DATES_URL}|The exam dates page on the Commission’s website]]. It showed **29 December 2026** as its last update when we read it that day.` },
                             { p: 'The Commission says the dates are subject to updates. **Before you book or arrange leave, check its page yourself.**' },
                         ],
                     },
