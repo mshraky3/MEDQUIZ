@@ -1,0 +1,21 @@
+/* "Where did you hear about us?" (HeardFrom.jsx). hfx- prefixed; semantic tokens. */
+.hfx { flex: none; min-width: 0; margin: 4px 0 0; padding: 0; border: 0; text-align: start; }
+.hfx-title { padding: 0; font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--text-dark); }
+.hfx-title span { font-weight: 500; color: var(--text-medium); }
+.hfx-options { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 8px; }
+.hfx-option {
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-dark);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hfx-option:hover { border-color: var(--primary-color); }
+.hfx-option[aria-pressed='true'] { border-color: var(--primary-color); background: var(--primary-color); color: #ffffff; }
+.hfx-option:focus-visible { outline: 3px solid var(--primary-color-ink, var(--primary-color)); outline-offset: 2px; }

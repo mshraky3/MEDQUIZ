@@ -58,6 +58,7 @@ function recordPaywallHit(db, account, reason, req) {
         accountId: account?.id ?? null,
         event: 'paywall_hit',
         props: { reason, path: req.originalUrl },
+        req,
     }).catch(() => {});
 }
 

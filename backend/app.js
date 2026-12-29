@@ -24,7 +24,7 @@ import summariesRouter from './routes/summaries.js';
 import questionImagesRouter from './routes/question-images.js';
 import accountingRouter from './routes/accounting.js';
 import engagementRouter from './routes/engagement.js';
-import funnelRouter, { recordFunnelEvent } from './routes/funnel.js';
+import funnelRouter, { recordFunnelEvent, recordSignupSource } from './routes/funnel.js';
 import goalsRouter from './routes/goals.js';
 import examRouter from './routes/exam.js';
 import notificationsRouter from './routes/notifications.js';
@@ -2786,7 +2786,9 @@ app.post('/api/auth/google', rateLimit(db, 'oauth_google', { windowMs: 5 * 60_00
                 anonId: typeof req.body.anon_id === 'string' ? req.body.anon_id : null,
                 event: 'signup_google_created',
                 props: { track: requestedTrack, ...campaign },
+                req,
             });
+            await recordSignupSource(client, req, { accountId: userRow.id, method: 'google', track: requestedTrack });
         }
         const result = await issueSessionForAccount(userRow, req);
         return res.status(200).json(result);
@@ -7340,6 +7342,7 @@ app.post('/api/signup/free', async (req, res) => {
             );
 
             const newUserId = accountResult.rows[0].id;
+            await recordSignupSource(client, req, { accountId: newUserId, method: 'email', track });
 
             // Send the welcome email immediately (don't wait up to a day for the
             // daily cron). Best-effort: never fail signup if the email errors, and

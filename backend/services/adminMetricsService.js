@@ -333,7 +333,8 @@ export async function dailyActiveUsers(db, { from, to }) {
 /**
  * Funnel event counts — landing → signup → trial → paywall → subscribe →
  * payment. The counterpart to page_engagement (logged-in only): this is what
- * makes the pre-account part of the journey visible at all.
+ * makes the pre-account part of the journey visible at all. Events marked as a
+ * bot's (services/funnelContext.js, since 2026-12-29) are left out.
  */
 export async function funnelSnapshot(db, { days = 30 } = {}) {
     const { rows } = await db.query(`
@@ -341,6 +342,7 @@ export async function funnelSnapshot(db, { days = 30 } = {}) {
                COUNT(DISTINCT COALESCE(account_id::text, anon_id))::int AS distinct_actors
           FROM funnel_events
          WHERE created_at >= NOW() - ($1 || ' days')::interval
+           AND props->>'bot' IS NULL
          GROUP BY event
          ORDER BY count DESC
     `, [days]).catch(() => ({ rows: [] }));
@@ -357,6 +359,7 @@ export async function funnelSnapshot(db, { days = 30 } = {}) {
                COUNT(DISTINCT COALESCE(account_id::text, anon_id))::int AS actors
           FROM funnel_events
          WHERE created_at >= NOW() - ($1 || ' days')::interval
+           AND props->>'bot' IS NULL
            AND (NULLIF(props->>'utm_campaign', '') IS NOT NULL OR NULLIF(props->>'utm_source', '') IS NOT NULL)
          GROUP BY 1, 2, 3, 4
     `, [days]).catch(() => ({ rows: [] }));

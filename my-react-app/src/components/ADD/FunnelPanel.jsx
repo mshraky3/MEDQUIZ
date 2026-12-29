@@ -64,6 +64,9 @@ const OUTCOME_EVENTS = [
     // whether it could be offered back and where it was continued from.
     { event: 'quiz_backlog_shown', label: 'New quiz refused: one is still unfinished', of: 'signup_otp_verified' },
     { event: 'quiz_resume_click', label: 'Clicked "continue your quiz"', of: 'signup_otp_verified' },
+    // The subscription card on the quiz result (2026-12-29).
+    { event: 'result_offer_view', label: 'Prices card on the quiz result: seen', of: 'signup_otp_verified' },
+    { event: 'result_offer_click', label: 'Prices card on the quiz result: button clicked', of: 'result_offer_view' },
     // Retired 2026-08-08 — nothing emits this any more. Kept so a past cohort's
     // count still renders instead of the step just vanishing from the page.
     { event: 'trial_started', label: 'Free trial started (retired)', of: 'signup_otp_verified' },

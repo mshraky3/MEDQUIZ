@@ -4,7 +4,8 @@ import { useNavigate, useParams, useLocation, useSearchParams, Link } from 'reac
 import axios from 'axios';
 import '../../utils/axiosReporting.js';
 import { reportCaught } from '../../utils/errorTracking.js';
-import { safeTrack, trackFunnel } from '../../utils/analytics.js';
+import { safeTrack, signupAttribution, trackFunnel } from '../../utils/analytics.js';
+import HeardFrom from './HeardFrom.jsx';
 import Globals from '../../global.js';
 import Spinner from '../common/Spinner.jsx';
 import { UserContext } from '../../UserContext';
@@ -106,6 +107,7 @@ const Signup = () => {
     // rather than leaving the card with no primary way to sign up.
     const [emailFormOpen, setEmailFormOpen] = useState(!!token || !GOOGLE_SIGN_IN_AVAILABLE);
     const location = useLocation();
+    const [heardFrom, setHeardFrom] = useState(null);
 
     // Arrived from the landing page's Android testers offer: every way out of
     // this page goes back there instead of the first quiz (utils/androidReturn.js).
@@ -261,6 +263,7 @@ const Signup = () => {
             }
 
             setUser(loginRes.data.user || { username }, loginRes.data.sessionToken);
+            if (heardFrom) trackFunnel('heard_from', { answer: heardFrom }, { username, sessionToken: loginRes.data.sessionToken });
 
             // Straight into the app, whatever the subscription state. A brand
             // new free account has 40 questions to spend — sending it to the
@@ -318,6 +321,7 @@ const Signup = () => {
                         password: form.password,
                         otp_code: otpCode,
                         track: studyTrack,
+                        ...signupAttribution(),
                     };
 
             const response = await axios.post(`${Globals.URL}${endpoint}`, payload);
@@ -437,6 +441,7 @@ const Signup = () => {
         if (!termsChecked || !oauthSession) return;
         setShowTermsPopup(false);
         setLoading(true);
+        if (heardFrom) trackFunnel('heard_from', { answer: heardFrom }, oauthSession);
         try {
             await axios.post(
                 `${Globals.URL}/accept-terms`,
@@ -753,6 +758,7 @@ const Signup = () => {
                                     {resendCooldown > 0 ? t.resendCooldown(resendCooldown) : t.resend}
                                 </button>
                             </div>
+                            <HeardFrom value={heardFrom} onChange={setHeardFrom} />
                         </form>
                     )}
                 </div>
@@ -786,6 +792,7 @@ const Signup = () => {
                             ))}
                             <p>{terms.closing}</p>
                         </div>
+                        <HeardFrom value={heardFrom} onChange={setHeardFrom} />
                         <label className="checkbox-label">
                             <input
                                 type="checkbox"
