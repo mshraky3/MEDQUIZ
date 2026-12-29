@@ -374,7 +374,7 @@ const medicalSurgicalNursing = {
     </table>
     <ul>
       <li>A smoker with a <b>cool, pale/blue lower limb, absent hair growth and delayed capillary refill</b> has <b>arterial</b> insufficiency — smoking cessation is the single most important intervention</li>
-      <li><b>DVT</b>: unilateral calf pain, swelling, warmth and redness → bed rest initially, <b>elevate the limb, do NOT massage</b>, anticoagulation, measure calf circumference; prevention is early ambulation, compression devices and prophylactic anticoagulation</li>
+      <li><b>DVT</b>: unilateral calf pain, swelling, warmth and redness → walking once anticoagulated (older teaching: bed rest), <b>elevate the limb, do NOT massage</b>, anticoagulation, measure calf circumference; prevention is early ambulation, compression devices and prophylactic anticoagulation</li>
       <li><b>Pulmonary embolism</b>: sudden dyspnoea, pleuritic chest pain, tachycardia, anxiety, haemoptysis → high Fowler's, oxygen, notify immediately, anticoagulation</li>
     </ul>
             `,
