@@ -324,7 +324,7 @@ const Signup = () => {
                         ...signupAttribution(),
                     };
 
-            const response = await axios.post(`${Globals.URL}${endpoint}`, payload);
+            const response = await axios.post(`${Globals.URL}${endpoint}`, { ...payload, lang });
 
             if (response.data.success) {
                 safeTrack('signup_success', {

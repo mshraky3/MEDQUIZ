@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { GOOGLE_WEB_CLIENT_ID, PLAY_BUILD } from '@/config';
-import { useApp } from '@/i18n';
+import { useApp, useLang } from '@/i18n';
 import { api } from '@/lib/api';
 import { useColors, radius } from '@/theme';
 import { Spinner, T } from '@/ui';
@@ -82,6 +82,7 @@ function Divider({ label }: { label: string }) {
 export function GoogleButton({ mode, dividerLabel, dividerPosition = 'before', track, onSuccess, onError }: Props) {
   const colors = useColors();
   const app = useApp();
+  const { lang } = useLang();
   const [busy, setBusy] = useState(false);
   if (!GOOGLE_SIGN_IN_AVAILABLE) return null;
 
@@ -104,7 +105,7 @@ export function GoogleButton({ mode, dividerLabel, dividerPosition = 'before', t
           '/api/auth/google',
           // mode 'login' tells the backend not to create an account for an
           // identity it has never seen; track is only used on first sign-in.
-          { credential, mode, ...(PLAY_BUILD ? { client: 'android-play' } : {}), ...(track ? { track } : {}) },
+          { credential, mode, lang, ...(PLAY_BUILD ? { client: 'android-play' } : {}), ...(track ? { track } : {}) },
           { auth: false }
         );
         // The credential rides along so a caller that gets needsTrackSelection

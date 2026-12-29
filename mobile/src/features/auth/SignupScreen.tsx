@@ -174,7 +174,7 @@ export default function SignupScreen({ mode, token }: { mode: SignupMode; token?
   };
 
   const sendOtp = async () => {
-    await api.post('/api/auth/send-otp', { email, purpose: 'signup' }, { auth: false });
+    await api.post('/api/auth/send-otp', { email, purpose: 'signup', lang }, { auth: false });
   };
 
   const createAccount = async (otpCode: string | null) => {
@@ -186,7 +186,7 @@ export default function SignupScreen({ mode, token }: { mode: SignupMode; token?
         : isInvite
           ? { token, email, password: form.password }
           : { email, password: form.password, otp_code: otpCode, track: studyTrack };
-      const res = await api.post(endpoint, payload, { auth: false });
+      const res = await api.post(endpoint, { ...payload, lang }, { auth: false });
       if (res.success) {
         setSuccess(true);
         await autoLogin();

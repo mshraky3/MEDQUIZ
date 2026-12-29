@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { useCopy } from '@/i18n';
+import { useCopy, useLang } from '@/i18n';
 import authCopy from '@/i18n/copy/auth.js';
 import { ApiError, api } from '@/lib/api';
 import { useColors } from '@/theme';
@@ -14,6 +14,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function ForgotPasswordScreen() {
   const colors = useColors();
   const t = useCopy(authCopy).forgot;
+  const { lang } = useLang();
   const [step, setStep] = useState<'email' | 'otp' | 'password'>('email');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
@@ -28,7 +29,7 @@ export default function ForgotPasswordScreen() {
     setLoading(true);
     setError('');
     try {
-      await api.post('/api/auth/send-otp', { email: email.trim().toLowerCase(), purpose: 'reset' }, { auth: false });
+      await api.post('/api/auth/send-otp', { email: email.trim().toLowerCase(), purpose: 'reset', lang }, { auth: false });
       setStep('otp');
     } catch (err) {
       setError((err instanceof ApiError && err.data?.message) || t.errSendFailed);

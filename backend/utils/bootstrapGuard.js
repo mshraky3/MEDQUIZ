@@ -58,3 +58,30 @@ export async function checkSchemaVersion(db, requiredVersion, state, now = Date.
         throw new VersionCheckSkipped(`version check failed: ${err?.message || err}`, err);
     }
 }
+
+/** Any fixed number: it only has to be the same in every instance of this API. */
+const BOOTSTRAP_LOCK = 727100;
+
+/**
+ * Run the DDL list in one instance only. Without this every cold instance found the old version and ran the same
+ * statements at once ("tuple concurrently updated", 29 Dec 2026). The lock lives in its own transaction, so it
+ * also works through a transaction-mode pooler and is freed if the instance dies (idle limit below).
+ * @returns {Promise<boolean>} false when another instance holds the lock: run nothing, retry on a later request.
+ */
+export async function withBootstrapLock(db, work) {
+    const client = await db.connect();
+    const ignore = () => { /* a dropped lock connection must not crash the process */ };
+    client.on?.('error', ignore);
+    try {
+        await client.query('BEGIN');
+        await client.query("SET LOCAL idle_in_transaction_session_timeout = '120s'");
+        const { rows } = await client.query('SELECT pg_try_advisory_xact_lock($1) AS locked', [BOOTSTRAP_LOCK]);
+        if (!rows[0]?.locked) return false;
+        await work();
+        return true;
+    } finally {
+        await client.query('COMMIT').catch(ignore);
+        client.off?.('error', ignore);
+        client.release();
+    }
+}
