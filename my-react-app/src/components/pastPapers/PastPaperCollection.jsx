@@ -115,7 +115,7 @@ const PastPaperCollection = () => {
             <SignupCta t={questionsT} track={collection.track} />
             <TrackTelegramLink track={collection.track} />
 
-            <FaqBlock title={t.faqTitle} items={t.faq(collection.bankTotal, collection.collectionCount)} />
+            <FaqBlock title={t.faqTitle} items={t.faq} />
 
             {data.collections.length > 1 && (
                 <nav className="pq-siblings" aria-label={t.collection.siblingsTitle}>
