@@ -144,7 +144,7 @@ const examGuidesCopy = {
                                     'فترة مايو (تنتهي 17 يونيو): من **1 إلى 29 يوليو**',
                                 ],
                             },
-                            { p: 'هذه تواريخ حسبناها نحن من المدة المذكورة في الدليل، وليست إعلاناً من الهيئة.' },
+                            { p: 'هذه تواريخ حسبناها نحن من المدة المذكورة في الدليل، وليست إعلاناً من الهيئة. التفاصيل وبقية الفترات في [[/exams/results|صفحة موعد النتائج]].' },
                         ],
                     },
                     {
@@ -229,6 +229,82 @@ const examGuidesCopy = {
                         blocks: [
                             { p: 'توفّر الهيئة اختباراً تجريبياً رسمياً (mock/practice test) مبنياً على التوزيع نفسه ومسحوباً من بنك أسئلة الاختبار، يُطلب عبر موقعها. وهو أقرب ما يمكنك الوصول إليه من الاختبار الحقيقي قبل يومه.' },
                             { p: 'وإن أردت البدء الآن بلا رسوم، تصفّح [[/questions|الأسئلة المنشورة مجاناً]] بشرح مكتوب لكل إجابة.' },
+                        ],
+                    },
+                ],
+            },
+
+            'results': {
+                kicker: 'Exam Results',
+                title: 'متى تظهر نتيجة اختبار الهيئة؟ SMLE وSNLE 2027',
+                intro: 'تُعلن نتائج SMLE وSNLE خلال أسبوعين إلى ستة أسابيع من نهاية فترة الاختبار، لا من يوم اختبارك. هنا المدة المتوقعة لكل فترة في 2027، وماذا يصلك، وماذا تفعل وأنت تنتظر.',
+                sections: [
+                    {
+                        heading: 'لماذا تختلف مدة الانتظار بين متقدم وآخر؟',
+                        blocks: [
+                            { p: 'لأن العدّ يبدأ من **آخر يوم في الفترة**. من يختبر في أول أيام فترة يناير ينتظر من 32 إلى 60 يوماً تقريباً، ومن يختبر في آخر يوم منها ينتظر من 14 إلى 42 يوماً، والاثنان في الفترة نفسها.' },
+                            { p: 'والسبب كما يذكره الدليلان أن الهيئة تُجري **تحليلاً سيكومترياً** للأسئلة عند إغلاق الفترة، ثم تُعلن النتائج. لذلك لا تظهر نتيجة على الشاشة عند انتهائك.' },
+                        ],
+                    },
+                    {
+                        heading: 'النتيجة المتوقعة لكل فترة في 2027',
+                        blocks: [
+                            {
+                                ul: [
+                                    'فترة 3 – 21 يناير: من **4 فبراير إلى 4 مارس**',
+                                    'فترة 31 يناير – 18 فبراير: من **4 مارس إلى 1 أبريل**',
+                                    'فترة 17 مارس – 12 أبريل: من **26 أبريل إلى 24 مايو**',
+                                    'فترة 18 أبريل – 6 مايو: من **20 مايو إلى 17 يونيو**',
+                                    'فترة 24 مايو – 17 يونيو: من **1 إلى 29 يوليو**',
+                                    'فترة أغسطس (تنتهي 26 أغسطس): من **9 سبتمبر إلى 7 أكتوبر**',
+                                    'فترة 5 – 23 سبتمبر: من **7 أكتوبر إلى 4 نوفمبر**',
+                                    'فترة 3 – 21 أكتوبر: من **4 نوفمبر إلى 2 ديسمبر**',
+                                    'فترة 31 أكتوبر – 25 نوفمبر: من **9 ديسمبر 2027 إلى 6 يناير 2028**',
+                                ],
+                            },
+                            { p: '**هذه تواريخ حسبناها نحن** من المدة المذكورة في الدليلين، وليست إعلاناً من الهيئة. تركنا فترتي يونيو–يوليو وديسمبر لأن النسختين العربية والإنجليزية من صفحة الهيئة تختلفان في تاريخ نهايتهما. الجدول الكامل في [[/exams/dates|صفحة مواعيد الاختبار]].' },
+                        ],
+                    },
+                    {
+                        heading: 'ماذا يصلك؟',
+                        blocks: [
+                            {
+                                ul: [
+                                    '**بيان النتيجة**: درجتك على مقياس من 200 إلى 800. درجة النجاح 560 في [[/exams/smle/passing-score|SMLE]] و500 في [[/exams/snle/passing-score|SNLE]].',
+                                    '**تقرير الأداء**: يقارن أداءك بأداء بقية المتقدمين. احتفظ به، فهو أفضل بداية لخطة الإعادة أو تحسين الدرجة.',
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        heading: 'هل تحجز الفترة التالية قبل ظهور نتيجتك؟',
+                        blocks: [
+                            { p: 'هذا أصعب سؤال في الانتظار، لأن الفترة التالية قد تبدأ قبل نتيجتك. مثلاً: نتائج فترة يناير متوقعة من 4 فبراير، بينما تبدأ الفترة التي بعدها في 31 يناير وتنتهي في 18 فبراير.' },
+                            { p: 'إن كنت غير واثق من أدائك، فالأهدأ غالباً أن تنظر إلى الفترة التي تلي وصول نتيجتك، لتبني مذاكرتك على تقرير الأداء. وتذكّر أن كل دخول يُحتسب من محاولاتك: [[/exams/smle/attempts|محاولات SMLE]] و[[/exams/snle/attempts|محاولات SNLE]]. وتأكد من الهيئة من قواعد الحجز قبل أن تدفع.' },
+                        ],
+                    },
+                    {
+                        heading: 'ماذا تفعل في أسابيع الانتظار؟',
+                        blocks: [
+                            {
+                                ul: [
+                                    'اكتب خلال أول يومين المواضيع التي شعرت أنها ضعيفة عندك، لا نصوص الأسئلة.',
+                                    'خفّف المذاكرة ولا توقفها: جلسة قصيرة يومياً في أضعف مجالين تكفي لتحافظ على مستواك.',
+                                    'جهّز أوراقك للخطوة التالية، وتابع القنوات الرسمية للهيئة بدل الشائعات عن «نزول النتائج».',
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        heading: 'ما لا يذكره الدليلان',
+                        blocks: [
+                            { p: 'لا يحدد دليلا SMLE وSNLE اللذان قرأناهما **يوماً أو ساعة** لإعلان النتائج، ولا يذكران خدمة لإعادة تصحيح الاختبار أو رسوماً لها. إن قرأت موعداً محدداً في مجموعة، فتأكد منه من الهيئة أولاً.' },
+                        ],
+                    },
+                    {
+                        heading: 'مصدر هذه المعلومات',
+                        blocks: [
+                            { p: `مدة إعلان النتائج ومحتواها منقولان من [[${SMLE_PDF}|دليل SMLE]] و[[${SNLE_PDF}|دليل SNLE]] الصادرين عن الهيئة السعودية للتخصصات الصحية، وقد راجعناهما في 29 ديسمبر 2026. فترات الاختبار من [[${SCFHS_DATES_URL}|صفحة المواعيد على موقع الهيئة]]. اختبارات أخرى قد تختلف، والمرجع الأخير هو الهيئة.` },
                         ],
                     },
                 ],
@@ -811,7 +887,7 @@ const examGuidesCopy = {
                                     'May window (ends 17 June): **1 to 29 July**',
                                 ],
                             },
-                            { p: 'We worked these dates out from the period given in the guides. They are not an announcement by the Commission.' },
+                            { p: 'We worked these dates out from the period given in the guides. They are not an announcement by the Commission. Details and the later windows are on the [[/exams/results|results page]].' },
                         ],
                     },
                     {
@@ -896,6 +972,82 @@ const examGuidesCopy = {
                         blocks: [
                             { p: 'SCFHS offers an official practice or mock test built on the same blueprint and sampled from the exam’s own item bank, requested through its website. It is the closest thing to the real paper available before the day.' },
                             { p: 'To start now with no fee, read the [[/questions|openly published questions]], each with a written explanation.' },
+                        ],
+                    },
+                ],
+            },
+
+            'results': {
+                kicker: 'Exam Results',
+                title: 'When do SMLE and SNLE results come out? 2027 dates',
+                intro: 'SMLE and SNLE results are announced two to six weeks after the test window ends, not after your exam day. Here is what that means for each 2027 window, what you receive, and what to do while you wait.',
+                sections: [
+                    {
+                        heading: 'Why two people in the same window wait different times',
+                        blocks: [
+                            { p: 'The count starts from the **last day of the window**. Someone who sits the exam on the first day of the January window waits roughly 32 to 60 days; someone who sits it on the last day waits 14 to 42. Both are in the same window.' },
+                            { p: 'The guides give the reason: **psychometric analysis** is run while the window closes, and results are announced after it. That is why no score appears on the screen when you finish.' },
+                        ],
+                    },
+                    {
+                        heading: 'Expected results for each 2027 window',
+                        blocks: [
+                            {
+                                ul: [
+                                    '3 – 21 January: **4 February to 4 March**',
+                                    '31 January – 18 February: **4 March to 1 April**',
+                                    '17 March – 12 April: **26 April to 24 May**',
+                                    '18 April – 6 May: **20 May to 17 June**',
+                                    '24 May – 17 June: **1 to 29 July**',
+                                    'August window (ends 26 August): **9 September to 7 October**',
+                                    '5 – 23 September: **7 October to 4 November**',
+                                    '3 – 21 October: **4 November to 2 December**',
+                                    '31 October – 25 November: **9 December 2027 to 6 January 2028**',
+                                ],
+                            },
+                            { p: '**We worked these dates out ourselves** from the period in the guides. They are not an announcement by the Commission. The June–July and December windows are left out because the Arabic and English versions of the Commission’s page disagree on when they end. The full schedule is on the [[/exams/dates|exam dates page]].' },
+                        ],
+                    },
+                    {
+                        heading: 'What you receive',
+                        blocks: [
+                            {
+                                ul: [
+                                    '**A statement of results**: your score on the 200–800 scale. The passing score is 560 for the [[/exams/smle/passing-score|SMLE]] and 500 for the [[/exams/snle/passing-score|SNLE]].',
+                                    '**A feedback report**: how you performed compared with other test takers. Keep it. It is the best starting point for a retake or for improving your score.',
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        heading: 'Should you book the next window before your result?',
+                        blocks: [
+                            { p: 'This is the hardest question of the wait, because the next window can open before your result. For example, January results are expected from 4 February, while the following window runs from 31 January to 18 February.' },
+                            { p: 'If you are unsure how you did, it is usually calmer to aim for the window after your result arrives, so your study can follow the feedback report. Every sitting counts towards your attempts: [[/exams/smle/attempts|SMLE attempts]] and [[/exams/snle/attempts|SNLE attempts]]. Check the booking rules with the Commission before you pay.' },
+                        ],
+                    },
+                    {
+                        heading: 'What to do while you wait',
+                        blocks: [
+                            {
+                                ul: [
+                                    'In the first two days, write down the topics that felt weak. Topics, not the questions themselves.',
+                                    'Ease off but do not stop: one short session a day on your two weakest areas is enough to hold your level.',
+                                    'Get your documents ready for the next step, and follow the Commission’s official channels rather than rumours that results are out.',
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        heading: 'What the guides do not say',
+                        blocks: [
+                            { p: 'The SMLE and SNLE guides we read give no **day or hour** for the announcement, and mention no re-marking service or fee. If you see an exact date in a group chat, check it with the Commission first.' },
+                        ],
+                    },
+                    {
+                        heading: 'Where this comes from',
+                        blocks: [
+                            { p: `The timing and content of results are from the Saudi Commission for Health Specialties [[${SMLE_PDF}|SMLE guide]] and [[${SNLE_PDF}|SNLE guide]], which we checked on 29 December 2026. The test windows are from the [[${SCFHS_DATES_URL}|dates page on the Commission’s site]]. Other exams may differ, and the Commission has the final word.` },
                         ],
                     },
                 ],

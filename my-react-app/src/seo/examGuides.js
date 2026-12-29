@@ -78,6 +78,7 @@ const KEYWORDS = {
         'format': 'شكل اختبار SMLE, عدد أسئلة SNLE, مدة اختبار الهيئة, الأسئلة التجريبية',
         'test-day': 'يوم اختبار SMLE, ما تحتاجه في مركز بروميتريك, هوية اختبار الهيئة, التأخر عن الاختبار',
         'dates': 'مواعيد اختبار SMLE, مواعيد اختبار SNLE, مواعيد اختبار SDLE, فترات اختبارات الهيئة 2027',
+        'results': 'متى تظهر نتيجة SMLE, متى تظهر نتيجة SNLE, نتائج اختبار الهيئة 2027, موعد نتائج اختبار الهيئة',
         sdle: 'اختبار SDLE, اختبار الرخصة السعودية لطب الأسنان, درجة النجاح في SDLE, توزيع اختبار SDLE, شروط التقديم على SDLE',
         sphle: 'اختبار SPHLE, اختبار الرخصة السعودية للصحة العامة, درجة النجاح في SPHLE, توزيع اختبار SPHLE, تجميعات SPHLE',
         srtle: 'اختبار SRTLE, اختبار الرخصة السعودية لتقنية الأشعة, درجة النجاح في SRTLE, توزيع اختبار SRTLE, شروط التقديم على SRTLE',
@@ -92,6 +93,7 @@ const KEYWORDS = {
         'format': 'SMLE format, SNLE format, how many questions SMLE, pilot questions, exam timing',
         'test-day': 'SMLE test day, Prometric Saudi, exam ID requirements, arriving late for SMLE',
         'dates': 'SMLE exam dates, SNLE exam dates, SDLE exam dates, SCFHS testing periods 2027',
+        'results': 'when do SMLE results come out, SNLE results date, SCFHS exam results 2027, SMLE results how long',
         sdle: 'SDLE exam, Saudi dental licensing exam, SDLE passing score, SDLE blueprint, SDLE eligibility',
         sphle: 'SPHLE exam, Saudi public health licensing exam, SPHLE passing score, SPHLE blueprint, SPHLE format',
         srtle: 'SRTLE exam, Saudi radiology technologist licensing exam, SRTLE passing score, SRTLE blueprint, SRTLE eligibility',
@@ -190,8 +192,8 @@ export function resolveExamRoute(path, lang = 'ar') {
         const [key] = segments;
         if (SHARED_PAGES.includes(key)) {
             // The dates come from a web page, not from the applicant guides,
-            // so that page carries its own source section.
-            const page = key === 'dates' ? t.shared[key] : withSource(t.shared[key], lang, 'shared');
+            // so that page (and results, which builds on it) carries its own source section.
+            const page = key === 'dates' || key === 'results' ? t.shared[key] : withSource(t.shared[key], lang, 'shared');
             return { kind: 'shared', page, cards: rootCards(lang) };
         }
         if (STANDALONE_PAGES.includes(key)) {
