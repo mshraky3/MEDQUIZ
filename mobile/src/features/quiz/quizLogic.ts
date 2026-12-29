@@ -270,10 +270,12 @@ export type QuizSnapshot = {
   /** When the quiz was started, for the duration and for staleness. */
   startedAt: number;
   savedAt: number;
+  /** What was asked for, so Home can reopen it. Missing on saves from older versions. */
+  params?: QuizParams;
 };
 
-/** A snapshot older than this is discarded rather than offered for resuming. */
-export const SNAPSHOT_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+/** A snapshot older than this is discarded rather than offered for resuming (the website's 7 days). */
+export const SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * Keyed by account and by what was asked for, so a shared device can never
@@ -283,18 +285,61 @@ export function snapshotSlot(userId: number | string | undefined, p: QuizParams)
   return `${userId ?? 'anon'}_${p.count}_${p.types}_${p.source}_${p.isFinalQuiz ? 'f' : 'n'}`;
 }
 
-export function parseSnapshot(raw: string | null, now: number = Date.now()): QuizSnapshot | null {
+export function parseSnapshot(raw: string | null, now: number = Date.now(), opts: { allowTimeUp?: boolean } = {}): QuizSnapshot | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as QuizSnapshot;
     if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) return null;
     if (typeof parsed.savedAt === 'number' && now - parsed.savedAt > SNAPSHOT_MAX_AGE_MS) return null;
-    // A timed quiz whose deadline has passed has nothing to resume.
-    if (parsed.deadline && parsed.deadline <= now) return null;
+    // A timed quiz whose deadline has passed has nothing to go on with. Only the
+    // Home card opens one: to see its result, or on a new clock if it is blank.
+    if (!opts.allowTimeUp && parsed.deadline && parsed.deadline <= now) return null;
     return parsed;
   } catch {
     return null;
   }
+}
+
+export type SavedQuiz = { params: QuizParams; answered: number; total: number; timeUp: boolean };
+
+/**
+ * The quiz Home offers to continue: the one saved last among this account's
+ * stored snapshots. `stale` lists the keys that can no longer be resumed.
+ */
+export function pickSavedQuiz(entries: readonly (readonly [string, string | null])[], now: number = Date.now()): { saved: SavedQuiz | null; stale: string[] } {
+  const stale: string[] = [];
+  let newest: QuizSnapshot | null = null;
+  for (const [key, raw] of entries) {
+    const snap = parseSnapshot(raw, now, { allowTimeUp: true });
+    if (!snap) stale.push(key);
+    else if (snap.params && (!newest || snap.savedAt > newest.savedAt)) newest = snap;
+  }
+  if (!newest) return { saved: null, stale };
+  const total = newest.questions.length;
+  const answered = countAnswered(total, newest.questionAnswers || {});
+  return { saved: { params: newest.params!, answered, total, timeUp: !!newest.deadline && newest.deadline <= now && answered > 0 }, stale };
+}
+
+/** The clocks a resumed quiz goes on with. Time spent away from it is not quiz time. */
+export function resumedClock(snap: QuizSnapshot, timerMinutes: number | null, now: number = Date.now()): { startedAt: number; deadline: number | null } {
+  // Ran out with nothing answered: a blank result helps nobody, so a new clock (as on the website).
+  const blank = countAnswered(snap.questions.length, snap.questionAnswers || {}) === 0;
+  if (snap.deadline && snap.deadline <= now && blank) return { startedAt: now, deadline: timerMinutes ? now + timerMinutes * 60_000 : null };
+  const spent = Math.max(0, (snap.savedAt || now) - (snap.startedAt || now));
+  return { startedAt: now - spent, deadline: snap.deadline };
+}
+
+/** Route params that open /quiz on a saved quiz: the reverse of parseQuizParams. */
+export function resumeRouteParams(p: QuizParams): Record<string, string> {
+  return {
+    count: String(p.count),
+    types: p.types,
+    source: p.source,
+    mode: p.mode,
+    ...(p.timerMinutes ? { timer: String(p.timerMinutes) } : {}),
+    ...(p.isFinalQuiz ? { final: '1' } : {}),
+    resume: '1',
+  };
 }
 
 export type PaletteCell = 'current' | 'answered' | 'open';

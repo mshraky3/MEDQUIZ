@@ -42,7 +42,7 @@ export default function QuizScreen() {
   const { lang, isRTL } = useLang();
   const { twoPane } = useLayout();
   const { user } = useAuth();
-  const quiz = useQuizSession(params);
+  const quiz = useQuizSession(params, { resumeNow: raw.resume === '1' });
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
 

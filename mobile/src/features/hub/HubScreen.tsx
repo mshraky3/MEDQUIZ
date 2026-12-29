@@ -24,6 +24,7 @@ import { BankBox, ContentStatus } from '@/features/common/BankBox';
 import { clampPct } from '@/features/common/bankProgress';
 import { startTen } from '@/features/common/startQuiz';
 import { TabScreen } from '@/features/common/TabScreen';
+import { ResumeCard } from './ResumeCard';
 import { useVideoLibrary, useVideoProgress } from '@/features/videos/data';
 import { SpecialtyTabs, VideoStage } from '@/features/videos/VideoBits';
 import { VIDEO_SECTION, isDone, nextUp, typeOfSection } from '@/features/videos/videoLogic';
@@ -320,6 +321,9 @@ export default function HubScreen() {
   return (
     <TabScreen onRefresh={onRefresh} refreshing={refreshing} width="wide">
       {header}
+
+      {/* A quiz left half-way comes before anything new. */}
+      <ResumeCard key={`resume-${id}`} userId={id} />
 
       {bankEmpty || summariesEmpty ? (
         <Notice kind="info">
