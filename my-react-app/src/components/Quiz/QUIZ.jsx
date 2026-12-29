@@ -26,6 +26,7 @@ import {
 import BacklogScreen from './BacklogScreen.jsx';
 import { saveAttempts } from '../../utils/attemptsSync.js';
 import { submittedSet, canFinishEarly, countAnswered } from '../../utils/finishEarly.js';
+import { freeRemaining, refreshFreeRemaining } from '../../utils/freeAllowance.js';
 import FinishNowDialog from './FinishNowDialog.jsx';
 
 /**
@@ -636,6 +637,9 @@ const QUIZ = () => {
         const sessionRes = await postSession();
         sessionSaved = true;
         if (isCurrentAttempt()) setDataSent(true);
+        // The save spent the free questions, so the number on screen is old.
+        // Not for unlimited accounts, which have none to count.
+        if (freeRemaining(user) !== null) refreshFreeRemaining(user, sessionToken, { force: true });
         const quiz_session_id = sessionRes.data.id;
 
         // The server tells us which (type, source) topics this quiz just

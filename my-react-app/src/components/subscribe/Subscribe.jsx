@@ -4,6 +4,7 @@ import axios from 'axios';
 import '../../utils/axiosReporting.js';
 import { reportIssue, reportCaught } from '../../utils/errorTracking.js';
 import { trackFunnel } from '../../utils/analytics.js';
+import { freeRemaining } from '../../utils/freeAllowance.js';
 import {
     createdPaymentSignal, failureMessage, readInvalidFields, rememberAttempt,
 } from '../../utils/paymentSignals.js';
@@ -427,7 +428,7 @@ const Subscribe = () => {
     // heading to acknowledge where they are.
     const showSeptember = (user?.track || 'medical') === 'medical';
     const allowanceSpent = params.get('reason') === 'free_allowance_exhausted'
-        || user?.free_questions_remaining === 0;
+        || freeRemaining(user) === 0;
 
     return (
         <div className="login-body" dir={dir}>
