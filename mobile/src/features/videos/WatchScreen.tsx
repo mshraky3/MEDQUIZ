@@ -2,19 +2,20 @@
  * then the other videos of the same lesson. A port of the website's WatchPage. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, ScrollView, TouchableOpacity, View, useWindowDimensions } from 'react-native';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCopy, useLang } from '@/i18n';
+import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useApp, useCopy, useLang } from '@/i18n';
 import videoCopy from '@/i18n/copy/videoCopy.js';
 import { PLAY_BUILD } from '@/config';
+import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { getTypeLabel } from '@/lib/labels';
 import { getJson, setJson } from '@/lib/storage';
 import { userTrack } from '@/lib/tracks';
 import { useColors, radius } from '@/theme';
-import { Button, Card, Icon, Row, Screen, ScreenHeader, Spinner, T, goBack } from '@/ui';
+import { Button, Card, EmptyState, Icon, Row, Screen, ScreenHeader, Spinner, T, goBack } from '@/ui';
 import { startTen } from '@/features/common/startQuiz';
 import { AccountStatusButton } from '@/features/subscribe/AccountStatusButton';
-import { VideoDetail, VideoLesson, VideoSection, loadVideo, useVideoLibrary, useVideoProgress } from './data';
+import { VideoDetail, VideoLesson, VideoSection, freshLink, loadVideo, mayRefreshAlone, useVideoLibrary, useVideoProgress } from './data';
 import { Player, PlayerCommands } from './Player';
 import { CAPTION_STRIP, DEFAULT_PREFS, PlayerLabels, PlayerMessage, PlayerPrefs, playerHtml } from './playerHtml';
 import { VideoLine } from './VideoBits';
@@ -35,15 +36,18 @@ export default function WatchScreen() {
 function Watch({ videoId }: { videoId: string }) {
   const colors = useColors();
   const t = useCopy(videoCopy);
+  const app = useApp().videos;
+  const navigation = useNavigation();
   const { lang, isRTL } = useLang();
   const { user } = useAuth();
   const { width, height } = useWindowDimensions();
   const isSubscriber = user?.accessAllowed !== false;
-  const { status, sections } = useVideoLibrary(userTrack(user));
+  const { status, sections, retry, retrying } = useVideoLibrary(userTrack(user));
   const { progress, save, loaded } = useVideoProgress();
   const [detail, setDetail] = useState<VideoDetail | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<false | 'missing' | 'network'>(false);
   const [attempt, setAttempt] = useState(0);
+  const [asking, setAsking] = useState(false);
   const [prefs, setPrefs] = useState<PlayerPrefs | null>(null);
   const [tab, setTab] = useState<Tab>('quiz');
   const [now, setNow] = useState(0);
@@ -52,13 +56,19 @@ function Watch({ videoId }: { videoId: string }) {
   const scroll = useRef<ScrollView>(null);
   const tabsY = useRef(0);
   const resumeAt = useRef<number | null>(null);
+  const link = useRef<string | null>(null); // replaces detail's link once that has died
+  const linkAskedAt = useRef<number | null>(null);
 
   useEffect(() => {
     let alive = true;
-    setFailed(false);
     loadVideo(videoId)
-      .then((d) => alive && setDetail(d))
-      .catch(() => alive && setFailed(true));
+      .then((d) => {
+        if (!alive) return;
+        setDetail(d);
+        setFailed(false);
+      })
+      .catch((err) => alive && setFailed(err instanceof ApiError && err.status === 404 ? 'missing' : 'network'))
+      .finally(() => alive && setAsking(false));
     return () => {
       alive = false;
     };
@@ -120,7 +130,7 @@ function Watch({ videoId }: { videoId: string }) {
       seconds: [10, 20, 30, 40, 50, 60].map((n) => t.seconds(n)),
     };
     return playerHtml({
-      src: detail!.media.mp4!,
+      src: link.current ?? detail!.media.mp4!,
       poster: detail!.media.poster || '',
       cues: shortCues(cues) as Cue[],
       chapters: detail!.chapters,
@@ -140,6 +150,28 @@ function Watch({ videoId }: { videoId: string }) {
     scroll.current?.scrollTo({ y: Math.max(0, tabsY.current - 8), animated: true });
   };
 
+  // The player page keeps its place and its full screen: only the link changes.
+  const renewLink = async (asked: boolean) => {
+    if (!asked && !mayRefreshAlone(linkAskedAt.current, Date.now())) {
+      player.current?.fail();
+      return;
+    }
+    linkAskedAt.current = Date.now();
+    try {
+      link.current = await freshLink(videoId);
+      player.current?.reload(link.current);
+    } catch {
+      player.current?.fail();
+    }
+  };
+
+  const onFull = (on: boolean) => {
+    setFull(on);
+    // The page cannot turn an Android phone (a WebView has no orientation lock),
+    // the screen that holds it can. 'default' gives the choice back to the phone.
+    navigation.setOptions({ orientation: on ? 'landscape' : 'default' });
+  };
+
   const onMessage = (m: PlayerMessage) => {
     if (m.type === 'progress') {
       setNow(m.t);
@@ -147,13 +179,33 @@ function Watch({ videoId }: { videoId: string }) {
     } else if (m.type === 'prefs') {
       setPrefs(m.prefs);
       void setJson(PREFS_KEY, m.prefs);
-    } else if (m.type === 'full') setFull(m.on);
+    } else if (m.type === 'full') onFull(m.on);
+    else if (m.type === 'error') void renewLink(m.asked);
     else if (m.type === 'quiz') openQuiz();
     else if (m.type === 'next' && next) router.replace({ pathname: '/videos/[id]', params: { id: next.id } });
   };
 
   const back = () => goBack(true);
   const locked = !!detail?.locked || (!!lesson && isLocked(lesson, isSubscriber));
+
+  // Worth another try: the connection, not the video.
+  if (failed === 'network' || status === 'error') {
+    const again = () => {
+      if (status === 'error') retry();
+      if (failed) {
+        setAsking(true);
+        setAttempt((n) => n + 1);
+      }
+    };
+    return (
+      <Screen header={<ScreenHeader title={t.videoLesson} />}>
+        <EmptyState icon="alert-triangle" tone="error" title={app.openError}>
+          <Button label={t.again} icon="refresh" loading={asking || retrying} onPress={again} />
+          <Button label={t.back} variant="secondary" onPress={back} />
+        </EmptyState>
+      </Screen>
+    );
+  }
 
   if (failed || (detail && !detail.ready) || status === 'off' || status === 'soon' || (status === 'ready' && !lesson)) {
     return (
@@ -162,7 +214,6 @@ function Watch({ videoId }: { videoId: string }) {
           <T align="center" color={colors.textMedium}>
             {t.notFound}
           </T>
-          {failed ? <Button label={t.again} onPress={() => setAttempt((n) => n + 1)} /> : null}
           <Button label={t.back} variant="secondary" onPress={back} />
         </Card>
       </Screen>

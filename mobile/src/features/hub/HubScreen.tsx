@@ -24,8 +24,9 @@ import { BankBox, ContentStatus } from '@/features/common/BankBox';
 import { clampPct } from '@/features/common/bankProgress';
 import { startTen } from '@/features/common/startQuiz';
 import { TabScreen } from '@/features/common/TabScreen';
+import { ResumeCard } from './ResumeCard';
 import { useVideoLibrary, useVideoProgress } from '@/features/videos/data';
-import { SpecialtyTabs, VideoStage } from '@/features/videos/VideoBits';
+import { SpecialtyTabs, VideoStage, VideosFailed } from '@/features/videos/VideoBits';
 import { VIDEO_SECTION, isDone, nextUp, typeOfSection } from '@/features/videos/videoLogic';
 
 // Below this many answers an accuracy figure is noise: shown, but never
@@ -104,9 +105,15 @@ export default function HubScreen() {
     }, [load])
   );
 
+  // When the stats and the videos both failed, one button asks for both.
+  const reload = () => {
+    if (library.status === 'error') library.retry();
+    return load();
+  };
+
   const onRefresh = async () => {
     setRefreshing(true);
-    await load();
+    await reload();
     setRefreshing(false);
   };
 
@@ -292,6 +299,7 @@ export default function HubScreen() {
               ) : null}
             </>
           ) : null}
+          {library.status === 'error' && state !== 'error' ? <VideosFailed library={library} /> : null}
           {practice}
         </>
       )}
@@ -308,7 +316,7 @@ export default function HubScreen() {
               {ts.title}
             </T>
             <T size={13} color={colors.brandInk}>
-              {hasVideos ? ts.sub : ts.subNoVideo}
+              {hasVideos || library.status === 'error' ? ts.sub : ts.subNoVideo}
             </T>
           </View>
           <Chevron size={22} color={colors.white} />
@@ -320,6 +328,9 @@ export default function HubScreen() {
   return (
     <TabScreen onRefresh={onRefresh} refreshing={refreshing} width="wide">
       {header}
+
+      {/* A quiz left half-way comes before anything new. */}
+      <ResumeCard key={`resume-${id}`} userId={id} />
 
       {bankEmpty || summariesEmpty ? (
         <Notice kind="info">
@@ -340,7 +351,7 @@ export default function HubScreen() {
           <T color={colors.textMedium} align="center">
             {t.loadError}
           </T>
-          <Button label={t.retry} icon="refresh" variant="secondary" full={false} onPress={() => void load()} />
+          <Button label={t.retry} icon="refresh" variant="secondary" full={false} onPress={() => void reload()} />
         </Card>
       ) : null}
 

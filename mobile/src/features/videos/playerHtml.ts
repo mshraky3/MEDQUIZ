@@ -37,12 +37,13 @@ export type PlayerMessage =
   | { type: 'full'; on: boolean }
   | { type: 'quiz' }
   | { type: 'next' }
-  | { type: 'error' };
+  /** It would not play: answer with `reload(link)` or `fail()`. `asked`: the student pressed Try again. */
+  | { type: 'error'; asked: boolean };
 
 /** The height of the line under the picture, when subtitles sit there. */
 export const CAPTION_STRIP = 62;
 
-const embed = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+export const embed = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 const CSS = `
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -92,6 +93,9 @@ var C = window.CONFIG, L = C.labels, P = C.prefs, SKIP = 10, GAP = 300;
 var $ = function (id) { return document.getElementById(id); };
 var v = $('v'), box = $('box');
 var started = false, ended = false, idle = false, broken = false, lastTap = null, run = null, savedAt = 0, timers = {};
+// While a new link is on its way: where to go on from, and whether to play.
+// The browser pauses a video that fails, before it says so: wants is what the student last chose.
+var asking = false, keepAt = null, goOn = false, wants = false;
 function post(m) {
   if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(m));
   else if (window.parent !== window) window.parent.postMessage({ sqbPlayer: m }, '*');
@@ -144,10 +148,10 @@ function render() {
   $('over').style.bottom = shown && started ? '60px' : '10px';
   $('under').hidden = !(P.captions && P.place === 'below') || full();
   if (full() && P.place === 'below') { $('over').hidden = false; }
-  $('big').hidden = started || broken;
-  $('mid').hidden = !started || ended || broken || !shown;
+  $('big').hidden = started || broken || asking;
+  $('mid').hidden = !started || ended || broken || asking || !shown;
   $('mid').innerHTML = icon(playing ? 'pause' : 'play', 30);
-  $('bar').hidden = !started || !shown;
+  $('bar').hidden = !started || !shown || asking || broken;
   $('play').innerHTML = icon(playing ? 'pause' : 'play', 20);
   $('play').setAttribute('aria-label', playing ? L.pause : L.play);
   $('time').textContent = clock(v.currentTime) + ' / ' + clock(v.duration);
@@ -168,14 +172,16 @@ function report(force) {
   savedAt = v.currentTime;
   post({ type: 'progress', t: v.currentTime, d: v.duration });
 }
-function toggle() { if (v.paused || v.ended) v.play().catch(function () {}); else v.pause(); wake(); }
+function toggle() { if (asking) { goOn = !goOn; return; } if (v.paused || v.ended) v.play().catch(function () {}); else { wants = false; v.pause(); } wake(); }
 function seek(to) {
+  if (asking || broken) { keepAt = Math.max(0, to); return; }
   v.currentTime = Math.max(0, Math.min(to, v.duration || to));
   ended = false;
   $('restart').hidden = true;
   render();
 }
 function skip(side) {
+  if (asking || broken) return;
   seek(v.currentTime + side * SKIP);
   var now = Date.now();
   var goesOn = run && run.side === side && now - run.at < 800;
@@ -244,6 +250,14 @@ function menu() {
   group(L.captionPlace, 'place', [['video', L.onVideo], ['below', L.underVideo]]);
 }
 
+// The link may have died (they last two hours): the app fetches a new one.
+function askLink(byHand) {
+  if (v.currentTime > 0) keepAt = v.currentTime;
+  broken = false; asking = true;
+  $('spin').hidden = false;
+  render();
+  post({ type: 'error', asked: byHand });
+}
 function endButtons() {
   var end = $('end');
   end.innerHTML = '';
@@ -258,34 +272,48 @@ function endButtons() {
     var s = document.createElement('p');
     s.textContent = L.error;
     end.appendChild(s);
-    add(L.again, function () { broken = false; v.load(); render(); }, true);
+    add(L.again, function () { goOn = true; askLink(true); }, true);
     return;
   }
   if (C.hasQuiz) add(L.answer, function () { if (full()) fullscreen(); post({ type: 'quiz' }); }, true);
-  if (C.hasNext) add(L.next, function () { post({ type: 'next' }); });
+  if (C.hasNext) add(L.next, function () {
+    var go = function () { post({ type: 'next' }); };
+    if (full()) Promise.resolve((document.exitFullscreen || document.webkitExitFullscreen).call(document)).then(go, go); else go();
+  });
   add(L.replay, function () { seek(0); v.play().catch(function () {}); });
 }
 
 v.addEventListener('loadedmetadata', function () {
   v.playbackRate = P.rate;
-  if (C.resumeAt > 5 && C.resumeAt < v.duration - 5) { v.currentTime = C.resumeAt; $('restart').hidden = false; }
+  if (keepAt !== null) { v.currentTime = Math.min(keepAt, v.duration); keepAt = null; }
+  else if (C.resumeAt > 5 && C.resumeAt < v.duration - 5) { v.currentTime = C.resumeAt; $('restart').hidden = false; }
+  $('spin').hidden = true; // a paused video may never say it can play
+  if (goOn) { goOn = false; v.play().catch(function () {}); }
   render();
 });
 v.addEventListener('timeupdate', function () { render(); report(false); });
 v.addEventListener('seeked', function () { render(); report(true); });
-v.addEventListener('play', function () { started = true; ended = false; wake(); later('restart', function () { $('restart').hidden = true; }, 6000); });
+v.addEventListener('play', function () { started = wants = true; ended = false; wake(); later('restart', function () { $('restart').hidden = true; }, 6000); });
 v.addEventListener('pause', function () { render(); report(true); });
-v.addEventListener('ended', function () { ended = true; endButtons(); render(); report(true); });
+v.addEventListener('ended', function () { ended = true; wants = false; endButtons(); render(); report(true); });
 v.addEventListener('waiting', function () { $('spin').hidden = false; });
 ['playing', 'canplay'].forEach(function (n) { v.addEventListener(n, function () { $('spin').hidden = true; }); });
 v.addEventListener('error', function () {
-  broken = true; $('spin').hidden = true; endButtons(); render();
-  if (v.error && v.error.code >= 3) post({ type: 'error' });
+  if (asking) return;
+  goOn = goOn || wants;
+  askLink(false);
 });
 
 window.sqb = {
-  jump: function (at) { seek(at); v.play().catch(function () {}); },
-  pause: function () { v.pause(); },
+  jump: function (at) {
+    seek(at);
+    if (asking) goOn = true;
+    else if (broken) { goOn = true; askLink(true); }
+    else v.play().catch(function () {});
+  },
+  pause: function () { goOn = wants = false; v.pause(); },
+  reload: function (src) { asking = false; v.src = src; v.load(); render(); },
+  fail: function () { asking = false; broken = true; $('spin').hidden = true; endButtons(); render(); },
   exitFull: function () { if (full()) fullscreen(); }
 };
 $('big').innerHTML = icon('play', 32);

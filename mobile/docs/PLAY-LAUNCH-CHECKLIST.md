@@ -178,3 +178,11 @@ manipulate placement, and a legitimate acquisition channel otherwise (old source
 That deploys the website card (hidden until the two links exist) and the backend route (404 until `APP_FREE_MONTH_ENABLED=true`).
 3. Run section 5 builds. 4. Set the two `VITE_` links on Vercel when the opt-in link exists, redeploy the SPA.
 Rollback for the website card: unset the two variables and redeploy (or Vercel Instant Rollback).
+
+## Store screenshots to retake (29 Dec 2026)
+The ones in Play show the look before the 28 Dec redesign. Take them on the Play build (it shows no prices), with a test account that has some history, light theme.
+- **Phone, 8 per language** (Arabic and English listing), 1080 x 1920 px (9:16), PNG or JPEG: Home; a question in study mode with its explanation; quiz result; Study page; a video playing with subtitles; a written lesson; Analysis; Custom quiz. One may be Home in the dark theme.
+- **10-inch tablet, 4 per language**, 1920 x 1080 px (16:9): Home in two columns; a question beside the question palette; Study list beside a lesson; Analysis.
+- **7-inch tablet**: the same 4 screens, 1920 x 1080 px.
+- **Feature graphic** 1024 x 500 px: check it for the old logo.
+- No personal data, no real student name, no prices. Confirm the limits in Play Console when uploading.

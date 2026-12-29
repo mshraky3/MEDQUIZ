@@ -34,7 +34,8 @@ export type FunnelEvent =
   | 'subscribe_plan_select'
   | 'subscribe_pay_click'
   | 'payment_success'
-  | 'payment_failed';
+  | 'payment_failed'
+  | 'quiz_resume_click';
 
 export function trackFunnel(event: FunnelEvent, props: Record<string, unknown> = {}): void {
   void (async () => {

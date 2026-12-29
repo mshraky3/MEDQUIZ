@@ -97,6 +97,14 @@ const appCopy = {
       resume: 'متابعة الاختبار',
       startNew: 'بدء اختبار جديد',
       goToFirstUnanswered: 'الذهاب لأول سؤال بلا إجابة',
+      // The Home card: the website's words (components/Quiz/resumeCopy.js).
+      cardTitle: (answered: string, total: string) => `أكمل اختبارك (${answered} من ${total})`,
+      cardBody: 'توقفت قبل أن تنهيه. إجاباتك محفوظة على هذا الجهاز.',
+      cardTimeUp: 'انتهى وقت هذا الاختبار. افتحه لترى نتيجتك.',
+    },
+    videos: {
+      listError: 'تعذّر تحميل الدروس المرئية. تحقق من اتصالك ثم أعد المحاولة.',
+      openError: 'تعذّر تحميل هذا الفيديو. تحقق من اتصالك ثم أعد المحاولة.',
     },
   },
   en: {
@@ -191,6 +199,13 @@ const appCopy = {
       resume: 'Continue quiz',
       startNew: 'Start a new quiz',
       goToFirstUnanswered: 'Go to the first unanswered question',
+      cardTitle: (answered: string, total: string) => `Continue your quiz (${answered}/${total})`,
+      cardBody: 'You stopped before finishing it. Your answers are saved on this device.',
+      cardTimeUp: 'Time is up on this quiz. Open it to see your result.',
+    },
+    videos: {
+      listError: 'The video lessons could not be loaded. Check your connection and try again.',
+      openError: 'This video could not be loaded. Check your connection and try again.',
     },
   },
 };

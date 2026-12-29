@@ -12,6 +12,9 @@ import {
   isValidQuestion,
   parseQuizParams,
   parseSnapshot,
+  pickSavedQuiz,
+  resumedClock,
+  resumeRouteParams,
   scoreOf,
   settleWithRetry,
   saveAttempts,
@@ -281,6 +284,55 @@ describe('autosave snapshots', () => {
     expect(parseSnapshot(snap({ savedAt: NOW - SNAPSHOT_MAX_AGE_MS + 1000 }), NOW)).not.toBeNull();
     expect(parseSnapshot(snap({ deadline: NOW - 1 }), NOW)).toBeNull();
     expect(parseSnapshot(snap({ deadline: NOW + 60_000 }), NOW)).not.toBeNull();
+  });
+});
+
+describe('the quiz Home offers to continue', () => {
+  const NOW = 1_800_000_000_000;
+  const MIN = 60_000;
+  const snap = (over: object = {}) => ({
+    questions: QS, questionAnswers: { 0: 'option1' }, currentQuestionIndex: 1, revealedIndexes: [], deadline: null,
+    startedAt: NOW - 30 * MIN, savedAt: NOW - 20 * MIN, params: PARAMS, ...over,
+  });
+  const entry = (key: string, over: object = {}): [string, string] => [key, JSON.stringify(snap(over))];
+
+  it('is the one saved last, with what was answered', () => {
+    const { saved, stale } = pickSavedQuiz([entry('old', { savedAt: NOW - 60 * MIN, questionAnswers: {} }), entry('new'), entry('older', { savedAt: NOW - 90 * MIN })], NOW);
+    expect(saved).toEqual({ params: PARAMS, answered: 1, total: QS.length, timeUp: false });
+    expect(stale).toEqual([]);
+  });
+
+  it('is nothing without a save, and expired or broken saves are listed for removal', () => {
+    expect(pickSavedQuiz([], NOW)).toEqual({ saved: null, stale: [] });
+    expect(pickSavedQuiz([entry('expired', { savedAt: NOW - SNAPSHOT_MAX_AGE_MS - 1 }), ['junk', '{'], ['gone', null]], NOW)).toEqual({ saved: null, stale: ['expired', 'junk', 'gone'] });
+  });
+
+  it('skips, but keeps, a save from a version that did not store what was asked for', () => {
+    expect(pickSavedQuiz([entry('v2.0', { params: undefined })], NOW)).toEqual({ saved: null, stale: [] });
+  });
+
+  it('says time is up only when there is an answer to score', () => {
+    expect(pickSavedQuiz([entry('a', { deadline: NOW - 1 })], NOW).saved?.timeUp).toBe(true);
+    expect(pickSavedQuiz([entry('a', { deadline: NOW - 1, questionAnswers: {} })], NOW).saved?.timeUp).toBe(false);
+    expect(pickSavedQuiz([entry('a', { deadline: NOW + 1 })], NOW).saved?.timeUp).toBe(false);
+  });
+
+  it('opens the very same quiz: same slot, timer and mode', () => {
+    for (const p of [PARAMS, { ...PARAMS, types: 'surgery,medicine', timerMinutes: 15, mode: 'study' as const }, { ...PARAMS, isFinalQuiz: true, timerMinutes: 90, mode: 'exam' as const }]) {
+      const back = parseQuizParams(resumeRouteParams(p));
+      expect(back).toEqual(p);
+      expect(snapshotSlot(1, back)).toBe(snapshotSlot(1, p));
+    }
+  });
+
+  it('does not count the time away as quiz time', () => {
+    expect(resumedClock(snap(), null, NOW)).toEqual({ startedAt: NOW - 10 * MIN, deadline: null });
+  });
+
+  it('keeps the timer running, and gives a blank quiz that ran out a new one', () => {
+    expect(resumedClock(snap({ deadline: NOW + MIN }), 15, NOW).deadline).toBe(NOW + MIN);
+    expect(resumedClock(snap({ deadline: NOW - 1 }), 15, NOW).deadline).toBe(NOW - 1);
+    expect(resumedClock(snap({ deadline: NOW - 1, questionAnswers: {} }), 15, NOW)).toEqual({ startedAt: NOW, deadline: NOW + 15 * MIN });
   });
 });
 

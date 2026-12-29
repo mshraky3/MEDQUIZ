@@ -45,3 +45,16 @@ Re-check with `npx eas-cli@latest build:view <id>` or the links.
 - A crash or blank screen: ask for the phone model, Android version and the exact step. There is no crash-reporting tool in the app.
 - "Sign in failed with Google": the Play SHA-1 client is missing (see `GOOGLE_SIGN_IN.md`).
 - Anything with a price or a buy button in the Play build is a bug, report it immediately.
+
+## D. Small gaps of 29 Dec 2026: ten checks on a phone (after the over-the-air update)
+Open the app, close it fully, open it again: the update runs on the second launch. Use a test account.
+1. Start a quick quiz, answer 3 of 10, leave. Home shows "Continue your quiz (3/10)"; tap it: same question, no second prompt.
+2. Close the app fully in the middle of a quiz, reopen: the card is still there. Finish the quiz: the card is gone.
+3. Start a quiz with a short timer, answer 1, leave, wait until time is up: the card says so and opens the result.
+4. Play a video, tap full screen with the phone upright and auto-rotate OFF: it turns to landscape.
+5. Press Back: full screen closes, the phone is upright again, the video is still at its place.
+6. In full screen let a video end and tap "Next video": the next one opens upright, nothing stays black.
+7. Pause a video, leave the phone for over 2 hours on that screen, then press play or seek: it goes on by itself from the same second.
+8. Play a video, turn on airplane mode, seek far ahead: a message with "Try again". Airplane mode off, tap it: same place.
+9. Airplane mode on, open the app fresh, go to Study: a "Try again" card for the videos. Airplane mode off, tap it: the videos appear, on Home too.
+10. Repeat 1 and 4 in Arabic and in the dark theme: the card reads from the right, nothing is cut off.

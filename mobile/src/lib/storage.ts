@@ -30,6 +30,19 @@ export async function removeItem(key: string): Promise<void> {
   }
 }
 
+/** Every stored key and value whose key starts with `prefix`. */
+export async function getEntries(prefix: string): Promise<[string, string | null][]> {
+  try {
+    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(prefix));
+    // One at a time: a saved mock exam can be over a megabyte, too much for one bulk read.
+    const out: [string, string | null][] = [];
+    for (const key of keys) out.push([key, await getItem(key)]);
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 export async function getJson<T>(key: string): Promise<T | null> {
   const raw = await getItem(key);
   if (!raw) return null;

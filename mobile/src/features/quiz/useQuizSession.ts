@@ -17,6 +17,7 @@ import {
   firstUnanswered,
   isValidQuestion,
   parseSnapshot,
+  resumedClock,
   scoreOf,
   settleWithRetry,
   saveAttempts,
@@ -37,7 +38,7 @@ const MAX_SNAPSHOT_CHARS = 1_500_000;
  * the countdown, and on finish submit the session, the per-question attempts
  * and the topic analysis. A port of the website's QUIZ.jsx state machine.
  */
-export function useQuizSession(params: QuizParams) {
+export function useQuizSession(params: QuizParams, opts: { resumeNow?: boolean } = {}) {
   const { user } = useAuth();
   const userId = user?.id;
   const { count, types, source, timerMinutes, isFinalQuiz } = params;
@@ -83,13 +84,33 @@ export function useQuizSession(params: QuizParams) {
 
   const freshDeadline = useCallback(() => (timerMinutes ? Date.now() + timerMinutes * 60_000 : null), [timerMinutes]);
 
-  // 1. On entry, look for an unfinished quiz of exactly this shape.
+  const restore = useCallback(
+    (snap: QuizSnapshot) => {
+      const clock = resumedClock(snap, timerMinutes);
+      setQuestions(snap.questions);
+      setAnswers(snap.questionAnswers || {});
+      setIndex(Math.min(snap.currentQuestionIndex || 0, snap.questions.length - 1));
+      setRevealed(new Set(snap.revealedIndexes || []));
+      deadlineRef.current = clock.deadline;
+      startedAtRef.current = clock.startedAt;
+      setTimeRemaining(clock.deadline ? Math.max(0, Math.floor((clock.deadline - Date.now()) / 1000)) : null);
+      setPending(null);
+      setDecided(true);
+      setPhase('question');
+    },
+    [timerMinutes]
+  );
+
+  // 1. On entry, look for an unfinished quiz of exactly this shape. From the
+  // Home card the student has already said "continue", so it is not asked again.
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const snap = parseSnapshot(await getItem(storageKey));
+      const snap = parseSnapshot(await getItem(storageKey), Date.now(), { allowTimeUp: opts.resumeNow });
       if (cancelled) return;
-      if (snap) {
+      if (snap && opts.resumeNow) {
+        restore(snap);
+      } else if (snap) {
         setPending(snap);
         setPhase('resume');
       } else {
@@ -104,18 +125,8 @@ export function useQuizSession(params: QuizParams) {
   }, []);
 
   const resume = useCallback(() => {
-    if (!pending) return;
-    setQuestions(pending.questions);
-    setAnswers(pending.questionAnswers || {});
-    setIndex(Math.min(pending.currentQuestionIndex || 0, pending.questions.length - 1));
-    setRevealed(new Set(pending.revealedIndexes || []));
-    deadlineRef.current = pending.deadline;
-    startedAtRef.current = pending.startedAt || Date.now();
-    setTimeRemaining(pending.deadline ? Math.max(0, Math.floor((pending.deadline - Date.now()) / 1000)) : null);
-    setPending(null);
-    setDecided(true);
-    setPhase('question');
-  }, [pending]);
+    if (pending) restore(pending);
+  }, [pending, restore]);
 
   const startNew = useCallback(async () => {
     await removeItem(storageKey);
@@ -237,12 +248,13 @@ export function useQuizSession(params: QuizParams) {
         deadline: deadlineRef.current,
         startedAt: startedAtRef.current,
         savedAt: Date.now(),
+        params,
       };
       const raw = JSON.stringify(snapshot);
       if (raw.length <= MAX_SNAPSHOT_CHARS) void setItem(storageKey, raw);
     }, 400);
     return () => clearTimeout(handle);
-  }, [phase, finished, questions, answers, index, revealed, storageKey]);
+  }, [phase, finished, questions, answers, index, revealed, storageKey, params]);
 
   // 5. Unanswered-questions popup: counts down, then jumps to the first gap.
   useEffect(() => {
