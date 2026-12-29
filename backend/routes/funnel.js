@@ -95,6 +95,13 @@ export const FUNNEL_EVENTS = new Set([
     // backlog). Both carry answered / total.
     'quiz_backlog_shown',
     'quiz_resume_click',
+    // Added 2026-12-29: the subscription card under the quiz that used the last
+    // free question (ResultSubscribeCard.jsx). `view`: it was on screen; `click`:
+    // its button. The visit it makes is subscribe_view with props.from
+    // quiz_result; `from` is also banner and paywall (the "free questions used"
+    // screen).
+    'result_offer_view',
+    'result_offer_click',
 ]);
 
 const MAX_PROPS_BYTES = 2000;

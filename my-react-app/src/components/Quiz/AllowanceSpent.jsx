@@ -110,7 +110,7 @@ const AllowanceSpent = ({ userId, t, onBack }) => {
                     </>
                 )}
 
-                <button type="button" className="alw-cta" onClick={() => navigate('/subscribe')}>
+                <button type="button" className="alw-cta" onClick={() => navigate('/subscribe?from=paywall')}>
                     {t.paywallCta}
                 </button>
                 <div className="alw-secondary">

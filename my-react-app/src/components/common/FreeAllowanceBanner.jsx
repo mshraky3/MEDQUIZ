@@ -53,7 +53,7 @@ const FreeAllowanceBanner = () => {
         <Icon name={usedUp ? 'lock' : 'help-circle'} size={16} />
         {usedUp ? t.freeAllowance.spent : t.freeAllowance.remaining(remaining)}
       </span>
-      <button type="button" className="allowance-banner-cta" onClick={() => navigate('/subscribe')}>
+      <button type="button" className="allowance-banner-cta" onClick={() => navigate('/subscribe?from=banner')}>
         {t.freeAllowance.cta}
       </button>
     </div>

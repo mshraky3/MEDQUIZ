@@ -5,6 +5,7 @@ import '../../utils/axiosReporting.js';
 import { reportIssue, reportCaught } from '../../utils/errorTracking.js';
 import { trackFunnel } from '../../utils/analytics.js';
 import { freeRemaining } from '../../utils/freeAllowance.js';
+import { subscribeFrom } from '../../utils/resultOffer.js';
 import {
     createdPaymentSignal, failureMessage, readInvalidFields, rememberAttempt,
 } from '../../utils/paymentSignals.js';
@@ -125,6 +126,7 @@ const Subscribe = () => {
         }
         trackFunnel('subscribe_view', {
             reason: new URLSearchParams(location.search).get('reason') || null,
+            from: subscribeFrom(location.search),
         });
         let cancelled = false;
 
