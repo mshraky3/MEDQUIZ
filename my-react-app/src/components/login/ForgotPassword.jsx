@@ -15,7 +15,7 @@ import '../login/Login.css';
 const ForgotPassword = () => {
     const navigate = useNavigate();
     const t = useCopy(authCopy).forgot;
-    const { dir } = useLang();
+    const { lang, dir } = useLang();
     const [step, setStep] = useState('email'); // 'email' | 'otp' | 'password'
     const [email, setEmail] = useState('');
     const [otp, setOtp] = useState('');
@@ -41,6 +41,7 @@ const ForgotPassword = () => {
             await axios.post(`${Globals.URL}/api/auth/send-otp`, {
                 email: email.trim().toLowerCase(),
                 purpose: 'reset',
+                lang,
             });
             setStep('otp');
         } catch (err) {

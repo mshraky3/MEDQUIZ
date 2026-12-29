@@ -1,0 +1,62 @@
+/* The subscription card on the quiz result (ResultSubscribeCard.jsx).
+   rsc- prefixed; semantic tokens; logical properties. Text sits in span, strong
+   and li so the `.quiz-result p` sizes do not reach it. */
+.rsc-card {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: 24px;
+  padding: 20px;
+  border: 1px solid var(--primary-color);
+  border-radius: 16px;
+  background: var(--surface-2);
+  text-align: start;
+}
+.rsc-title { margin: 0 0 4px; font-size: 19px; font-weight: 800; line-height: 1.5; color: var(--text-dark); }
+.rsc-result { font-size: 15px; line-height: 1.7; color: var(--text-medium); }
+.rsc-lead { margin-block-start: 14px; font-size: 14px; font-weight: 700; color: var(--text-dark); }
+.rsc-list { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.rsc-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.6; color: var(--text-dark); }
+.rsc-list svg { flex: none; margin-block-start: 4px; color: var(--primary-color-ink, var(--primary-color)); }
+.rsc-plans {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rsc-plans li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: center;
+}
+.rsc-term { font-size: 13px; color: var(--text-medium); }
+.rsc-price { font-size: 20px; font-weight: 800; line-height: 1.4; color: var(--text-dark); font-variant-numeric: tabular-nums; }
+.rsc-price small { font-size: 12px; font-weight: 600; color: var(--text-medium); }
+.rsc-cta {
+  min-height: 48px;
+  margin-block-start: 16px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--primary-color);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rsc-cta:hover { background: var(--primary-dark); }
+.rsc-cta:focus-visible, .rsc-note a:focus-visible { outline: 3px solid var(--primary-color-ink, var(--primary-color)); outline-offset: 2px; }
+.rsc-note { margin-block-start: 10px; font-size: 13px; line-height: 1.7; color: var(--text-medium); text-align: center; }
+.rsc-note a { color: var(--primary-color-ink, var(--primary-color)); font-weight: 700; text-decoration: underline; }
+
+@media (max-width: 480px) {
+  .rsc-card { padding: 16px 14px; }
+}

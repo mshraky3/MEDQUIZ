@@ -68,16 +68,26 @@ function credentials() {
 /**
  * Beacon a funnel event to the server and mirror it to Vercel Analytics.
  * Best-effort and silent — a blocked or failed beacon must never affect the
- * page a student is using.
+ * page a student is using. `session` ({ username, sessionToken }) is for the
+ * moment right after sign-up, before the new session reaches storage.
  */
-export function trackFunnel(event, props = {}) {
+export function trackFunnel(event, props = {}, session = credentials()) {
     safeTrack(event, props);
     try {
         const url = `${Globals.URL}/api/funnel`;
         // The campaign this person last arrived from rides on every event, so any
         // step (signup, /subscribe, pay click, payment) can be grouped by
         // utm_campaign in the admin funnel. An event's own props win.
-        const payload = JSON.stringify({ anon_id: anonId(), event, props: { ...(readTouch() || {}), ...readMockTag(), ...props }, ...(credentials() || {}) });
+        const payload = JSON.stringify({
+            anon_id: anonId(),
+            event,
+            props: {
+                ...(readTouch() || {}), ...readMockTag(), ...props,
+                // An automated browser; the server marks its events.
+                ...(navigator.webdriver && { webdriver: true }),
+            },
+            ...(session || {}),
+        });
         if (navigator.sendBeacon) {
             navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }));
         } else {
@@ -117,9 +127,11 @@ function readTouch() {
     }
 }
 
-/** What the server needs to attribute an account it creates itself (Google sign-up). */
+/** What the server needs to say where a new account came from (both sign-up routes). */
 export function signupAttribution() {
-    return { anon_id: anonId(), touch: { ...(readTouch() || {}), ...readMockTag() } };
+    let first = null;
+    try { first = JSON.parse(safeGetItem(FIRST_TOUCH_KEY) || 'null'); } catch (_) { /* unknown */ }
+    return { anon_id: anonId(), touch: { ...(readTouch() || {}), ...readMockTag() }, ...(first && { first }) };
 }
 
 /**
@@ -149,6 +161,8 @@ export function captureTouch() {
 }
 
 const ATTRIBUTION_KEY = 'sqb_attribution_captured';
+// The first visit itself (page, referrer host, channel, utm), kept for sign-up.
+const FIRST_TOUCH_KEY = 'sqb_first_touch';
 const UTM_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
 
 /**
@@ -184,6 +198,7 @@ const REFERRER_CHANNELS = [
  * A caveat worth remembering before trusting the 'ai' number: assistants that
  * open a link inside their own app often send no referrer at all, so this
  * undercounts them and inflates 'direct'. It is a floor, not a measurement.
+ * ChatGPT does tag its links (utm_source=chatgpt.com): visitChannel reads that.
  */
 export function classifyReferrer(referrer, selfHost = '') {
     if (!referrer) return 'direct';
@@ -203,6 +218,14 @@ export function classifyReferrer(referrer, selfHost = '') {
         }
     }
     return 'other';
+}
+
+/** The channel of a visit: an assistant named in utm_source wins over the referrer. */
+export function visitChannel({ utmSource = '', referrer = '', selfHost = '' } = {}) {
+    const source = String(utmSource || '').toLowerCase();
+    if (/^(chatgpt|openai|perplexity|claude|gemini|copilot)$/.test(source)
+        || classifyReferrer(`https://${source}`) === 'ai') return 'ai';
+    return classifyReferrer(referrer, selfHost);
 }
 
 /**
@@ -234,9 +257,20 @@ export function captureLandingAttribution() {
         }
 
         const referrer = document.referrer || '';
+        const channel = visitChannel({ utmSource: utm.utm_source, referrer, selfHost: window.location.hostname });
+        let referrerHost = null;
+        try { referrerHost = new URL(referrer).hostname; } catch (_) { /* none */ }
+        safeSetItem(FIRST_TOUCH_KEY, JSON.stringify({
+            landing: window.location.pathname,
+            referrer_host: referrerHost,
+            channel,
+            utm_source: utm.utm_source,
+            utm_medium: utm.utm_medium,
+            utm_campaign: utm.utm_campaign,
+        }));
         trackFunnel('landing_view', {
             referrer: referrer ? referrer.slice(0, 300) : null,
-            channel: classifyReferrer(referrer, window.location.hostname),
+            channel,
             landingPath: window.location.pathname,
             ...utm,
         });

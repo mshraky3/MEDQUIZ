@@ -10,6 +10,7 @@ import './axiosReporting.js';
 import { markNavigatingAway } from './navigationState.js';
 import { safeGetItem, safeRemoveItem } from './safeStorage.js';
 import { isAboutStoredSession } from './sessionExpiry.js';
+import { recordFreeRemaining } from './freeAllowance.js';
 
 // Create axios instance with base configuration
 const apiClient = axios.create({
@@ -75,13 +76,18 @@ apiClient.interceptors.request.use(
 function handleSubscriptionRequired(error) {
     if (error.response?.status !== 402) return;
     if (typeof window === 'undefined') return;
+    // Only the quiz guard sends a count. A locked lesson or a subscriber-only
+    // feature is a 402 too, and says nothing about the questions left.
+    const remaining = error.response.data?.remaining;
+    if (typeof remaining !== 'number') return;
 
     try {
         const user = JSON.parse(localStorage.getItem('user') || '{}');
         localStorage.setItem('user', JSON.stringify({
             ...user,
-            free_questions_remaining: error.response.data?.remaining ?? 0,
+            free_questions_remaining: remaining,
         }));
+        recordFreeRemaining(user.id, remaining);
     } catch (e) {
         // Ignore localStorage errors
     }

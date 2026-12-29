@@ -52,7 +52,7 @@ const PastPapersHub = () => {
             <header className="pq-hero">
                 <p className="pq-kicker">{t.hub.kicker}</p>
                 <h1>{t.hub.title}</h1>
-                <p>{t.hub.intro(data.bankTotal, data.collections.length)}</p>
+                <p>{t.hub.intro}</p>
                 {/* Stated up front rather than in a footnote: where these
                     collections come from and that they can hold mistakes. */}
                 <p className="pq-note">{lang === 'en' ? HONESTY_NOTE_EN : HONESTY_NOTE_AR}</p>
@@ -81,10 +81,23 @@ const PastPapersHub = () => {
                 </section>
             ))}
 
+            <section className="pq-track">
+                <h2>{t.hub.newTracks.title}</h2>
+                <p>{t.hub.newTracks.body}</p>
+                <div className="pq-specialty-grid">
+                    {t.hub.newTracks.links.map((link) => (
+                        <Link key={link.to} className="pq-specialty-card" to={link.to}>
+                            <span className="pq-specialty-name">{link.name}</span>
+                            <span className="pq-specialty-en">{link.note}</span>
+                        </Link>
+                    ))}
+                </div>
+            </section>
+
             <SignupCta t={questionsT} />
             <TelegramHubBox />
 
-            <FaqBlock title={t.faqTitle} items={t.faq(data.bankTotal, data.collectionCount)} />
+            <FaqBlock title={t.faqTitle} items={t.faq} />
 
             <nav className="pq-siblings" aria-label={t.links.allQuestions}>
                 <div className="pq-sibling-links">

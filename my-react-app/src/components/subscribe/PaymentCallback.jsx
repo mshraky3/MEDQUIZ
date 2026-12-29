@@ -4,6 +4,7 @@ import axios from 'axios';
 import '../../utils/axiosReporting.js';
 import { reportCaught } from '../../utils/errorTracking.js';
 import { trackFunnel } from '../../utils/analytics.js';
+import { recordFreeRemaining } from '../../utils/freeAllowance.js';
 import { callbackSignal, safeStatus, scrubGatewayText } from '../../utils/paymentSignals.js';
 import Globals from '../../global.js';
 import { UserContext } from '../../UserContext';
@@ -74,6 +75,7 @@ const PaymentCallback = () => {
                         subscription_status: 'active',
                         free_questions_remaining: null,
                     }, sessionToken);
+                    recordFreeRemaining(user.id, null);
                     setState('success');
                     setMessage(data.seats > 1 ? t.successMessageGroup(data.seats) : t.successMessage);
                     trackFunnel('payment_success', { amountHalalas: data.amountHalalas ?? data.amount_halalas ?? null });

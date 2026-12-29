@@ -24,7 +24,7 @@ import summariesRouter from './routes/summaries.js';
 import questionImagesRouter from './routes/question-images.js';
 import accountingRouter from './routes/accounting.js';
 import engagementRouter from './routes/engagement.js';
-import funnelRouter, { recordFunnelEvent } from './routes/funnel.js';
+import funnelRouter, { recordFunnelEvent, recordSignupSource } from './routes/funnel.js';
 import goalsRouter from './routes/goals.js';
 import examRouter from './routes/exam.js';
 import notificationsRouter from './routes/notifications.js';
@@ -73,6 +73,7 @@ import { runRecallImport } from './services/recallImportService.js';
 import { markQuestionsSeen, MAX_SEEN_IDS } from './services/seenService.js';
 import { recordAttemptsBatch } from './services/attemptsBatch.js';
 import { spendFreeAllowance } from './services/quizCharge.js';
+import { buildOtpEmail } from './services/otpEmail.js';
 import { quizUsage, withUnansweredCount } from './services/quizUsage.js';
 import { insertFinalQuizAttempts, jsonBodyParser, FINAL_QUIZ_JSON_LIMIT } from './services/finalQuizAttempts.js';
 import { ensureQuestionImagesTables, attachQuestionImages } from './services/questionImagesService.js';
@@ -1903,6 +1904,27 @@ const ensureSummariesTables = async () => {
                 updated_at = NOW()
         `);
 
+        // Radiology (SRTLE) decks: one per exam section. Without these rows the
+        // student home says the summaries are still being prepared and
+        // POST /api/summaries/:slug/progress answers 404.
+        await db.query(`
+            INSERT INTO summaries (slug, title, title_en, question_type, description, r2_prefix, category, is_overview, sort_order, track)
+            VALUES
+                ('rad-practice', 'الممارسة المهنية', 'Professional Practice', 'radiology professional practice', 'ملخص الممارسة المهنية لأقسام اختبار SRTLE.', 'summaries/rad-practice/', 'الأشعة', FALSE, 37, 'radiology'),
+                ('rad-safety', 'الصحة والسلامة', 'Health & Safety', 'radiation health and safety', 'ملخص الصحة والسلامة لأقسام اختبار SRTLE.', 'summaries/rad-safety/', 'الأشعة', FALSE, 38, 'radiology'),
+                ('rad-equipment', 'تشغيل الأجهزة', 'Operation of Equipment', 'imaging equipment operation', 'ملخص تشغيل الأجهزة لأقسام اختبار SRTLE.', 'summaries/rad-equipment/', 'الأشعة', FALSE, 39, 'radiology'),
+                ('rad-protocols', 'إدارة البروتوكولات', 'Protocol Management', 'imaging protocol management', 'ملخص إدارة البروتوكولات لأقسام اختبار SRTLE.', 'summaries/rad-protocols/', 'الأشعة', FALSE, 40, 'radiology')
+            ON CONFLICT (slug) DO UPDATE SET
+                title = EXCLUDED.title,
+                title_en = EXCLUDED.title_en,
+                question_type = EXCLUDED.question_type,
+                description = EXCLUDED.description,
+                category = EXCLUDED.category,
+                sort_order = EXCLUDED.sort_order,
+                track = EXCLUDED.track,
+                updated_at = NOW()
+        `);
+
         // Sync authored HTML content (repo files are the source of truth).
         for (const [slug, html] of Object.entries(summaryContent)) {
             await db.query(
@@ -2130,7 +2152,8 @@ const ensureOAuthColumns = async () => {
 // 20: check_valid_quiz_source rebuilt to accept RadiologyRecall (radiology track).
 // 21: check_valid_quiz_source rebuilt to accept the PublicHealth* collections (public_health track).
 // 22: summaries rows for the seven public health (SPHLE) decks.
-const SCHEMA_BOOTSTRAP_VERSION = 22;
+// 23: summaries rows for the four radiology (SRTLE) decks.
+const SCHEMA_BOOTSTRAP_VERSION = 23;
 const _versionGuard = newGuardState();
 async function bootstrapAll() {
     // A failed or slow version check must NEVER start the full DDL list (7 Nov 2026: 25 instances x ~100 statements
@@ -2763,7 +2786,9 @@ app.post('/api/auth/google', rateLimit(db, 'oauth_google', { windowMs: 5 * 60_00
                 anonId: typeof req.body.anon_id === 'string' ? req.body.anon_id : null,
                 event: 'signup_google_created',
                 props: { track: requestedTrack, ...campaign },
+                req,
             });
+            await recordSignupSource(client, req, { accountId: userRow.id, method: 'google', track: requestedTrack });
         }
         const result = await issueSessionForAccount(userRow, req);
         return res.status(200).json(result);
@@ -7168,58 +7193,10 @@ app.post('/api/auth/send-otp', rateLimit(db, 'send-otp', { windowMs: 15 * 60_000
             [lowerEmail, otp, expiresAt]
         );
 
-        // Send OTP email. Copy is context-aware: a signup code opens the
-        // 1-hour free trial, a reset code just verifies identity.
+        // The words are in services/otpEmail.js. The site sends its language;
+        // the apps and old tabs do not, and get Arabic as before.
         const isSignup = purpose === 'signup';
-        const subject = isSignup
-            ? 'رمز تفعيل حسابك — SQB'
-            : 'رمز إعادة تعيين كلمة المرور — SQB';
-        const heading = isSignup ? 'فعِّل حسابك وابدأ تجربتك المجانية' : 'رمز التحقق الخاص بك';
-        const intro = isSignup
-            ? 'أدخل الرمز أدناه لتأكيد بريدك — وبمجرد التأكيد تبدأ فوراً <strong style="color:#0f1e3d;">ساعة تجربة مجانية كاملة</strong> لكل الأسئلة والتحليلات.'
-            : 'أدخل الرمز أدناه لإعادة تعيين كلمة المرور الخاصة بك.';
-        const html = `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f4f7fb;font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f7fb;padding:40px 16px;">
-    <tr><td align="center">
-      <table width="440" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5eaf3;max-width:440px;width:100%;box-shadow:0 8px 30px rgba(37,99,235,0.08);">
-        <!-- Header -->
-        <tr>
-          <td align="center" style="padding:28px 40px;background:linear-gradient(135deg,#2563eb,#4f46e5);">
-            <img src="https://www.smle-question-bank.com/tab_logo.png" width="34" height="34" alt="SQB" style="vertical-align:middle;border-radius:8px;margin-right:10px;">
-            <span style="font-size:26px;font-weight:800;color:#ffffff;letter-spacing:2px;vertical-align:middle;">SQB</span>
-          </td>
-        </tr>
-        <!-- Body -->
-        <tr>
-          <td align="center" style="padding:36px 40px 8px;">
-            <h1 style="margin:0 0 10px;font-size:19px;font-weight:800;color:#0f1e3d;">${heading}</h1>
-            <p style="margin:0 0 28px;font-size:14px;color:#64748b;line-height:1.7;">${intro}</p>
-            <!-- OTP Box -->
-            <div style="background:#f4f7fb;border:1px solid #dbe4f3;border-radius:12px;padding:20px 40px;display:inline-block;margin-bottom:12px;">
-              <span style="font-size:42px;font-weight:800;color:#2563eb;letter-spacing:14px;">${otp}</span>
-            </div>
-            <p style="margin:0 0 24px;font-size:12.5px;color:#94a3b8;">صالح لمدة <strong style="color:#0f1e3d;">5 دقائق</strong></p>
-            <p style="margin:0;font-size:12.5px;color:#94a3b8;line-height:1.7;">إذا لم تطلب هذا الرمز، يمكنك تجاهل هذا البريد بأمان.</p>
-          </td>
-        </tr>
-        <!-- Footer -->
-        <tr>
-          <td align="center" style="padding:22px 40px 26px;border-top:1px solid #eef2f8;">
-            <p style="margin:0 0 4px;font-size:12px;color:#94a3b8;">© 2026 SQB · بنك أسئلة SMLE والبرومترك</p>
-            <p style="margin:0;font-size:11px;color:#cbd5e1;">هذا البريد تلقائي، يُرجى عدم الرد عليه مباشرةً.</p>
-          </td>
-        </tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`;
-        const text = isSignup
-            ? `رمز تفعيل حسابك في SQB هو: ${otp} — صالح لمدة 5 دقائق. بعد التأكيد تبدأ ساعة تجربتك المجانية.`
-            : `رمز إعادة تعيين كلمة المرور في SQB هو: ${otp} — صالح لمدة 5 دقائق.`;
+        const { subject, text, html } = buildOtpEmail({ purpose, otp, lang: req.body.lang });
 
         // P0 on the gateway: sent inline, never queued behind bulk mail, and
         // guaranteed a reserved slice of the daily budget.
@@ -7365,6 +7342,7 @@ app.post('/api/signup/free', async (req, res) => {
             );
 
             const newUserId = accountResult.rows[0].id;
+            await recordSignupSource(client, req, { accountId: newUserId, method: 'email', track });
 
             // Send the welcome email immediately (don't wait up to a day for the
             // daily cron). Best-effort: never fail signup if the email errors, and

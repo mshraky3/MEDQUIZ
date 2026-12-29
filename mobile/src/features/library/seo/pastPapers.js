@@ -178,8 +178,6 @@ export function collectionPath(slug) {
  */
 export function buildCollections(payload) {
     const index = buildQuestionIndex(payload);
-    const bankTotal = payload?.bankTotal || index.total;
-    const collectionCount = (payload?.collections || []).filter((row) => COLLECTION_META[row.source]).length;
     const published = new Map();
     for (const question of index.questions) {
         if (!published.has(question.source)) published.set(question.source, []);
@@ -216,17 +214,10 @@ export function buildCollections(payload) {
                 path: collectionPath(meta.slug),
                 samples,
                 specialties: [...bySpecialty.values()].sort((a, b) => b.count - a.count),
-                // Carried per collection rather than as a reference back to the
-                // parent: the collection page's FAQ quotes both figures, and a
-                // back-reference would make this structure circular.
-                bankTotal,
-                collectionCount,
             };
         });
 
     return {
-        bankTotal,
-        collectionCount,
         publishedTotal: index.total,
         collections,
         bySlug: new Map(collections.map((c) => [c.slug, c])),
@@ -262,9 +253,8 @@ export const HONESTY_NOTE_AR =
  *
  * There is no "are these official?" entry: see the note at the top of this file.
  */
-export function collectionsFaqItems({ bankTotal, collectionCount }, lang = 'ar') {
-    const t = pastPapersCopy[lang] || pastPapersCopy.ar;
-    return t.faq(bankTotal, collectionCount);
+export function collectionsFaqItems(lang = 'ar') {
+    return (pastPapersCopy[lang] || pastPapersCopy.ar).faq;
 }
 
 /** The signup CTA, shared with the question pages' wording. */
@@ -307,13 +297,20 @@ ${items}
       <header class="pq-hero">
         <p class="pq-kicker">${escapeHtml(t.hub.kicker)}</p>
         <h1>${escapeHtml(t.hub.title)}</h1>
-        <p>${escapeHtml(t.hub.intro(data.bankTotal, data.collections.length))}</p>
+        <p>${escapeHtml(t.hub.intro)}</p>
         <p class="pq-note">${escapeHtml(note)}</p>
       </header>
 ${groups}
+      <section>
+        <h2>${escapeHtml(t.hub.newTracks.title)}</h2>
+        <p>${escapeHtml(t.hub.newTracks.body)}</p>
+        <ul>
+${t.hub.newTracks.links.map((l) => `          <li><a href="${localizedPath(l.to, lang)}">${escapeHtml(l.name)}</a> — ${escapeHtml(l.note)}</li>`).join('\n')}
+        </ul>
+      </section>
 ${ctaHtml(t, lang)}
 ${telegramHubBoxHtml(telegramCardCopy[lang] || telegramCardCopy.ar, lang)}
-${faqHtml(collectionsFaqItems(data, lang), t.faqTitle)}
+${faqHtml(collectionsFaqItems(lang), t.faqTitle)}
       <nav class="pq-siblings" aria-label="${escapeHtml(t.relatedLinksLabel)}">
         <a href="${localizedPath(QUESTIONS_ROOT, lang)}">${escapeHtml(t.links.allQuestions)}</a>
         <a href="${localizedPath('/guides', lang)}">${escapeHtml(t.links.guides)}</a>
@@ -374,7 +371,7 @@ ${samples}
       </section>` : ''}
 ${ctaHtml(t, lang, collection.track)}
 ${trackTelegramHtml(collection.track, telegramCardCopy[lang] || telegramCardCopy.ar)}
-${faqHtml(collectionsFaqItems(collection, lang), t.faqTitle)}
+${faqHtml(collectionsFaqItems(lang), t.faqTitle)}
 ${siblings ? `      <nav class="pq-siblings" aria-label="${escapeHtml(t.collection.siblingsTitle)}">
         <h2>${escapeHtml(t.collection.siblingsTitle)}</h2>
 ${siblings}
@@ -425,7 +422,7 @@ export function pastPapersHubSeo(data, lang = 'ar') {
     const hubUrl = absoluteUrl(localizedPath(PAST_PAPERS_ROOT, lang));
     return {
         path: PAST_PAPERS_ROOT,
-        title: t.seo.hubTitle(data.bankTotal),
+        title: t.seo.hubTitle,
         description: t.seo.hubDescription,
         keywords: t.seo.hubKeywords,
         structuredData: [
@@ -436,7 +433,7 @@ export function pastPapersHubSeo(data, lang = 'ar') {
                 url: hubUrl,
                 inLanguage: schemaLang(lang),
             },
-            faqPageSchema(collectionsFaqItems(data, lang), hubUrl, lang),
+            faqPageSchema(collectionsFaqItems(lang), hubUrl, lang),
             breadcrumbList([
                 { name: t.breadcrumbHome, path: '/' },
                 { name: t.breadcrumbRoot, path: PAST_PAPERS_ROOT },
@@ -473,7 +470,7 @@ export function collectionSeo(collection, lang = 'ar') {
                     url: absoluteUrl(localizedPath(questionPath(q), lang)),
                 })),
             },
-            faqPageSchema(collectionsFaqItems(collection, lang), url, lang),
+            faqPageSchema(collectionsFaqItems(lang), url, lang),
             breadcrumbList([
                 { name: t.breadcrumbHome, path: '/' },
                 { name: t.breadcrumbRoot, path: PAST_PAPERS_ROOT },

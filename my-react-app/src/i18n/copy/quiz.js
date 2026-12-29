@@ -384,6 +384,27 @@ const quizCopy = {
             correctAnswer: 'الإجابة الصحيحة:',
         },
 
+        // The card under the result of the quiz that used the last free question.
+        // No price here: they come from /api/payment/config.
+        resultOffer: {
+            title: 'أنهيت أسئلتك المجانية',
+            result: (correct, total) => `نتيجتك: ${correct} من ${total}.`,
+            missed: (topic) => `أكثر أخطائك في ${topic}.`,
+            opens: 'الاشتراك يفتح لك:',
+            features: [
+                'بقية بنك الأسئلة مع شرح الإجابات',
+                'دروس الفيديو والملخصات كاملة',
+                'تحليل أدائك حسب التخصص مع كل اختبار جديد',
+                'اختبار محاكاة بوقت الاختبار الفعلي وأجزائه',
+            ],
+            pricesLabel: 'أسعار الاشتراك',
+            term: (months) => (months === 1 ? 'شهر' : months === 12 ? 'سنة' : `${months} أشهر`),
+            currency: 'ريال',
+            cta: 'اختر خطتك',
+            once: 'دفعة واحدة بدون تجديد تلقائي.',
+            refund: 'سياسة الاسترجاع',
+        },
+
         report: {
             title: 'الإبلاغ عن سؤال',
             success: 'تم إرسال البلاغ. سنراجعه ونرسل لك النتيجة بالبريد.',
@@ -775,6 +796,25 @@ const quizCopy = {
             yourAnswer: 'Your answer:',
             unanswered: 'You did not answer this question',
             correctAnswer: 'Correct answer:',
+        },
+
+        resultOffer: {
+            title: 'You have used your free questions',
+            result: (correct, total) => `Your result: ${correct} of ${total}.`,
+            missed: (topic) => `Most of your mistakes were in ${topic}.`,
+            opens: 'A subscription opens:',
+            features: [
+                'The rest of the question bank, with answer explanations',
+                'All video lessons and summaries',
+                'Your analytics by specialty, updated with every new quiz',
+                'A mock exam with the real timing and parts',
+            ],
+            pricesLabel: 'Subscription prices',
+            term: (months) => (months === 1 ? '1 month' : months === 12 ? '1 year' : `${months} months`),
+            currency: 'SAR',
+            cta: 'Choose your plan',
+            once: 'One payment, no automatic renewal.',
+            refund: 'Refund policy',
         },
 
         report: {

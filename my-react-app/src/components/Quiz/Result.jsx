@@ -11,6 +11,9 @@ import { UserContext } from '../../UserContext';
 import StoryPrompt, { useStoryPrompt } from '../successStories/StoryPrompt.jsx';
 import ResultTelegramNudge from './ResultTelegramNudge.jsx';
 import ResultAndroidNudge from './ResultAndroidNudge.jsx';
+import ResultSubscribeCard from './ResultSubscribeCard.jsx';
+import { freeRemaining } from '../../utils/freeAllowance.js';
+import { usesLastFreeQuestions } from '../../utils/resultOffer.js';
 
 const Result = ({
   correctAnswers,
@@ -29,6 +32,9 @@ const Result = ({
   const { lang, dir } = useLang();
   const wrongCount = answers.filter(a => !a.isCorrect).length;
   const { user, sessionToken } = useContext(UserContext);
+  // The quiz that used the last free question gets the subscription card, and
+  // none of the other invitations on this screen: one ask at a time.
+  const [lastFree] = useState(() => usesLastFreeQuestions(freeRemaining(user), totalQuestions));
 
   // Ask for a success story at the top of a good result, and nowhere else.
   //
@@ -41,7 +47,7 @@ const Result = ({
   const { show: showStoryPrompt, dismiss: dismissStoryPrompt } = useStoryPrompt({
     username: user?.username,
     sessionToken,
-    eligible: strongResult,
+    eligible: strongResult && !lastFree,
   });
   // Students review mistakes first; fall back to everything on a perfect run.
   const [filter, setFilter] = useState(wrongCount > 0 ? 'wrong' : 'all');
@@ -101,9 +107,13 @@ const Result = ({
       {/* Under the actions so it never moves them, and not beside the story
           request: one ask per screen. */}
       {/* On Android the testers offer takes the Telegram card's place. */}
-      <ResultAndroidNudge blocked={showStoryPrompt}>
-        <ResultTelegramNudge user={user} blocked={showStoryPrompt} />
-      </ResultAndroidNudge>
+      {lastFree ? (
+        <ResultSubscribeCard correct={correctAnswers} total={totalQuestions} answers={answers} />
+      ) : (
+        <ResultAndroidNudge blocked={showStoryPrompt}>
+          <ResultTelegramNudge user={user} blocked={showStoryPrompt} />
+        </ResultAndroidNudge>
+      )}
 
       {answers.length > 0 && (
         <section className="result-review">

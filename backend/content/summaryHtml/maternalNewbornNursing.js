@@ -277,7 +277,7 @@ export default `
         <tr><td><b>Betamethasone / dexamethasone</b></td><td>Fetal lung maturity 24–34 wk</td><td><b>Promotes surfactant production</b>; 2 doses 24 h apart</td></tr>
         <tr><td><b>Terbutaline</b></td><td>Tocolysis</td><td>Maternal tachycardia; hold if HR &gt;120</td></tr>
         <tr><td><b>Rho(D) immune globulin</b></td><td>Rh-negative mother</td><td>28 weeks and within <b>72 h</b> of delivery</td></tr>
-        <tr><td><b>Vitamin K (phytonadione)</b></td><td>Every newborn</td><td><b>0.5–1 mg IM</b> in the vastus lateralis at birth — prevents haemorrhagic disease</td></tr>
+        <tr><td><b>Vitamin K (phytonadione)</b></td><td>Every newborn</td><td><b>1 mg IM</b> for a term baby (0.5 mg for a small preterm baby), in the vastus lateralis at birth — prevents haemorrhagic disease</td></tr>
         <tr><td><b>Erythromycin eye ointment</b></td><td>Every newborn</td><td>Prevents ophthalmia neonatorum; may be delayed ~1 h for bonding</td></tr>
       </tbody>
     </table>

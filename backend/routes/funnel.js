@@ -18,6 +18,7 @@
 import express from 'express';
 import { adminAuth } from '../middleware/adminAuth.js';
 import { funnelSnapshot } from '../services/adminMetricsService.js';
+import { HEARD_FROM, signupSource, withRequestContext } from '../services/funnelContext.js';
 import { logger } from '../utils/observability.js';
 
 const router = express.Router();
@@ -95,7 +96,22 @@ export const FUNNEL_EVENTS = new Set([
     // backlog). Both carry answered / total.
     'quiz_backlog_shown',
     'quiz_resume_click',
+    // Added 2026-12-29: the subscription card under the quiz that used the last
+    // free question (ResultSubscribeCard.jsx). `view`: it was on screen; `click`:
+    // its button. The visit it makes is subscribe_view with props.from
+    // quiz_result; `from` is also banner and paywall (the "free questions used"
+    // screen).
+    'result_offer_view',
+    'result_offer_click',
+    // Added 2026-12-29. signup_source: one row per new account (e-mail and Google)
+    // with its first visit, written by recordSignupSource below. heard_from: the
+    // optional question at sign-up (HeardFrom.jsx), props.answer.
+    'signup_source',
+    'heard_from',
 ]);
+
+/** Written by this server alone: a browser that posts one is ignored. */
+const SERVER_ONLY = new Set(['signup_source']);
 
 const MAX_PROPS_BYTES = 2000;
 const MAX_TEXT_PROP = 150;
@@ -120,18 +136,45 @@ export function scrubProps(props) {
 
 /**
  * Best-effort insert — callers (client beacon, subscriptionGuard) must never
- * be blocked or broken by a telemetry failure.
+ * be blocked or broken by a telemetry failure. Pass `req` whenever there is one:
+ * it adds the visitor's country and marks bots.
  */
-export async function recordFunnelEvent(db, { accountId = null, anonId = null, event, props = {} }) {
+export async function recordFunnelEvent(db, { accountId = null, anonId = null, event, props = {}, req = null }) {
     if (!FUNNEL_EVENTS.has(event)) return;
     try {
-        const safeProps = JSON.stringify(scrubProps(props)).slice(0, MAX_PROPS_BYTES);
+        const safeProps = JSON.stringify(scrubProps(req ? withRequestContext(props, req) : props)).slice(0, MAX_PROPS_BYTES);
         await db.query(
             `INSERT INTO funnel_events (account_id, anon_id, event, props) VALUES ($1, $2, $3, $4::jsonb)`,
             [accountId, anonId ? String(anonId).slice(0, 64) : null, event, safeProps]
         );
     } catch (err) {
         logger.error('[funnel] insert failed:', err.message);
+    }
+}
+
+/**
+ * Where a new account came from: one `signup_source` row. `req.body.first` is
+ * the first visit the browser stored; without it, this browser's landing_view
+ * answers. Best-effort: it never throws, so sign-up cannot fail on it.
+ */
+export async function recordSignupSource(db, req, { accountId, method, track }) {
+    try {
+        const { first, anon_id: anonId } = req.body || {};
+        const anon = typeof anonId === 'string' ? anonId.slice(0, 64) : null;
+        let landing = null;
+        if (!first && anon) {
+            const { rows } = await db.query(
+                `SELECT props FROM funnel_events WHERE anon_id = $1 AND event = 'landing_view' ORDER BY created_at LIMIT 1`,
+                [anon]
+            );
+            landing = rows[0]?.props || null;
+        }
+        await recordFunnelEvent(db, {
+            accountId, anonId: anon, event: 'signup_source', req,
+            props: { method, track, ...signupSource(first, landing) },
+        });
+    } catch (err) {
+        logger.error('[funnel] signup source failed:', err.message);
     }
 }
 
@@ -175,10 +218,11 @@ router.post('/', async (req, res) => {
     if (rateLimited(ip)) return res.status(204).end();
 
     const event = req.body?.event;
-    if (!FUNNEL_EVENTS.has(event)) return res.status(204).end();
+    if (!FUNNEL_EVENTS.has(event) || SERVER_ONLY.has(event)) return res.status(204).end();
 
     const anonId = typeof req.body?.anon_id === 'string' ? req.body.anon_id : null;
     const props = (req.body?.props && typeof req.body.props === 'object') ? req.body.props : {};
+    if (event === 'heard_from' && !HEARD_FROM.includes(props.answer)) return res.status(204).end();
 
     let accountId = null;
     const username = req.body?.username;
@@ -194,7 +238,7 @@ router.post('/', async (req, res) => {
         } catch (_) { /* attribution is best-effort */ }
     }
 
-    await recordFunnelEvent(req.db, { accountId, anonId, event, props });
+    await recordFunnelEvent(req.db, { accountId, anonId, event, props, req });
     res.status(204).end();
 });
 

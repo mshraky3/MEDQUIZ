@@ -14,7 +14,7 @@ const pastPapersCopy = {
         breadcrumbLabel: 'مسار التنقل',
 
         seo: {
-            hubTitle: (bankTotal) => `تجميعات أسئلة SMLE وSNLE وSDLE — ${bankTotal} سؤالاً | SQB`,
+            hubTitle: 'تجميعات أسئلة SMLE وSNLE وSDLE: محتوى كل تجميعة | SQB',
             hubDescription: 'دليل تجميعات أسئلة اختبارات الهيئة السعودية للتخصصات الصحية للطب والتمريض وطب الأسنان: ما تحتويه كل تجميعة، وكم سؤالاً فيها، مع أسئلة مفتوحة للاطلاع من بعضها بدون حساب.',
             hubKeywords: 'smle past papers, تجميعات سملي, تجميعات SMLE, تجميعات SNLE, تجميعات SDLE, اسئلة سملي سابقة, snle past papers, اسئلة برومترك سابقة',
             hubCollectionName: 'تجميعات أسئلة SMLE وSNLE وSDLE',
@@ -28,9 +28,18 @@ const pastPapersCopy = {
         hub: {
             kicker: 'SMLE, SNLE & SDLE collections',
             title: 'تجميعات أسئلة SMLE وSNLE وSDLE',
-            intro: (bankTotal, n) => `بنك SQB مبني من ${bankTotal} سؤالاً موزّعة على ${n} تجميعات، وقد يرد السؤال الواحد في أكثر من تجميعة. هذه الصفحة تشرح ما تحتويه كل تجميعة، مع أسئلة مفتوحة للاطلاع من بعضها بدون حساب.`,
+            intro: 'هذه الصفحة تشرح ما تحتويه كل تجميعة من تجميعات SMLE وSNLE وSDLE في بنك SQB، مع أسئلة مفتوحة للاطلاع من بعضها بدون حساب. وقد يرد السؤال الواحد في أكثر من تجميعة.',
             tracks: { medical: 'الطب البشري — SMLE', nursing: 'التمريض — SNLE', dental: 'طب الأسنان — SDLE' },
             countLabel: (n) => `${n} سؤالاً`,
+            // Two exams with a bank but no published sample: the guide is what is public.
+            newTracks: {
+                title: 'الصحة العامة وتقنية الأشعة',
+                body: 'أسئلة هذين الاختبارين متاحة داخل الحساب، ولا توجد منها عيّنات مفتوحة هنا بعد. ابدأ من دليل الاختبار.',
+                links: [
+                    { to: '/exams/sphle', name: 'الصحة العامة — SPHLE', note: 'شكل الاختبار ودرجة النجاح وتوزيع الأقسام' },
+                    { to: '/exams/srtle', name: 'تقنية الأشعة — SRTLE', note: 'شكل الاختبار ودرجة النجاح وتوزيع الأقسام' },
+                ],
+            },
         },
 
         collection: {
@@ -43,10 +52,10 @@ const pastPapersCopy = {
         },
 
         faqTitle: 'أسئلة شائعة عن التجميعات',
-        faq: (bankTotal, n) => [
+        faq: [
             {
                 q: 'ما الفرق بين التجميعات؟',
-                a: `البنك مبني من ${n} تجميعات تضم ${bankTotal} سؤالاً في المجموع (قد يرد السؤال الواحد في أكثر من تجميعة). بعضها مرتبط بمصدر معروف بين المتقدمين مثل Midgard وGameBoy، وبعضها مجموعات مبنية على معيار: «الأسئلة المؤكدة» هي ما ورد في أكثر من مصدر، و«الأكثر تكراراً» هي الأكثر ورودًا عبر مصادر البنك.`,
+                a: 'لكل اختبار عدة تجميعات، وقد يرد السؤال الواحد في أكثر من تجميعة. بعضها مرتبط بمصدر معروف بين المتقدمين مثل Midgard وGameBoy، وبعضها مجموعات مبنية على معيار: «الأسئلة المؤكدة» هي ما ورد في أكثر من مصدر، و«الأكثر تكراراً» هي الأكثر ورودًا عبر مصادر البنك.',
             },
             {
                 q: 'هل يمكنني الاطلاع على تجميعة كاملة مجاناً؟',
@@ -80,7 +89,7 @@ const pastPapersCopy = {
         breadcrumbLabel: 'Breadcrumb',
 
         seo: {
-            hubTitle: (bankTotal) => `SMLE, SNLE and SDLE question collections — ${bankTotal} questions | SQB`,
+            hubTitle: 'SMLE, SNLE and SDLE question collections: what each holds | SQB',
             hubDescription: 'A guide to the SMLE, SNLE and SDLE question collections: what each one contains, how many questions it holds, and open sample questions from some of them with no account.',
             hubKeywords: 'smle past papers, snle past papers, SMLE question collections, Saudi Prometric past questions',
             hubCollectionName: 'SMLE, SNLE and SDLE question collections',
@@ -94,9 +103,17 @@ const pastPapersCopy = {
         hub: {
             kicker: 'SMLE, SNLE & SDLE collections',
             title: 'SMLE, SNLE and SDLE question collections',
-            intro: (bankTotal, n) => `The SQB bank is built from ${bankTotal} questions across ${n} collections, and one question can appear in more than one collection. This page sets out what each collection contains, with open sample questions from some of them — no account needed.`,
+            intro: 'This page sets out what each SMLE, SNLE and SDLE collection in the SQB bank contains, with open sample questions from some of them, no account needed. One question can appear in more than one collection.',
             tracks: { medical: 'Medicine — SMLE', nursing: 'Nursing — SNLE', dental: 'Dentistry — SDLE' },
             countLabel: (n) => `${n} questions`,
+            newTracks: {
+                title: 'Public health and radiologic technology',
+                body: 'Questions for these two exams are inside the account. There is no open sample of them here yet, so start with the exam guide.',
+                links: [
+                    { to: '/exams/sphle', name: 'Public health — SPHLE', note: 'Exam format, pass mark and section weights' },
+                    { to: '/exams/srtle', name: 'Radiologic technology — SRTLE', note: 'Exam format, pass mark and section weights' },
+                ],
+            },
         },
 
         collection: {
@@ -109,10 +126,10 @@ const pastPapersCopy = {
         },
 
         faqTitle: 'Questions about the collections',
-        faq: (bankTotal, n) => [
+        faq: [
             {
                 q: 'What is the difference between the collections?',
-                a: `The bank is built from ${n} collections holding ${bankTotal} questions in total (one question can appear in more than one collection). Some carry a name candidates already know, such as Midgard and GameBoy; others are grouped by a rule — "Confirmed" means the question appears in more than one source, "Most repeated" means it recurs most often across the bank's sources.`,
+                a: 'Each exam has several collections, and one question can appear in more than one of them. Some carry a name candidates already know, such as Midgard and GameBoy; others are grouped by a rule — "Confirmed" means the question appears in more than one source, "Most repeated" means it recurs most often across the bank\'s sources.',
             },
             {
                 q: 'Can I read a whole collection for free?',

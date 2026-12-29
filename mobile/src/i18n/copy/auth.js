@@ -181,6 +181,22 @@ const authCopy = {
             note: 'اخترت المسار الخطأ؟ راسل الدعم قبل الاشتراك ونحوّل حسابك مجاناً.',
         },
 
+        // The optional question at sign-up (HeardFrom.jsx). The keys are the ones
+        // backend/services/funnelContext.js accepts.
+        heardFrom: {
+            title: 'كيف عرفت عن SQB؟',
+            optional: '(اختياري)',
+            options: [
+                ['google', 'جوجل'],
+                ['ai', 'ChatGPT أو ذكاء اصطناعي آخر'],
+                ['telegram', 'تيليجرام'],
+                ['tiktok', 'تيك توك'],
+                ['whatsapp', 'واتساب'],
+                ['friend', 'صديق أو زميل'],
+                ['other', 'غير ذلك'],
+            ],
+        },
+
         forgot: {
             pill: 'استعادة الحساب',
             title: 'نسيت كلمة المرور؟',
@@ -393,6 +409,20 @@ const authCopy = {
             confirm: (label) => `Continue as “${label}”`,
             confirmEmpty: 'Choose your track to continue',
             note: 'Picked the wrong track? Message support before you subscribe and we will move your account free of charge.',
+        },
+
+        heardFrom: {
+            title: 'Where did you hear about SQB?',
+            optional: '(optional)',
+            options: [
+                ['google', 'Google'],
+                ['ai', 'ChatGPT or another AI'],
+                ['telegram', 'Telegram'],
+                ['tiktok', 'TikTok'],
+                ['whatsapp', 'WhatsApp'],
+                ['friend', 'A friend or colleague'],
+                ['other', 'Other'],
+            ],
         },
 
         forgot: {

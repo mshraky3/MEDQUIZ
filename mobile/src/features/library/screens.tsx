@@ -406,7 +406,7 @@ export function PastPapersHubScreen() {
         <T weight="extrabold" size={24} style={{ lineHeight: 36 }}>
           {t.hub.title}
         </T>
-        <T color={colors.textMedium}>{t.hub.intro(collections.bankTotal, collections.collections.length)}</T>
+        <T color={colors.textMedium}>{t.hub.intro}</T>
         {/* Stated up front rather than in a footnote: where these come from and that they can hold mistakes. */}
         <Card flat pad={12} style={{ backgroundColor: colors.warningBg, borderColor: colors.warning }}>
           <T size={13} color={colors.textMedium}>
@@ -430,7 +430,7 @@ export function PastPapersHubScreen() {
         </View>
       ))}
       <SignupCta t={t} />
-      <Faq title={t.faqTitle} items={t.faq(collections.bankTotal, collections.collectionCount)} />
+      <Faq title={t.faqTitle} items={t.faq} />
       <Row wrap gap={14}>
         <TouchableOpacity onPress={() => router.push('/questions')}>
           <T color={colors.primaryInk} weight="semibold" size={14}>
@@ -520,7 +520,7 @@ export function PastPaperCollectionScreen() {
       ) : null}
 
       <SignupCta t={t} />
-      <Faq title={t.faqTitle} items={t.faq(collection.bankTotal, collection.collectionCount)} />
+      <Faq title={t.faqTitle} items={t.faq} />
 
       {collections.collections.length > 1 ? (
         <View style={{ gap: 8 }}>
