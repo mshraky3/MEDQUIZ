@@ -40,21 +40,30 @@ export type VideoDetail = Video & {
   media: { mp4?: string; poster?: string };
 };
 
-/** `soon`: this track has no videos yet. `off`: video storage is not set up, so no video screens. */
-export type VideoLibrary = { status: 'loading' | 'ready' | 'soon' | 'off'; sections: VideoSection[] };
+/**
+ * `soon`: this track has no videos yet. `off`: video storage is not set up, so no
+ * video screens. `error`: the list could not be loaded; `retry` asks again.
+ */
+export type VideoLibrary = { status: 'loading' | 'ready' | 'soon' | 'off' | 'error'; sections: VideoSection[]; retry: () => void; retrying: boolean };
+type Loaded = Pick<VideoLibrary, 'status' | 'sections'>;
 
 // Kept for a few minutes, so newly uploaded videos turn up without a restart.
 // One list per account: the server answers for whoever is signed in.
 const CATALOG_MS = 5 * 60_000;
 const catalogs = new Map<string, { at: number; promise: Promise<Video[]> }>();
 
-function loadCatalog(key: string): Promise<Video[]> {
+class VideosOff extends Error {}
+
+/** What to show when the list did not arrive: switched off on the server, or a failure worth retrying. */
+export const failedStatus = (err: unknown): 'off' | 'error' => (err instanceof VideosOff ? 'off' : 'error');
+
+export function loadCatalog(key: string): Promise<Video[]> {
   const hit = catalogs.get(key);
   if (hit && Date.now() - hit.at < CATALOG_MS) return hit.promise;
   const promise: Promise<Video[]> = api
     .get('/api/videos/catalog')
     .then((data: any) => {
-      if (!data?.enabled) throw new Error('off');
+      if (!data?.enabled) throw new VideosOff();
       return data.videos as Video[];
     })
     .catch((err: unknown) => {
@@ -67,10 +76,36 @@ function loadCatalog(key: string): Promise<Video[]> {
 
 export const loadVideo = (id: string): Promise<VideoDetail> => api.get(`/api/videos/${encodeURIComponent(id)}`);
 
+/** A new playing link for a video whose link has died (they last two hours). */
+export async function freshLink(id: string): Promise<string> {
+  const link = (await loadVideo(id)).media?.mp4;
+  if (!link) throw new Error('no link');
+  return link;
+}
+
+/** One automatic new link, then the student decides: a video that is really broken must not loop. */
+export const AUTO_LINK_GAP_MS = 10 * 60_000;
+export const mayRefreshAlone = (lastAt: number | null, now: number) => lastAt === null || now - lastAt >= AUTO_LINK_GAP_MS;
+
+// A retry on one screen reloads the list on every open screen (the tabs stay mounted).
+let retries = 0;
+const retryListeners = new Set<() => void>();
+const onRetry = (fn: () => void) => {
+  retryListeners.add(fn);
+  return () => {
+    retryListeners.delete(fn);
+  };
+};
+const retryAll = () => {
+  retries += 1;
+  retryListeners.forEach((fn) => fn());
+};
+
 export function useVideoLibrary(track: string): VideoLibrary {
   const { user } = useAuth();
   const who = `${user?.id ?? ''}:${track}`;
-  const [library, setLibrary] = useState<VideoLibrary>({ status: 'loading', sections: [] });
+  const asked = useSyncExternalStore(onRetry, () => retries, () => retries);
+  const [library, setLibrary] = useState<Loaded & { who: string; asked: number }>({ status: 'loading', sections: [], who, asked });
 
   useEffect(() => {
     let alive = true;
@@ -79,17 +114,18 @@ export function useVideoLibrary(track: string): VideoLibrary {
       .then(([videos, path]) => {
         if (!alive) return;
         const sections = exam ? (arrange(path, videos, exam) as unknown as VideoSection[]) : [];
-        setLibrary({ status: sections.length ? 'ready' : 'soon', sections });
+        setLibrary({ status: sections.length ? 'ready' : 'soon', sections, who, asked });
       })
-      .catch(() => {
-        if (alive) setLibrary({ status: 'off', sections: [] });
+      .catch((err: unknown) => {
+        // A list already on screen stays there when a later request fails.
+        if (alive) setLibrary((old) => (old.status === 'ready' && old.who === who ? old : { status: failedStatus(err), sections: [], who, asked }));
       });
     return () => {
       alive = false;
     };
-  }, [who, track]);
+  }, [who, track, asked]);
 
-  return library;
+  return { status: library.status, sections: library.sections, retry: retryAll, retrying: library.status === 'error' && library.asked !== asked };
 }
 
 export type Watched = { t: number; d: number; done: boolean; at: number };

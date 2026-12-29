@@ -5,12 +5,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
-import { useCopy, useLang } from '@/i18n';
+import { useApp, useCopy, useLang } from '@/i18n';
 import videoCopy from '@/i18n/copy/videoCopy.js';
 import { useLayout } from '@/lib/layout';
 import { useColors, radius, shadow } from '@/theme';
-import { Icon, Row, T } from '@/ui';
-import { VideoLesson, VideoSection, Video, VideoProgress, loadVideo } from './data';
+import { Button, Card, Icon, Row, T } from '@/ui';
+import { VideoLesson, VideoLibrary, VideoSection, Video, VideoProgress, loadVideo } from './data';
 import { clock, isDone, isLocked, seenShare, suggestIn } from './videoLogic';
 
 export function PlayMark({ size = 18, color = '#fff' }: { size?: number; color?: string }) {
@@ -159,6 +159,21 @@ export function VideoLine({ video, progress, locked, current }: { video: Video; 
     <TouchableOpacity accessibilityRole="button" onPress={() => openVideo(video.id)} accessibilityState={{ selected: !!current }}>
       {body}
     </TouchableOpacity>
+  );
+}
+
+/** In place of the videos when their list did not load: the questions still work without it. */
+export function VideosFailed({ library }: { library: VideoLibrary }) {
+  const colors = useColors();
+  const t = useCopy(videoCopy);
+  const app = useApp().videos;
+  return (
+    <Card style={{ gap: 10, alignItems: 'center' }}>
+      <T color={colors.textMedium} align="center">
+        {app.listError}
+      </T>
+      <Button label={t.again} icon="refresh" variant="secondary" loading={library.retrying} onPress={library.retry} />
+    </Card>
   );
 }
 

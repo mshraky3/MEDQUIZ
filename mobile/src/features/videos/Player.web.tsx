@@ -15,6 +15,8 @@ export const Player = forwardRef<PlayerCommands, { html: string; height: number;
       jump: (at) => frame.current?.contentWindow?.sqb?.jump(at),
       pause: () => frame.current?.contentWindow?.sqb?.pause(),
       exitFull: () => frame.current?.contentWindow?.sqb?.exitFull(),
+      reload: (src) => frame.current?.contentWindow?.sqb?.reload(src),
+      fail: () => frame.current?.contentWindow?.sqb?.fail(),
     }));
 
     useEffect(() => {

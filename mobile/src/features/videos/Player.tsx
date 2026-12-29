@@ -2,16 +2,16 @@ import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import { View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { SITE_URL } from '@/config';
-import type { PlayerMessage } from './playerHtml';
+import { embed, type PlayerMessage } from './playerHtml';
 
-export type PlayerCommands = { jump: (at: number) => void; pause: () => void; exitFull: () => void };
+export type PlayerCommands = { jump: (at: number) => void; pause: () => void; exitFull: () => void; reload: (src: string) => void; fail: () => void };
 
 export const Player = forwardRef<PlayerCommands, { html: string; height: number; onMessage: (m: PlayerMessage) => void }>(
   function Player({ html, height, onMessage }, ref) {
     const web = useRef<WebView>(null);
     useImperativeHandle(ref, () => {
       const run = (call: string) => web.current?.injectJavaScript(`window.sqb && window.sqb.${call}; true;`);
-      return { jump: (at) => run(`jump(${Number(at) || 0})`), pause: () => run('pause()'), exitFull: () => run('exitFull()') };
+      return { jump: (at) => run(`jump(${Number(at) || 0})`), pause: () => run('pause()'), exitFull: () => run('exitFull()'), reload: (src) => run(`reload(${embed(src)})`), fail: () => run('fail()') };
     }, []);
 
     return (

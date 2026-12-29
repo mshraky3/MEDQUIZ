@@ -25,7 +25,7 @@ import { startTen } from '@/features/common/startQuiz';
 import { isStepUnlocked, homeOf } from '@/features/summaries/outline';
 import { LessonView } from '@/features/summaries/LessonScreen';
 import { useVideoLibrary, useVideoProgress, VideoLesson } from '@/features/videos/data';
-import { SpecialtyTabs, openVideo } from '@/features/videos/VideoBits';
+import { SpecialtyTabs, VideosFailed, openVideo } from '@/features/videos/VideoBits';
 import { VIDEO_SECTION, clock, isDone, typeOfSection } from '@/features/videos/videoLogic';
 import { NextStep, Step } from './NextStep';
 import { SectionCheck } from './SectionCheck';
@@ -219,7 +219,7 @@ export default function StudyScreen() {
           {t.title}
         </T>
         <T size={14} color={colors.textMedium}>
-          {hasVideos ? t.sub : t.subNoVideo}
+          {hasVideos || library.status === 'error' ? t.sub : t.subNoVideo}
         </T>
         {overall > 0 ? (
           <T weight="bold" size={13} color={colors.primaryInk}>
@@ -227,6 +227,8 @@ export default function StudyScreen() {
           </T>
         ) : null}
       </View>
+
+      {library.status === 'error' ? <VideosFailed library={library} /> : null}
 
       {first ? (
         <NextStep
