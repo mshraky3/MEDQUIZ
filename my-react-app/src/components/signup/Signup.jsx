@@ -241,7 +241,7 @@ const Signup = () => {
     };
 
     // Sign the freshly created account in directly — no bouncing to /login to
-    // re-type credentials while the free-trial hour is already counting down.
+    // re-type credentials they have just chosen.
     // Terms were accepted on the signup form, so the post-login terms popup is
     // recorded silently. Falls back to the manual login page if anything fails.
     const autoLogin = async () => {
@@ -288,7 +288,8 @@ const Signup = () => {
     const sendOtp = async () => {
         await axios.post(`${Globals.URL}/api/auth/send-otp`, {
             email: form.email.trim().toLowerCase(),
-            purpose: 'signup'
+            purpose: 'signup',
+            lang
         });
         trackFunnel('signup_otp_sent', { track: studyTrack });
     };
