@@ -109,6 +109,7 @@ const OAuthButtons = ({ dividerLabel, onSuccess, onError, track, mode = 'signup'
     try {
       const { data } = await axios.post(`${Globals.URL}/api/auth/google`, {
         credential: credentialResponse.credential,
+        lang, // the welcome e-mail follows the page language
         // 'login' tells the backend not to create an account for a Google
         // identity it has never seen — /login signs people in, it does not
         // sign them up. See the mode branch in POST /api/auth/google.
@@ -130,7 +131,7 @@ const OAuthButtons = ({ dividerLabel, onSuccess, onError, track, mode = 'signup'
       reportCaught('google-sign-in', err);
       onError?.(err);
     }
-  }, [mode, track, onSuccess, onError]);
+  }, [mode, track, onSuccess, onError, lang]);
 
   if (!GOOGLE_CLIENT_ID) return null;
 

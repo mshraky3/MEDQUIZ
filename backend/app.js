@@ -60,7 +60,7 @@ import {
 } from './utils/observability.js';
 import { sendWelcomeEmail, sendGroupSeatClaimedEmail } from './services/userEmailService.js';
 import { OWNER_EMAIL } from './config/recipients.js';
-import { checkSchemaVersion, newGuardState } from './utils/bootstrapGuard.js';
+import { checkSchemaVersion, newGuardState, withBootstrapLock, VersionCheckSkipped } from './utils/bootstrapGuard.js';
 import { buildContactMail, buildSuggestionMail } from './services/ownerMailTemplates.js';
 import {
     DEFAULT_TRACK, TRACK_KEYS, TRACKS, isValidTrack, normalizeTrack,
@@ -2153,7 +2153,8 @@ const ensureOAuthColumns = async () => {
 // 21: check_valid_quiz_source rebuilt to accept the PublicHealth* collections (public_health track).
 // 22: summaries rows for the seven public health (SPHLE) decks.
 // 23: summaries rows for the four radiology (SRTLE) decks.
-const SCHEMA_BOOTSTRAP_VERSION = 23;
+// 24: nursing summaries: Saudi vaccine ages and first action in a heart attack (content_html resync).
+const SCHEMA_BOOTSTRAP_VERSION = 24;
 const _versionGuard = newGuardState();
 async function bootstrapAll() {
     // A failed or slow version check must NEVER start the full DDL list (7 Nov 2026: 25 instances x ~100 statements
@@ -2171,6 +2172,15 @@ async function bootstrapAll() {
         logger.info('Schema already at bootstrap version ' + SCHEMA_BOOTSTRAP_VERSION + ' or newer, skipping DDL sequence');
         return;
     }
+    const ran = await withBootstrapLock(db, async () => {
+        // Another instance may have finished between the check above and the lock.
+        if (await checkSchemaVersion(db, SCHEMA_BOOTSTRAP_VERSION, _versionGuard) === 'current') return;
+        await runSchemaSetup();
+    });
+    if (!ran) throw new VersionCheckSkipped('another instance is running the schema setup');
+}
+
+async function runSchemaSetup() {
     await ensureSchema();
     await ensurePaymentSchema();
     await ensureLoginHistoryTable();
@@ -2752,7 +2762,7 @@ app.post('/api/auth/google', rateLimit(db, 'oauth_google', { windowMs: 5 * 60_00
             userRow = inserted.rows[0];
             createdNow = true;
             try {
-                await sendWelcomeEmail(email, email, requestedTrack);
+                await sendWelcomeEmail(email, email, requestedTrack, { lang: req.body?.lang });
                 await client.query('UPDATE accounts SET welcome_email_sent = TRUE, welcome_email_sent_at = NOW() WHERE id = $1', [userRow.id]);
             } catch (welcomeErr) {
                 logger.error('Failed to send welcome email at Google signup', welcomeErr);
@@ -7348,7 +7358,7 @@ app.post('/api/signup/free', async (req, res) => {
             // daily cron). Best-effort: never fail signup if the email errors, and
             // mark it sent so the cron doesn't send a duplicate later.
             try {
-                await sendWelcomeEmail(lowerEmail, lowerEmail, track);
+                await sendWelcomeEmail(lowerEmail, lowerEmail, track, { lang: req.body?.lang });
                 await client.query(
                     'UPDATE accounts SET welcome_email_sent = TRUE, welcome_email_sent_at = NOW() WHERE id = $1',
                     [newUserId]

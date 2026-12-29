@@ -92,8 +92,10 @@ export default `
     <ul>
       <li><b>Birth</b>: BCG, hepatitis B (1st dose)</li>
       <li><b>2, 4, 6 months</b>: DTaP, IPV, Hib, PCV, rotavirus, hepatitis B</li>
-      <li><b>12 months</b>: <b>MMR</b>, varicella, hepatitis A; PCV and Hib boosters</li>
-      <li><b>18 months / 4–6 years</b>: DTaP and IPV boosters, MMR 2nd dose</li>
+      <li><b>9 months</b>: <b>measles</b>, <b>MCV4</b> (Saudi schedule)</li>
+      <li><b>12 months</b>: <b>MMR</b>, OPV, PCV, MCV4</li>
+      <li><b>18 months</b>: DTaP, Hib, OPV, MMR, <b>varicella, hepatitis A</b></li>
+      <li><b>4–6 years</b>: DTaP, OPV, MMR and varicella boosters</li>
       <li>Influenza yearly from 6 months; HPV in adolescence; Tdap booster</li>
       <li><b>Live vaccines</b> — MMR, varicella, rotavirus, BCG, oral polio: <b>contraindicated</b> in pregnancy, severe immunosuppression, high-dose steroids and active malignancy on chemotherapy</li>
       <li>A <b>mild illness with low-grade fever is NOT a contraindication</b>; a true anaphylactic reaction to a previous dose or component is</li>

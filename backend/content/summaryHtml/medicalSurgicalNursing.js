@@ -167,7 +167,7 @@ export default `
     </table>
     <ul>
       <li>Risk factors: <b>hyperlipidaemia</b>, hypertension, smoking, diabetes, obesity, inactivity, family history, age, male sex, stress</li>
-      <li><b>Immediate management of chest pain — MONA</b>: <b>M</b>orphine, <b>O</b>xygen (if hypoxic), <b>N</b>itroglycerin, <b>A</b>spirin (chewed). Plus 12-lead ECG within 10 minutes, IV access, continuous monitoring, bed rest — <b>the first nursing action is to place the patient at rest and give oxygen and nitroglycerin, then obtain the ECG</b></li>
+      <li><b>Immediate management of chest pain — MONA</b>: <b>M</b>orphine, <b>O</b>xygen (if hypoxic), <b>N</b>itroglycerin, <b>A</b>spirin (chewed). Plus 12-lead ECG within 10 minutes, IV access, continuous monitoring, bed rest — <b>place the patient at rest, get the ECG within 10 minutes and give chewed aspirin early; oxygen only if saturation is low</b></li>
       <li>Women, the elderly and diabetics often have <b>atypical or silent</b> presentation — epigastric pain, fatigue, dyspnoea</li>
       <li><b>ST depression</b> = ischaemia/NSTEMI; <b>ST elevation</b> = injury/STEMI; a <b>pathological Q wave</b> = established infarction. Ischaemia that progresses will show <b>T-wave inversion and then Q waves</b></li>
       <li>Post-MI teaching: cardiac rehabilitation, low-fat low-salt diet, stop smoking, gradual activity, and <b>resume sexual activity when the patient can climb two flights of stairs without symptoms</b>; take nitroglycerin prophylactically and <b>never with sildenafil</b></li>

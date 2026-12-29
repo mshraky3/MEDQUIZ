@@ -4150,8 +4150,8 @@
         "Severe",
         "Moderate"
       ],
-      "correctIndex": 2,
-      "explanation": "Core Concept: According to Peplau's levels of anxiety, severe anxiety is characterized by a greatly reduced perceptual field. The individual focuses only on scattered details, has distorted perception, experiences increased motor activity (restlessness, pacing), and may be agitated or diaphoretic. They cannot solve problems or learn new things at this level.\n\nClinical Presentation:\n- Agitation, restlessness, increased physical activity, diaphoresis.\n- Distorted perception, selective inattention, inability to follow complex directions.\n\nDiagnosis:\n- First-line diagnostic plan: Clinical observation of behavioral and physiological signs of anxiety.\n- Gold standard test: Standardized anxiety scales (e.g., Hamilton Anxiety Rating Scale) for psychiatric assessment.\n\nManagement:\n- Acute management: Reduce environmental stimuli, maintain a calm demeanor, use short and simple sentences, and stay with the patient to provide a sense of safety. Administer PRN anxiolytics if ordered.\n- Gold standard long-term/definitive management: Cognitive-behavioral therapy (CBT), stress management techniques, and long-term psychiatric medication management if an underlying anxiety disorder is diagnosed.",
+      "correctIndex": 1,
+      "explanation": "**Distorted perception** with agitation and increased activity marks **panic-level anxiety**.\n\nIn severe anxiety the view narrows but is not distorted.\n\nTakeaway: distorted reality = panic.",
       "source": "NursingConfirmed"
     },
     {
