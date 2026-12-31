@@ -28,6 +28,7 @@ import {
     EXAM_REMINDER_STAGES,
 } from '../services/lifecycleJobs.js';
 import { marketingAudienceSql } from '../services/userClasses.js';
+import { studyEmailDueSql } from '../services/studyEmailCap.js';
 import { maybeSendSubscriptionReport, sendSubscriptionReport } from '../services/subscriptionReportService.js';
 import { maybeSendDailySignupsReport, sendDailySignupsReport } from '../services/dailySignupsReportService.js';
 import { runDailyChannelPostJob, runMessageCleanupJob } from '../services/telegramJobs.js';
@@ -309,6 +310,7 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
               -- nudge, no sale), the feedback request and the welcome mail stay
               -- as they were.
               AND ${marketingAudienceSql('a')}
+              AND ${studyEmailDueSql('a')}
             LIMIT 100
         `);
 
@@ -318,7 +320,7 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
                 await sendInactivityEmail(user.email, String(user.username).split('@')[0], user.track,
                     { lang: user.preferred_lang, accountId: user.id });
                 await db.query(
-                    `UPDATE accounts SET inactivity_email_sent_at = NOW() WHERE id = $1`,
+                    `UPDATE accounts SET inactivity_email_sent_at = NOW(), last_study_email_at = NOW() WHERE id = $1`,
                     [user.id]
                 );
                 results.inactivity++;
@@ -338,6 +340,7 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
             JOIN user_streaks us ON us.user_id = a.id
             WHERE us.last_active_date::date = CURRENT_DATE - 1
               AND us.current_streak > 2
+              AND ${studyEmailDueSql('a')}
               AND a.email IS NOT NULL
               AND a.email_verified = TRUE
               AND a.isactive = TRUE
@@ -350,6 +353,7 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
             try {
                 await sendStreakReminderEmail(user.email, String(user.username).split('@')[0], user.current_streak, user.track,
                     { lang: user.preferred_lang, accountId: user.id });
+                await db.query(`UPDATE accounts SET last_study_email_at = NOW() WHERE id = $1`, [user.id]);
                 results.streak++;
             } catch (err) {
                 results.errors.push({ job: 'streak', userId: user.id, error: err.message });
@@ -366,6 +370,7 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
             FROM accounts
             WHERE created_at < NOW() - INTERVAL '7 days'
               AND feedback_email_sent_at IS NULL
+              AND ${studyEmailDueSql()}
               AND email IS NOT NULL
               AND email_verified = TRUE
               AND isactive = TRUE
@@ -379,7 +384,7 @@ router.get('/api/cron/daily-emails', cronAuth, async (req, res) => {
                 await sendFeedbackEmail(user.email, String(user.username).split('@')[0], user.track,
                     { lang: user.preferred_lang, accountId: user.id });
                 await db.query(
-                    `UPDATE accounts SET feedback_email_sent_at = NOW() WHERE id = $1`,
+                    `UPDATE accounts SET feedback_email_sent_at = NOW(), last_study_email_at = NOW() WHERE id = $1`,
                     [user.id]
                 );
                 results.feedback++;

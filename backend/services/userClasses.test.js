@@ -128,7 +128,7 @@ const SCHEMA = `
         free_questions_used INT DEFAULT 0, free_allowance INT,
         trial_ended_email_sent_at TIMESTAMPTZ, never_started_email_sent_at TIMESTAMPTZ,
         comeback_email_stage INT, renewal_reminder_stage INT, exam_date DATE, exam_reminder_stage INT,
-        logged_date TIMESTAMPTZ, inactivity_email_sent_at TIMESTAMPTZ);
+        logged_date TIMESTAMPTZ, inactivity_email_sent_at TIMESTAMPTZ, last_study_email_at TIMESTAMPTZ);
     CREATE TABLE login_history (id SERIAL PRIMARY KEY, user_id INT, country VARCHAR(100));
     CREATE TABLE payment_events (id BIGSERIAL PRIMARY KEY, account_id INT, event_type TEXT DEFAULT 'payment_paid',
         status TEXT, livemode BOOLEAN);
