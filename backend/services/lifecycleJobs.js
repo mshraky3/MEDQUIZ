@@ -35,6 +35,7 @@ import { notify } from './notificationService.js';
 import { specialtyLabel } from '../config/tracks.js';
 import { LEGACY_FREE_QUESTION_ALLOWANCE } from './paymentService.js';
 import { marketingAudienceSql } from './userClasses.js';
+import { studyEmailDueSql } from './studyEmailCap.js';
 
 /**
  * Free allowance used up, never converted → the re-engagement email.
@@ -97,7 +98,7 @@ export async function runTrialEndedJob(db, { limit = 100, outOfTime = () => fals
                 accuracy: answered > 0 ? (correct / answered) * 100 : 0,
                 quizzesCompleted: s[0]?.quizzes || 0,
             }, { lang: user.preferred_lang, accountId: user.id });
-            await db.query(`UPDATE accounts SET trial_ended_email_sent_at = NOW() WHERE id = $1`, [user.id]);
+            await db.query(`UPDATE accounts SET trial_ended_email_sent_at = NOW(), last_study_email_at = NOW() WHERE id = $1`, [user.id]);
             result.sent++;
         } catch (err) {
             result.errors.push({ job: 'trial_ended', userId: user.id, error: err.message });
@@ -152,6 +153,7 @@ export async function runComebackJob(db, { limit = 200, outOfTime = () => false 
            AND (SELECT COUNT(*) FROM user_quiz_sessions s2
                  WHERE s2.user_id = a.id AND s2.end_time IS NOT NULL) = 1
            AND ${marketingAudienceSql('a')}
+           AND ${studyEmailDueSql('a')}
          ORDER BY qs.start_time
          LIMIT $1
     `, [limit]);
@@ -196,7 +198,7 @@ export async function runComebackJob(db, { limit = 200, outOfTime = () => false 
                 wrongCount,
                 wrongQuestions: wrong,
             }, { lang: user.preferred_lang, accountId: user.id });
-            await db.query(`UPDATE accounts SET comeback_email_stage = $2 WHERE id = $1`, [user.id, due]);
+            await db.query(`UPDATE accounts SET comeback_email_stage = $2, last_study_email_at = NOW() WHERE id = $1`, [user.id, due]);
             result.sent++;
         } catch (err) {
             result.errors.push({ job: 'comeback', userId: user.id, error: err.message });
@@ -250,6 +252,7 @@ export async function runNeverStartedJob(db, { limit = 100, outOfTime = () => fa
                   WHERE pe.account_id = a.id AND pe.status = 'paid'
                     AND pe.livemode IS DISTINCT FROM FALSE)
            AND ${marketingAudienceSql('a')}
+           AND ${studyEmailDueSql('a')}
          ORDER BY a.id
          LIMIT $1
     `, [limit, NEVER_STARTED_FROM]);
@@ -260,7 +263,7 @@ export async function runNeverStartedJob(db, { limit = 100, outOfTime = () => fa
             await sendNeverStartedEmail(user.email, String(user.username).split('@')[0], user.track, {
                 allowance: Number(user.allowance),
             }, { lang: user.preferred_lang, accountId: user.id });
-            await db.query(`UPDATE accounts SET never_started_email_sent_at = NOW() WHERE id = $1`, [user.id]);
+            await db.query(`UPDATE accounts SET never_started_email_sent_at = NOW(), last_study_email_at = NOW() WHERE id = $1`, [user.id]);
             result.sent++;
         } catch (err) {
             result.errors.push({ job: 'never_started', userId: user.id, error: err.message });
@@ -442,6 +445,7 @@ export async function runProgressDigestJob(db, { limit = 200, outOfTime = () => 
            AND COALESCE(a.email_opt_out, FALSE) = FALSE
            AND (a.progress_digest_sent_at IS NULL
                 OR a.progress_digest_sent_at < NOW() - INTERVAL '7 days')
+           AND ${studyEmailDueSql('a')}
            AND ((a.subscription_status = 'active' AND a.subscription_expiry_date > NOW())
                 OR a.grandfathered_at IS NOT NULL
                 OR a.is_admin_created = TRUE)
@@ -490,7 +494,7 @@ export async function runProgressDigestJob(db, { limit = 200, outOfTime = () => 
                 goal,
                 examDaysRemaining: daysUntil(user.exam_date),
             }, { lang: user.preferred_lang, accountId: user.id });
-            await db.query(`UPDATE accounts SET progress_digest_sent_at = NOW() WHERE id = $1`, [user.id]);
+            await db.query(`UPDATE accounts SET progress_digest_sent_at = NOW(), last_study_email_at = NOW() WHERE id = $1`, [user.id]);
             result.sent++;
         } catch (err) {
             result.errors.push({ job: 'progress_digest', userId: user.id, error: err.message });
@@ -596,7 +600,7 @@ export async function runExamReminderJob(db, { limit = 200, outOfTime = () => fa
                 },
                 { lang: user.preferred_lang, accountId: user.id }
             );
-            await db.query(`UPDATE accounts SET exam_reminder_stage = $2 WHERE id = $1`, [user.id, due]);
+            await db.query(`UPDATE accounts SET exam_reminder_stage = $2, last_study_email_at = NOW() WHERE id = $1`, [user.id, due]);
             await notify(db, {
                 userId: user.id,
                 type: 'exam_reminder',

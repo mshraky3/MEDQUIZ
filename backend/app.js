@@ -1579,7 +1579,8 @@ const ensureEmailCampaignColumns = async () => {
                 ADD COLUMN IF NOT EXISTS welcome_email_sent BOOLEAN DEFAULT FALSE,
                 ADD COLUMN IF NOT EXISTS welcome_email_sent_at TIMESTAMP,
                 ADD COLUMN IF NOT EXISTS inactivity_email_sent_at TIMESTAMP,
-                ADD COLUMN IF NOT EXISTS feedback_email_sent_at TIMESTAMP
+                ADD COLUMN IF NOT EXISTS feedback_email_sent_at TIMESTAMP,
+                ADD COLUMN IF NOT EXISTS last_study_email_at TIMESTAMPTZ
         `);
         // Mark all pre-existing accounts (older than 24 hours) as already welcomed
         // so they don't receive a welcome email on the first cron run.
@@ -2154,7 +2155,8 @@ const ensureOAuthColumns = async () => {
 // 22: summaries rows for the seven public health (SPHLE) decks.
 // 23: summaries rows for the four radiology (SRTLE) decks.
 // 24: nursing summaries: Saudi vaccine ages and first action in a heart attack (content_html resync).
-const SCHEMA_BOOTSTRAP_VERSION = 24;
+// 25: accounts.last_study_email_at (one study reminder per student per 7 days).
+const SCHEMA_BOOTSTRAP_VERSION = 25;
 const _versionGuard = newGuardState();
 async function bootstrapAll() {
     // A failed or slow version check must NEVER start the full DDL list (7 Nov 2026: 25 instances x ~100 statements
